@@ -1,0 +1,73 @@
+/**
+ * The Express app, without starting a server, so tests can call it directly.
+ */
+const express = require('express');
+const helmet = require('helmet');
+const cors = require('cors');
+const compression = require('compression');
+const morgan = require('morgan');
+const rateLimit = require('express-rate-limit');
+const mongoose = require('mongoose');
+const env = require('./config/env');
+const { notFoundRoute, errorHandler } = require('./middlewares/errors');
+const { emailEnabled } = require('./services/email');
+
+const app = express();
+app.set('trust proxy', 1);
+app.disable('x-powered-by');
+
+app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
+app.use(
+  cors({
+    origin(origin, callback) {
+      // Requests with no origin come from tools like curl or from the same site.
+      if (!origin || env.clientUrls.includes(origin.replace(/\/$/, ''))) return callback(null, true);
+      callback(null, false);
+    },
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+    maxAge: 600,
+  }),
+);
+app.use(compression());
+app.use(express.json({ limit: '200kb' }));
+if (!env.isTest) app.use(morgan(env.isProd ? 'combined' : 'dev'));
+
+app.use(
+  '/api',
+  rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: env.isTest ? 100000 : 600,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { success: false, message: 'Too many requests. Please slow down and try again in a few minutes.' },
+  }),
+);
+
+app.get('/api/health', (req, res) => {
+  res.json({
+    success: true,
+    data: { status: 'ok', database: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected', email: emailEnabled() ? 'smtp' : 'outbox only' },
+  });
+});
+
+app.use('/api/auth', require('./routes/auth'));
+app.use('/api/images', require('./routes/images'));
+app.use('/api/trainers', require('./routes/trainers'));
+app.use('/api/programs', require('./routes/programs'));
+app.use('/api/exercise-plans', require('./routes/plans').exercise);
+app.use('/api/diet-plans', require('./routes/plans').diet);
+app.use('/api/memberships', require('./routes/memberships'));
+app.use('/api/messages', require('./routes/messages'));
+app.use('/api/blog', require('./routes/blog'));
+app.use('/api/newsletter', require('./routes/newsletter'));
+app.use('/api/referrals', require('./routes/referrals'));
+app.use('/api/gallery', require('./routes/gallery'));
+app.use('/api/notifications', require('./routes/notifications'));
+app.use('/api/admin', require('./routes/admin'));
+app.use('/api/stats', require('./routes/stats'));
+
+app.use('/api', notFoundRoute);
+app.use(errorHandler);
+
+module.exports = app;

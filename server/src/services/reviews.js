@@ -1,0 +1,71 @@
+/**
+ * Review routes shared by trainers and programs: list, write or update your own, delete your own.
+ */
+const { body } = require('express-validator');
+const Review = require('../models/Review');
+const { protect } = require('../middlewares/auth');
+const { validate } = require('../middlewares/validate');
+const { handle, paging, pageMeta, notFound, forbidden, isId } = require('../utils/http');
+
+/**
+ * @param router the router to add `/:id/reviews` routes to
+ * @param targetType 'Trainer' or 'Program'
+ * @param canReview async (req, target) => string|null : a reason the user cannot review, or null
+ * @param afterReview async (req, target, review) => void
+ */
+function addReviewRoutes(router, { targetType, Model, visible, canReview, afterReview }) {
+  const load = async (id) => {
+    if (!isId(id)) throw notFound(targetType);
+    const target = await Model.findById(id);
+    if (!target || !visible(target)) throw notFound(targetType);
+    return target;
+  };
+
+  router.get(
+    '/:id/reviews',
+    handle(async (req, res) => {
+      const target = await load(req.params.id);
+      const p = paging(req.query, { defaultLimit: 10 });
+      const filter = { targetType, target: target._id };
+      const [items, total] = await Promise.all([
+        Review.find(filter).sort({ createdAt: -1 }).skip(p.skip).limit(p.limit).populate('user', 'name avatar').lean(),
+        Review.countDocuments(filter),
+      ]);
+      res.json({ success: true, data: items, meta: pageMeta(total, p) });
+    }),
+  );
+
+  router.post(
+    '/:id/reviews',
+    protect,
+    body('rating').isInt({ min: 1, max: 5 }).toInt().withMessage('Choose 1 to 5 stars.'),
+    body('comment').optional().isString().trim().isLength({ max: 1000 }).withMessage('Keep it under 1000 characters.'),
+    validate,
+    handle(async (req, res) => {
+      const target = await load(req.params.id);
+      const reason = await canReview(req, target);
+      if (reason) throw forbidden(reason);
+      const review = await Review.findOneAndUpdate(
+        { user: req.user._id, targetType, target: target._id },
+        { rating: req.valid.rating, comment: req.valid.comment || '' },
+        { upsert: true, new: true, runValidators: true, setDefaultsOnInsert: true },
+      );
+      const rating = await Review.refreshRating(targetType, target._id);
+      if (afterReview) await afterReview(req, target, review);
+      res.status(201).json({ success: true, data: { review, rating } });
+    }),
+  );
+
+  router.delete(
+    '/:id/reviews/mine',
+    protect,
+    handle(async (req, res) => {
+      const target = await load(req.params.id);
+      await Review.deleteOne({ user: req.user._id, targetType, target: target._id });
+      const rating = await Review.refreshRating(targetType, target._id);
+      res.json({ success: true, data: { rating } });
+    }),
+  );
+}
+
+module.exports = { addReviewRoutes };

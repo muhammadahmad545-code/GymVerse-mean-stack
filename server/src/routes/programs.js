@@ -223,7 +223,7 @@ router.post(
     if (existing) return res.json({ success: true, data: existing });
     const enrollment = await Enrollment.create({ user: req.user._id, program: program._id });
     await Program.updateOne({ _id: program._id }, { $inc: { enrolledCount: 1 } });
-    await notify(program.trainer.user, 'New student', `${req.user.name} started "${program.title}".`, '/dashboard');
+    await notify(program.trainer.user, 'New student', `${req.user.name} started "${program.title}".`, '/studio');
     res.status(201).json({ success: true, data: enrollment });
   }),
 );

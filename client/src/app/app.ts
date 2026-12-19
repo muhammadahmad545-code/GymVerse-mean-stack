@@ -1,63 +1,21 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { Router, NavigationEnd, RouterOutlet } from '@angular/router';
-import { HeaderComponent } from './components/header/header.component';
-import { FooterComponent } from './components/footer/footer.component';
-import { MusicControlComponent } from './components/music-control/music-control.component';
-import { ToastContainerComponent } from './components/toast-container/toast-container.component';
-import { ScrollService } from './services/scroll.service';
-import { Subject } from 'rxjs';
-import { filter, takeUntil } from 'rxjs/operators';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
+import { Footer } from './layout/footer';
+import { Header } from './layout/header';
+import { ToastHost } from './layout/toasts';
 
 @Component({
   selector: 'app-root',
-  imports: [CommonModule, RouterOutlet, HeaderComponent, FooterComponent, MusicControlComponent, ToastContainerComponent],
+  imports: [RouterOutlet, Header, Footer, ToastHost],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="min-h-screen flex flex-col">
-      <!-- Header -->
-      <app-header></app-header>
-      
-      <!-- Global Music Control -->
-      <app-music-control></app-music-control>
-      
-      <!-- Main Content -->
-      <main class="flex-1 pt-20">
-        <router-outlet></router-outlet>
-      </main>
-      
-      <!-- Footer -->
-      <app-footer></app-footer>
-      
-      <!-- Toast Container -->
-      <app-toast-container></app-toast-container>
+    <a href="#main" class="sr-only z-50 rounded bg-white px-4 py-2 focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip to content</a>
+    <div class="flex min-h-screen flex-col">
+      <app-header />
+      <main id="main" class="flex-1" tabindex="-1"><router-outlet /></main>
+      <app-footer />
     </div>
+    <app-toasts />
   `,
-  styleUrl: './app.scss'
 })
-export class App implements OnInit, OnDestroy {
-  title = 'GymVerse - Train Hard, Live Strong';
-  private destroy$ = new Subject<void>();
-
-  constructor(
-    private router: Router, 
-    private scrollService: ScrollService
-  ) {}
-
-  ngOnInit(): void {
-    // Scroll to top on route change
-    this.router.events
-      .pipe(
-        filter(event => event instanceof NavigationEnd),
-        takeUntil(this.destroy$)
-      )
-      .subscribe(() => {
-        // Use scroll service for consistent behavior
-        this.scrollService.scrollToTop('auto');
-      });
-  }
-
-  ngOnDestroy(): void {
-    this.destroy$.next();
-    this.destroy$.complete();
-  }
-}
+export class App {}

@@ -126,7 +126,7 @@ router.post(
       if (message.to === 'gym') await notifyAdmins('New reply', `${req.user.name}: ${message.subject}`, '/admin/messages');
       else {
         const trainer = await Trainer.findById(message.trainer).select('user');
-        if (trainer) await notify(trainer.user, 'New reply', `${req.user.name}: ${message.subject}`, '/dashboard/messages');
+        if (trainer) await notify(trainer.user, 'New reply', `${req.user.name}: ${message.subject}`, '/studio/inbox');
       }
     }
     await message.save();

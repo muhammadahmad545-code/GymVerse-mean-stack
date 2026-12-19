@@ -28,7 +28,13 @@ describe('memberships', () => {
     expect((await User.findById(user._id)).rewardDays).toBe(0);
     expect(await Email.countDocuments({ to: user.email, kind: 'membership' })).toBe(1);
 
+    // Switching to yearly keeps the days left on the current membership.
+    const yearly = await api().post('/api/memberships/join').set(auth).send({ plan: plan._id, billing: 'yearly' });
+    const yearDays = (new Date(yearly.body.data.renewsAt) - new Date(yearly.body.data.startedAt)) / 86400000;
+    expect(Math.round(yearDays)).toBe(365 + 44);
+
     const cancel = await api().post('/api/memberships/cancel').set(auth);
+    expect(cancel.body.data.plan.name).toBe('Standard');
     expect(cancel.body.data.status).toBe('cancelled');
     expect((await api().post('/api/memberships/cancel').set(auth)).status).toBe(400);
   });

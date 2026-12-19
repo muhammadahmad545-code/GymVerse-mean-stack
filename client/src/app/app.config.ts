@@ -1,35 +1,23 @@
-import { ApplicationConfig, provideBrowserGlobalErrorListeners, provideZoneChangeDetection } from '@angular/core';
-import { provideRouter, withViewTransitions, withInMemoryScrolling } from '@angular/router';
-import { provideHttpClient, withInterceptors, HTTP_INTERCEPTORS } from '@angular/common/http';
-import { provideAnimations } from '@angular/platform-browser/animations';
-
+import { ApplicationConfig, inject, provideAppInitializer, provideBrowserGlobalErrorListeners, provideZoneChangeDetection } from '@angular/core';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { TitleStrategy, provideRouter, withComponentInputBinding, withInMemoryScrolling } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
 import { routes } from './app.routes';
-import { AuthInterceptor } from './interceptors/auth.interceptor';
-import { DebugInterceptor } from './interceptors/debug.interceptor';
+import { Auth } from './core/auth';
+import { authInterceptor } from './core/http';
+import { PageTitles } from './core/titles';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideZoneChangeDetection({ eventCoalescing: true }),
-    provideRouter(
-      routes, 
-      withViewTransitions(),
-      withInMemoryScrolling({
-        scrollPositionRestoration: 'top',
-        anchorScrolling: 'enabled'
-      })
-    ),
-    provideHttpClient(),
-    {
-      provide: HTTP_INTERCEPTORS,
-      useClass: AuthInterceptor,
-      multi: true
-    },
-    {
-      provide: HTTP_INTERCEPTORS,
-      useClass: DebugInterceptor,
-      multi: true
-    },
-    provideAnimations()
-  ]
+    provideRouter(routes, withComponentInputBinding(), withInMemoryScrolling({ scrollPositionRestoration: 'enabled', anchorScrolling: 'enabled' })),
+    provideHttpClient(withInterceptors([authInterceptor])),
+    { provide: TitleStrategy, useClass: PageTitles },
+    // Check the stored session before the first page decides what to show; never blocks for long.
+    provideAppInitializer(() => {
+      const auth = inject(Auth);
+      firstValueFrom(auth.restore());
+    }),
+  ],
 };

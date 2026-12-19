@@ -48,12 +48,15 @@ router.post(
     const user = req.user;
     const now = new Date();
     const periodDays = req.valid.billing === 'yearly' ? 365 : 30;
+    // Switching plans keeps the days left on an active membership.
+    const current = user.membership;
+    const leftMs = current?.status === 'active' && current.renewsAt > now ? current.renewsAt - now : 0;
     user.membership = {
       plan: plan._id,
       billing: req.valid.billing,
       status: 'active',
       startedAt: now,
-      renewsAt: new Date(now.getTime() + (periodDays + user.rewardDays) * DAY),
+      renewsAt: new Date(now.getTime() + leftMs + (periodDays + user.rewardDays) * DAY),
     };
     const usedDays = user.rewardDays;
     user.rewardDays = 0;
@@ -67,7 +70,7 @@ router.post(
       `Your membership renews on ${user.membership.renewsAt.toDateString()}.`,
     ];
     await sendEmail({ to: user.email, subject: `Welcome to GymVerse ${plan.name}`, kind: 'membership', html: layout('Membership confirmed', lines) });
-    await notify(user._id, `You joined ${plan.name}`, lines[1], '/dashboard');
+    await notify(user._id, `You joined ${plan.name}`, lines[1], '/dashboard/membership');
     const populated = await User.findById(user._id).populate('membership.plan');
     res.json({ success: true, data: populated.membership });
   }),
@@ -80,7 +83,8 @@ router.post(
     if (req.user.membership?.status !== 'active') throw badRequest('You do not have an active membership.');
     req.user.membership.status = 'cancelled';
     await req.user.save();
-    res.json({ success: true, data: req.user.membership });
+    const populated = await User.findById(req.user._id).populate('membership.plan');
+    res.json({ success: true, data: populated.membership });
   }),
 );
 

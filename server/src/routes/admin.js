@@ -213,7 +213,7 @@ router.put(
       suspended: ['Your trainer profile has been suspended.', ...(note ? [`Reason: ${note}`] : []), 'Please contact the gym.'],
     }[status];
     await sendEmail({ to: user.email, subject: `GymVerse trainer application: ${status}`, kind: 'approval', html: layout('Trainer application', text) });
-    await notify(user._id, `Trainer application ${status}`, text[0], '/dashboard');
+    await notify(user._id, `Trainer application ${status}`, text[0], status === 'approved' ? '/studio' : '/become-a-trainer');
     res.json({ success: true, data: trainer });
   }),
 );

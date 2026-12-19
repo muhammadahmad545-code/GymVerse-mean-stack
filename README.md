@@ -1,277 +1,100 @@
-# 🏋️ GymVerse - Modern Gym Training Platform
+# GymVerse
 
-**A complete MEAN stack application for gym training and trainer marketplace**
+A full-stack gym website built with the MEAN stack: MongoDB, Express, Angular and Node.js.
 
-![GymVerse](https://img.shields.io/badge/Stack-MEAN-red?style=for-the-badge)
-![Angular](https://img.shields.io/badge/Angular-17+-red?style=for-the-badge&logo=angular)
-![Node.js](https://img.shields.io/badge/Node.js-18+-black?style=for-the-badge&logo=node.js)
-![MongoDB](https://img.shields.io/badge/MongoDB-6+-red?style=for-the-badge&logo=mongodb)
-![TypeScript](https://img.shields.io/badge/TypeScript-5+-black?style=for-the-badge&logo=typescript)
+Members join, pick a membership, follow trainer-written programs session by session, save workout and diet plans, and message their coach. Trainers apply, get approved by an admin, and publish programs, plans, articles and photos. Admins run the gym from one dashboard.
 
-## 🎯 Project Overview
+Every page reads and writes real data through the API. There is no hard-coded content in the website.
 
-GymVerse is a comprehensive gym training platform that connects fitness enthusiasts with professional trainers. Built with modern MEAN stack architecture, it features a complete trainer marketplace, training programs, exercise plans, and membership management.
+## What it does
 
-### 🌟 Key Features
+**Visitors**
+- Browse programs, trainers, workout plans, diet plans, the blog and the photo gallery, with search, filters and pages.
+- See membership plans, send a message to the gym, and subscribe to the newsletter.
 
-- **Multi-page Angular Frontend** with standalone routing
-- **Trainer Marketplace** with approval system
-- **Training Programs** with CRUD operations
-- **Exercise & Diet Plans** with difficulty levels
-- **User Authentication** with JWT and role-based access
-- **Admin Dashboard** for complete platform management
-- **Responsive Design** with custom Red-White-Black theme
-- **Real-time Notifications** and email integration
+**Members**
+- Sign up, confirm their email, and reset a forgotten password by email.
+- Join a membership plan (paid at the front desk, so no card details are taken online) and cancel it.
+- Enroll in programs, tick off each session, and see progress and the next session on their dashboard.
+- Save workout and diet plans, favourite programs and trainers, and review programs they followed.
+- Message trainers and read their replies; get in-app notifications.
+- Invite friends with a referral code: both people get 14 free membership days.
+- Like and comment on blog posts.
 
-## 🏗️ Architecture
+**Trainers**
+- Apply from their account; an admin approves or rejects with a reason.
+- Publish programs with a week-by-week session plan, exercise plans and diet plans (with daily calorie and macro totals).
+- Add YouTube videos to their profile, answer member messages, write blog posts (reviewed by an admin) and upload gallery photos (approved by an admin).
+- See their own numbers: members enrolled, ratings and unread messages.
 
-```
-GymVerse/
-├── server/                 # Node.js + Express Backend
-│   ├── controllers/        # Route controllers
-│   ├── models/            # MongoDB models
-│   ├── routes/            # API routes
-│   ├── middlewares/       # Custom middlewares
-│   ├── config/            # Database & app configuration
-│   ├── uploads/           # File uploads storage
-│   └── utils/             # Utility functions
-├── client/                # Angular Frontend
-│   ├── src/
-│   │   ├── app/
-│   │   │   ├── components/    # Reusable components
-│   │   │   ├── pages/         # Page components
-│   │   │   ├── services/      # Angular services
-│   │   │   ├── models/        # TypeScript interfaces
-│   │   │   ├── guards/        # Route guards
-│   │   │   └── shared/        # Shared utilities
-│   │   ├── assets/            # Static assets
-│   │   └── styles/            # Global styles
-└── colors.js             # Global color theme configuration
-```
+**Admins**
+- Overview with real counts, expected monthly income and sign-ups per month.
+- Manage users, trainer applications, programs, blog review, gallery review and membership plans.
+- Read and answer the gym inbox, send the newsletter, and see every email the site sent.
 
-## 🚀 Quick Start
+## Tech
 
-### Prerequisites
+| Part | Built with |
+|---|---|
+| Website | Angular 20 (standalone components, signals), Tailwind CSS, Chart.js |
+| API | Node.js 20, Express 4, Mongoose 8, express-validator, JWT, bcrypt, multer, Nodemailer |
+| Database | MongoDB (images are stored in MongoDB too, so no file storage service is needed) |
+| Tests | Jest + Supertest on an in-memory MongoDB; GitHub Actions runs them on every push |
 
-- Node.js 18+
-- MongoDB 6+
-- Angular CLI 17+
-- Git
+Security work in the API: hashed passwords, account lockout after 5 wrong passwords, rate limits, Helmet headers, a CORS allow-list, validation on every input, escaped search, uploads checked by their real file type, and demo accounts that cannot be taken over.
 
-### Installation
+## Run it on your computer
 
-1. **Clone the repository**
-   ```bash
-   git clone <repository-url>
-   cd GymVerse
-   ```
+You need Node.js 20. You do not need MongoDB or any account: the API can run with a temporary in-memory database filled with starting content.
 
-2. **Install Backend Dependencies**
-   ```bash
-   cd server
-   npm install
-   ```
-
-3. **Install Frontend Dependencies**
-   ```bash
-   cd ../client
-   npm install
-   ```
-
-4. **Environment Setup**
-   ```bash
-   # In server/ directory
-   cp .env.example .env
-   # Edit .env with your MongoDB connection string and JWT secret
-   ```
-
-5. **Start MongoDB**
-   ```bash
-   # Make sure MongoDB is running on your system
-   mongod
-   ```
-
-6. **Run the Application**
-   
-   **Backend (Terminal 1):**
-   ```bash
-   cd server
-   npm run dev
-   ```
-   
-   **Frontend (Terminal 2):**
-   ```bash
-   cd client
-   ng serve
-   ```
-
-7. **Access the Application**
-   - Frontend: http://localhost:4200
-   - Backend API: http://localhost:3000
-
-## 🎨 Color Theme System
-
-GymVerse uses a centralized color system defined in `colors.js`:
-
-- **White (40%)**: Primary backgrounds and text
-- **Red (40%)**: Brand colors and CTAs
-- **Black (20%)**: Accent colors and borders
-
-To change the entire theme, simply modify `colors.js` and all components will update automatically.
-
-## 🔐 User Roles & Permissions
-
-### User Roles
-- **Admin**: Full platform management
-- **Trainer**: Profile management, video uploads, client interaction
-- **User**: Browse programs, contact trainers, manage subscriptions
-
-### Authentication Flow
-1. JWT-based authentication
-2. Role-based route protection
-3. Password encryption with bcrypt
-4. Secure API endpoints
-
-## 📱 Pages & Features
-
-### Public Pages
-- **Home**: Hero banner, motivational content, CTAs
-- **About**: Mission, vision, timeline
-- **Programs**: Training program showcase
-- **Trainers**: Trainer marketplace and profiles
-- **Membership**: Pricing tiers and benefits
-- **Exercise Plans**: Built-in workout routines
-- **Diet Plans**: Weight loss/gain meal plans
-- **Gallery**: Gym photos with lightbox
-- **Contact**: Contact form and location
-
-### Protected Pages
-- **User Dashboard**: Profile, subscriptions, favorites
-- **Trainer Dashboard**: Profile management, video uploads, analytics
-- **Admin Dashboard**: User management, approvals, analytics
-
-## 🛠️ Technology Stack
-
-### Frontend
-- **Angular 17+** with standalone components
-- **TypeScript** for type safety
-- **Tailwind CSS** for styling
-- **Angular Animations** for smooth UX
-- **RxJS** for reactive programming
-
-### Backend
-- **Node.js** runtime
-- **Express.js** web framework
-- **MongoDB** with Mongoose ODM
-- **JWT** for authentication
-- **Bcrypt** for password hashing
-- **Multer** for file uploads
-- **Nodemailer** for email notifications
-
-### DevOps & Deployment
-- **Frontend**: Vercel/Netlify ready
-- **Backend**: Heroku/Render ready
-- **Database**: MongoDB Atlas compatible
-- **Environment**: Docker support (optional)
-
-## 🔧 Configuration
-
-### Environment Variables (.env)
-```env
-# Database
-MONGODB_URI=mongodb://localhost:27017/gymverse
-MONGODB_URI_PROD=mongodb+srv://...
-
-# JWT
-JWT_SECRET=your-super-secret-jwt-key
-JWT_EXPIRES_IN=7d
-
-# Email (for notifications)
-EMAIL_USER=your-email@gmail.com
-EMAIL_PASS=your-app-password
-EMAIL_HOST=smtp.gmail.com
-EMAIL_PORT=587
-
-# App
-NODE_ENV=development
-PORT=3000
-CLIENT_URL=http://localhost:4200
-
-# File Upload
-MAX_FILE_SIZE=10mb
-UPLOAD_PATH=./uploads
+```bash
+cd server
+npm install
+npm run dev:memory
 ```
 
-## 📊 API Endpoints
+In a second terminal:
 
-### Authentication
-- `POST /api/auth/register` - User registration
-- `POST /api/auth/login` - User login
-- `GET /api/auth/profile` - Get user profile
-- `PUT /api/auth/profile` - Update user profile
+```bash
+cd client
+npm install
+npm start
+```
 
-### Trainers
-- `POST /api/trainers/register` - Trainer registration
-- `GET /api/trainers` - Get all approved trainers
-- `GET /api/trainers/:id` - Get trainer profile
-- `PUT /api/trainers/:id` - Update trainer profile
-- `POST /api/trainers/:id/videos` - Upload trainer videos
+Open http://localhost:4200. The login page has one-click demo accounts for a member, a trainer and an admin (password `GymVerse123`).
 
-### Programs
-- `GET /api/programs` - Get all programs
-- `POST /api/programs` - Create program (Admin)
-- `PUT /api/programs/:id` - Update program (Admin)
-- `DELETE /api/programs/:id` - Delete program (Admin)
+To keep your data between runs, install MongoDB (or create a free MongoDB Atlas cluster), copy `server/.env.example` to `server/.env`, set `MONGODB_URI`, then run `npm run seed` once and `npm run dev`.
 
-### Admin
-- `GET /api/admin/pending-trainers` - Get pending trainer approvals
-- `PUT /api/admin/trainers/:id/approve` - Approve trainer
-- `PUT /api/admin/trainers/:id/reject` - Reject trainer
-- `GET /api/admin/analytics` - Platform analytics
+## Tests
 
-## 🎵 Media Integration
+```bash
+cd server
+npm test
+```
 
-- **Background Music**: Toggle-able gym motivation tracks
-- **Video Uploads**: Trainer content with secure storage
-- **Image Gallery**: Lightbox-enabled photo showcase
-- **Responsive Images**: Optimized for all devices
+## Email
 
-## 🚀 Deployment Guide
+Without SMTP settings, every email (welcome, confirm email, password reset, replies, newsletter) is kept in the admin's email outbox instead of being sent, so every flow still works. To send real email, add the SMTP settings in `server/.env`; free options are Brevo (300 emails a day) or a Gmail app password.
 
-### Frontend (Vercel)
-1. Push code to GitHub
-2. Connect Vercel to repository
-3. Configure build settings:
-   - Build Command: `ng build`
-   - Output Directory: `dist/client`
+## Project layout
 
-### Backend (Render/Heroku)
-1. Set environment variables
-2. Configure start script: `npm start`
-3. Set up MongoDB Atlas connection
-4. Deploy with automatic builds
+```
+server/
+  src/config       environment settings
+  src/models       Mongoose models
+  src/routes       one file per area: auth, programs, trainers, plans, blog, admin, ...
+  src/services     email, notifications, reviews
+  src/middlewares  auth, validation, uploads, errors
+  scripts/         seed data and the in-memory dev server
+  tests/           API tests
+client/
+  src/app/core     API client, sign-in state, guards, types
+  src/app/shared   UI building blocks and cards
+  src/app/pages    one folder per area: public pages, dashboard, studio, admin
+```
 
-## 🤝 Contributing
+## Status
 
-1. Fork the repository
-2. Create feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit changes (`git commit -m 'Add amazing feature'`)
-4. Push to branch (`git push origin feature/amazing-feature`)
-5. Open Pull Request
+Not online yet. It will be hosted on free plans only (MongoDB Atlas M0 for the database and free tiers for the API and website).
 
-## 📝 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 📞 Support
-
-For support and questions:
-- Email: support@gymverse.com
-- Documentation: [Wiki](wiki-url)
-- Issues: [GitHub Issues](issues-url)
-
----
-
-**Built with ❤️ for the fitness community**
-
-*Train Hard, Live Strong - GymVerse*
+The two background photos in `client/src/assets/images` came with the first version of the project; replace them with the gym's own photos before going live.

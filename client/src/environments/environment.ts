@@ -1,11 +1,5 @@
 export const environment = {
   production: false,
+  // The API from `npm run dev` or `npm run dev:memory` in ../server.
   apiUrl: 'http://localhost:3000/api',
-  appName: 'GymVerse',
-  version: '1.0.0',
-  features: {
-    enableAnalytics: false,
-    enableLogging: true,
-    enableCaching: true
-  }
 };

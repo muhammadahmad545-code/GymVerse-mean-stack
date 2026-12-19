@@ -191,15 +191,25 @@ router.get(
     const isOwner = req.user && String(trainer.user._id) === String(req.user._id);
     if (trainer.status !== 'approved' && !isOwner && req.user?.role !== 'admin') throw notFound('Trainer');
     const [programs, exercisePlans, dietPlans] = await Promise.all([
-      Program.find({ trainer: trainer._id, status: 'published' }).sort({ createdAt: -1 }).select('title summary category level weeks price cover rating enrolledCount').lean(),
-      ExercisePlan.find({ trainer: trainer._id, status: 'published' }).select('title summary goal level daysPerWeek').lean(),
-      DietPlan.find({ trainer: trainer._id, status: 'published' }).select('title summary goal level diet').lean(),
+      Program.find({ trainer: trainer._id, status: 'published' }).sort({ createdAt: -1 }).select('title summary category level weeks sessionsPerWeek price cover rating enrolledCount status').lean(),
+      ExercisePlan.find({ trainer: trainer._id, status: 'published' }).select('title summary goal level daysPerWeek savedCount status').lean(),
+      DietPlan.find({ trainer: trainer._id, status: 'published' }).select('title summary goal level diet meals savedCount status').lean(),
     ]);
     if (!isOwner && req.user?.role !== 'admin') {
       delete trainer.reviewNote;
       delete trainer.reviewedBy;
     }
-    res.json({ success: true, data: { ...trainer, programs, exercisePlans, dietPlans } });
+    // Each item carries a short trainer record, the same shape the list endpoints return.
+    const owner = { _id: trainer._id, user: trainer.user, headline: trainer.headline, rating: trainer.rating };
+    const withTrainer = (list) => list.map((item) => ({ ...item, trainer: owner }));
+    const diets = dietPlans.map(({ meals, ...plan }) => ({
+      ...plan,
+      totals: ['calories', 'protein', 'carbs', 'fat'].reduce((t, k) => ({ ...t, [k]: (meals || []).reduce((sum, m) => sum + (m[k] || 0), 0) }), {}),
+    }));
+    res.json({
+      success: true,
+      data: { ...trainer, programs: withTrainer(programs), exercisePlans: withTrainer(exercisePlans), dietPlans: withTrainer(diets) },
+    });
   }),
 );
 
@@ -232,7 +242,7 @@ router.post(
       subject: req.valid.subject,
       body: req.valid.body,
     });
-    await notify(trainer.user, 'New message', `${req.user.name}: ${req.valid.subject}`, '/dashboard/messages');
+    await notify(trainer.user, 'New message', `${req.user.name}: ${req.valid.subject}`, '/studio/inbox');
     res.status(201).json({ success: true, data: message });
   }),
 );

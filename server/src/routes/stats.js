@@ -22,7 +22,7 @@ router.get(
       Program.find({ status: 'published' })
         .sort({ enrolledCount: -1 })
         .limit(3)
-        .select('title summary category level weeks price cover rating enrolledCount trainer')
+        .select('title summary category level weeks sessionsPerWeek price cover rating enrolledCount trainer')
         .populate({ path: 'trainer', select: 'user', populate: { path: 'user', select: 'name' } })
         .lean(),
       Review.find({ rating: { $gte: 4 }, comment: { $exists: true, $ne: '' } }).sort({ createdAt: -1 }).limit(3).populate('user', 'name avatar').lean(),

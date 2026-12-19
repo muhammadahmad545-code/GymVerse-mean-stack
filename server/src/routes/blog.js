@@ -90,12 +90,17 @@ router.get(
     if (!post) throw notFound('Post');
     const mayPreview = req.user && (req.user.role === 'admin' || String(post.author._id) === String(req.user._id));
     if (post.status !== 'published' && !mayPreview) throw notFound('Post');
-    if (post.status === 'published') await Post.updateOne({ _id: post._id }, { $inc: { views: 1 } });
+    if (post.status === 'published') {
+      await Post.updateOne({ _id: post._id }, { $inc: { views: 1 } });
+      post.views += 1;
+    }
     const related = await Post.find({ status: 'published', category: post.category, _id: { $ne: post._id } })
       .sort({ publishedAt: -1 })
       .limit(3)
-      .select('title slug excerpt cover publishedAt readMinutes')
-      .lean();
+      .select('title slug excerpt cover category tags author publishedAt readMinutes likes')
+      .populate(AUTHOR)
+      .lean()
+      .then((list) => list.map(({ likes: l, ...p }) => ({ ...p, likeCount: l.length })));
     const { likes, ...rest } = post;
     res.json({
       success: true,
@@ -149,7 +154,7 @@ router.post(
       post.publishedAt = post.publishedAt || new Date();
     } else {
       post.status = 'pending';
-      await notifyAdmins('Blog post to review', `${req.user.name}: ${post.title}`, '/admin/blog');
+      await notifyAdmins('Blog post to review', `${req.user.name}: ${post.title}`, '/admin/posts');
     }
     await post.save();
     res.json({ success: true, data: post });
@@ -187,7 +192,7 @@ router.put(
       await notify(post.author, 'Your post is live', post.title, `/blog/${post.slug}`);
     } else {
       post.status = 'rejected';
-      await notify(post.author, 'Your post needs changes', post.title, '/dashboard/blog');
+      await notify(post.author, 'Your post needs changes', post.title, '/studio/posts');
     }
     await post.save();
     res.json({ success: true, data: post });

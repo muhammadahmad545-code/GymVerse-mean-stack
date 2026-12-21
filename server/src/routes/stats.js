@@ -13,7 +13,8 @@ router.get(
   '/',
   handle(async (req, res) => {
     const [members, trainers, programs, enrollments, rating, featuredTrainers, featuredPrograms, testimonials] = await Promise.all([
-      User.countDocuments({ status: 'active' }),
+      // Members only: trainers and admins are counted separately or not at all.
+      User.countDocuments({ status: 'active', role: 'member' }),
       Trainer.countDocuments({ status: 'approved' }),
       Program.countDocuments({ status: 'published' }),
       Enrollment.countDocuments(),

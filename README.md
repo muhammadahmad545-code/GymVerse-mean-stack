@@ -6,6 +6,20 @@ Members join, pick a membership, follow trainer-written programs session by sess
 
 Every page reads and writes real data through the API. There is no hard-coded content in the website.
 
+## Screenshots
+
+| Home page | A program, as an enrolled member |
+|---|---|
+| ![Home page](docs/screenshots/home.png) | ![Program page](docs/screenshots/program.png) |
+| **Trainer studio** | **Admin overview** |
+| ![Trainer studio](docs/screenshots/studio.png) | ![Admin overview](docs/screenshots/admin.png) |
+
+| Programs list | Phone: home | Phone: member dashboard |
+|---|---|---|
+| ![Programs list](docs/screenshots/programs.png) | ![Home page on a phone](docs/screenshots/phone-home.png) | ![Member dashboard on a phone](docs/screenshots/phone-dashboard.png) |
+
+The numbers, programs and names come from the seed data in `server/scripts/seed-data.js`.
+
 ## What it does
 
 **Visitors**
@@ -39,7 +53,7 @@ Every page reads and writes real data through the API. There is no hard-coded co
 | Website | Angular 20 (standalone components, signals), Tailwind CSS, Chart.js |
 | API | Node.js 20, Express 4, Mongoose 8, express-validator, JWT, bcrypt, multer, Nodemailer |
 | Database | MongoDB (images are stored in MongoDB too, so no file storage service is needed) |
-| Tests | Jest + Supertest on an in-memory MongoDB; GitHub Actions runs them on every push |
+| Tests | Jest + Supertest on an in-memory MongoDB for the API, Playwright for the website in a real browser; GitHub Actions runs both on every push |
 
 Security work in the API: hashed passwords, account lockout after 5 wrong passwords, rate limits, Helmet headers, a CORS allow-list, validation on every input, escaped search, uploads checked by their real file type, and demo accounts that cannot be taken over.
 
@@ -67,10 +81,22 @@ To keep your data between runs, install MongoDB (or create a free MongoDB Atlas 
 
 ## Tests
 
+API tests (Jest, in-memory MongoDB):
+
 ```bash
 cd server
 npm test
 ```
+
+Browser tests (Playwright). They start their own API on port 3100 and website on port 4310 with fresh demo data, so nothing else needs to be running:
+
+```bash
+cd client
+npx playwright install chromium
+npm run e2e
+```
+
+They cover sign-up and sign-in, a member enrolling and ticking off sessions, a trainer publishing a program, an admin approving a trainer and reading the email in the outbox, the contact form, the newsletter, and phone layouts.
 
 ## Email
 
@@ -98,3 +124,5 @@ client/
 Not online yet. It will be hosted on free plans only (MongoDB Atlas M0 for the database and free tiers for the API and website).
 
 The two background photos in `client/src/assets/images` came with the first version of the project; replace them with the gym's own photos before going live.
+
+The photo gallery starts empty on purpose: there are no stock photos in the project. Trainers and admins upload the gym's own photos from the trainer studio (`/studio/gallery`), and an admin approves them before they appear.

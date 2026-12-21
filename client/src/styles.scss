@@ -3,6 +3,10 @@
 @tailwind utilities;
 
 @layer base {
+  /* Grid columns may shrink below their content, so long text never pushes a page past a phone screen. */
+  .grid > * {
+    min-width: 0;
+  }
   html {
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;

@@ -86,6 +86,9 @@ describe('security and errors', () => {
   });
 
   test('public stats come from the database', async () => {
+    // One member, one trainer and one admin: only the member counts as a member.
+    await makeUser();
+    await makeAdmin();
     const t = await makeTrainer();
     const { body } = await api().post('/api/programs').set(t.auth).send(programBody());
     await api().put(`/api/programs/${body.data._id}/status`).set(t.auth).send({ status: 'published' });

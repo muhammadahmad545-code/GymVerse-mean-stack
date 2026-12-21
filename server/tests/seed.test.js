@@ -13,6 +13,8 @@ describe('starting content', () => {
 
     const stats = (await api().get('/api/stats')).body.data;
     expect(stats.trainers).toBe(5);
+    expect(stats.members).toBe(await User.countDocuments({ role: 'member', status: 'active' }));
+    expect(stats.members).toBeLessThan(users);
     expect(stats.programs).toBe(8);
     expect(stats.reviews).toBeGreaterThan(0);
     expect(stats.averageRating).toBeGreaterThan(3);

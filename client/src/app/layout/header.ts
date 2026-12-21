@@ -34,7 +34,7 @@ import { Avatar } from '../shared/ui';
               }
             </a>
             <div class="relative">
-              <button type="button" class="flex items-center gap-2 rounded-full p-0.5 pr-2 hover:bg-ink-100" (click)="menuOpen.set(!menuOpen()); $event.stopPropagation()" [attr.aria-expanded]="menuOpen()" aria-haspopup="menu">
+              <button type="button" class="flex items-center gap-2 rounded-full p-0.5 pr-2 hover:bg-ink-100" (click)="menuOpen.set(!menuOpen()); $event.stopPropagation()" [attr.aria-expanded]="menuOpen()" aria-haspopup="menu" [attr.aria-label]="'Account menu for ' + u.name">
                 <app-avatar [name]="u.name" [image]="u.avatar" [size]="32" />
                 <span class="hidden max-w-[8rem] truncate text-sm font-medium sm:inline">{{ u.name.split(' ')[0] }}</span>
                 <app-icon name="chevron-down" [size]="14" class="hidden sm:inline-flex" />

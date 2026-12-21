@@ -35,7 +35,7 @@ const FILTERS = [
       }
     </nav>
 
-    <div class="grid gap-6 lg:grid-cols-5">
+    <div class="grid gap-6 *:min-w-0 lg:grid-cols-5">
       <section class="lg:col-span-2" aria-label="Messages">
         @if (inbox.error()) {
           <app-error [message]="inbox.error()!" (retry)="inbox.load(true)" />

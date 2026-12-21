@@ -61,7 +61,7 @@ const FILTERS = [
             <app-empty icon="inbox" [title]="status() ? 'No messages here' : 'Your inbox is empty'" [text]="status() ? 'Try another filter.' : 'When members message you from your profile, their questions appear here.'" />
           </div>
         } @else {
-          <div class="grid gap-6 lg:grid-cols-5">
+          <div class="grid gap-6 *:min-w-0 lg:grid-cols-5">
             <div class="lg:col-span-2">
               <ul class="space-y-2" aria-label="Messages" [class.opacity-60]="list.loading()">
                 @for (m of res.items; track m._id) {
@@ -89,7 +89,7 @@ const FILTERS = [
               </ul>
               <app-pager [meta]="res.meta" (go)="goPage($event)" />
             </div>
-            <div class="lg:col-span-3">
+            <div class="scroll-mt-20 lg:col-span-3" id="message-thread">
               @if (detail.loading()) {
                 <div class="skeleton h-80"></div>
               } @else if (detail.error()) {
@@ -107,7 +107,7 @@ const FILTERS = [
                 </div>
                 <app-thread [message]="d" [subtitle]="'From ' + d.name" hint="Your reply is emailed to the member." (replied)="replied($event)" />
               } @else {
-                <div class="card flex min-h-60 items-center justify-center p-8 text-center text-sm text-ink-500">Choose a message to read and reply.</div>
+                <div class="card hidden min-h-60 items-center justify-center p-8 text-center text-sm text-ink-500 lg:flex">Choose a message to read and reply.</div>
               }
             </div>
           </div>
@@ -169,6 +169,9 @@ export class StudioInboxPage {
     this.detail.load();
     // Opening marks a new message as read on the server; show that straight away.
     this.patch(id, (m) => (m.status === 'new' ? { ...m, status: 'read' } : m), true);
+    if (window.matchMedia('(max-width: 1023px)').matches) {
+      setTimeout(() => document.getElementById('message-thread')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    }
   }
 
   replied(m: Message): void {

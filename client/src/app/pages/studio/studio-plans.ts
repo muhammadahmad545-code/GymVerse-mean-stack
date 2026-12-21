@@ -44,20 +44,21 @@ type AnyPlan = ExercisePlan | DietPlan;
                 <div class="table-wrap">
                   <table class="table">
                     <thead>
-                      <tr><th scope="col">Plan</th><th scope="col">Status</th><th scope="col" class="hidden md:table-cell">Saved by</th><th scope="col" class="hidden md:table-cell">Created</th><th scope="col"><span class="sr-only">Actions</span></th></tr>
+                      <tr><th scope="col">Plan</th><th scope="col" class="hidden sm:table-cell">Status</th><th scope="col" class="hidden md:table-cell">Saved by</th><th scope="col" class="hidden md:table-cell">Created</th><th scope="col"><span class="sr-only">Actions</span></th></tr>
                     </thead>
                     <tbody>
                       @for (p of items; track p._id) {
                         <tr>
-                          <td>
+                          <td class="min-w-[12rem]">
                             <a [routerLink]="['/studio/plans', s.kind, p._id]" class="font-medium text-ink-900 hover:text-brand-700">{{ p.title }}</a>
                             <p class="text-xs text-ink-500">{{ p.goal | label }} · {{ p.level | label }} · {{ detail(s.kind, p) }}</p>
+                            <app-status class="mt-1.5 inline-block sm:hidden" [status]="p.status" />
                           </td>
-                          <td><app-status [status]="p.status" /></td>
+                          <td class="hidden sm:table-cell"><app-status [status]="p.status" /></td>
                           <td class="hidden md:table-cell">{{ p.savedCount }}</td>
                           <td class="hidden md:table-cell">{{ p.createdAt | date: 'd MMM y' }}</td>
                           <td>
-                            <div class="flex justify-end gap-1.5">
+                            <div class="flex flex-wrap justify-end gap-1.5">
                               @if (p.status === 'published') {
                                 <a [routerLink]="[s.kind === 'diet' ? '/diet-plans' : '/exercise-plans', p._id]" class="btn-ghost btn-sm" [attr.aria-label]="'View ' + p.title"><app-icon name="eye" [size]="14" /></a>
                                 <button type="button" class="btn-outline btn-sm" [disabled]="busy() === p._id" (click)="setStatus(s.kind, p, 'draft')">Unpublish</button>

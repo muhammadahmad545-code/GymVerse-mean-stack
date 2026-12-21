@@ -40,7 +40,7 @@ import { Thread, recipientName } from './thread';
           </app-empty>
         </div>
       } @else {
-        <div class="grid gap-6 lg:grid-cols-5">
+        <div class="grid gap-6 *:min-w-0 lg:grid-cols-5">
           <ul class="space-y-2 lg:col-span-2" aria-label="Conversations">
             @for (m of items; track m._id) {
               <li>
@@ -69,7 +69,7 @@ import { Thread, recipientName } from './thread';
               </li>
             }
           </ul>
-          <div class="lg:col-span-3">
+          <div class="scroll-mt-20 lg:col-span-3" id="message-thread">
             @if (detail.loading()) {
               <div class="skeleton h-80"></div>
             } @else if (detail.error()) {
@@ -77,7 +77,7 @@ import { Thread, recipientName } from './thread';
             } @else if (detail.data(); as d) {
               <app-thread [message]="d" [subtitle]="'Sent to ' + who(d)" hint="Replies are emailed and shown here." (replied)="replied($event)" />
             } @else {
-              <div class="card flex h-full min-h-60 items-center justify-center p-8 text-center text-sm text-ink-500">Choose a conversation to read it.</div>
+              <div class="card hidden h-full min-h-60 items-center justify-center p-8 text-center text-sm text-ink-500 lg:flex">Choose a conversation to read it.</div>
             }
           </div>
         </div>
@@ -106,7 +106,12 @@ export class MyMessagesPage implements OnInit {
   open(id: string): void {
     this.openId.set(id);
     this.detail.load();
-    this.router.navigate([], { queryParams: { id }, queryParamsHandling: 'merge', replaceUrl: true });
+    // On phones the conversation opens below the list, so scroll to it once the address has updated.
+    this.router.navigate([], { queryParams: { id }, queryParamsHandling: 'merge', replaceUrl: true }).then(() => {
+      if (window.matchMedia('(max-width: 1023px)').matches) {
+        setTimeout(() => document.getElementById('message-thread')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+      }
+    });
   }
 
   who(m: Message): string {

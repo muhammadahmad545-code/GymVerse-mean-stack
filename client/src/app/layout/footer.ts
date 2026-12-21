@@ -54,8 +54,8 @@ import { Spinner } from '../shared/ui';
           <p class="mt-4 text-sm text-ink-400">One email a month: new programs, classes and training tips. Unsubscribe any time.</p>
           <form class="mt-4" (ngSubmit)="subscribe()" novalidate>
             <label for="footer-email" class="sr-only">Email address</label>
-            <div class="flex gap-2">
-              <input id="footer-email" type="email" name="email" [(ngModel)]="email" class="input border-ink-700 bg-ink-900 text-white placeholder:text-ink-500" placeholder="you@example.com" autocomplete="email" required />
+            <div class="flex gap-2 lg:flex-col xl:flex-row">
+              <input id="footer-email" type="email" name="email" [(ngModel)]="email" class="input min-w-0 flex-1 border-ink-700 bg-ink-900 text-white placeholder:text-ink-500" placeholder="you@example.com" autocomplete="email" required />
               <button type="submit" class="btn-primary shrink-0" [disabled]="busy()">
                 @if (busy()) { <app-spinner [size]="14" /> } @else { Subscribe }
               </button>

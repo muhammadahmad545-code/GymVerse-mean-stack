@@ -227,6 +227,23 @@ import { Dialog } from '../../shared/dialog';
             </a>
           }
         </aside>
+
+        <!-- Phones: the enroll button stays in reach at the bottom while reading the schedule. -->
+        @if (!p.isOwner && !enrollment() && p.status === 'published') {
+          <div class="h-20 lg:hidden" aria-hidden="true"></div>
+          <div class="fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t border-white/10 bg-ink-950/95 px-4 py-3 shadow-2xl backdrop-blur lg:hidden" style="padding-bottom: max(0.75rem, env(safe-area-inset-bottom))">
+            <div class="min-w-0 flex-1">
+              <p class="display text-2xl leading-none text-white">{{ p.price | money }}</p>
+              <p class="truncate text-xs text-ink-400">{{ p.weeks }} weeks, {{ p.sessionsPerWeek }} a week</p>
+            </div>
+            <button type="button" class="btn-primary shrink-0" [disabled]="busy()" (click)="enroll()">
+              @if (busy()) {
+                <app-spinner [size]="16" />
+              }
+              Enroll now
+            </button>
+          </div>
+        }
       </div>
     }
   `,

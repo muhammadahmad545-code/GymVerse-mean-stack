@@ -10,6 +10,7 @@ import { coverTone } from '../../shared/cards';
 import { Icon } from '../../shared/icon';
 import { Empty, ErrorBox, ImgPipe, LabelPipe, Loader, MoneyPipe, Stars } from '../../shared/ui';
 import { NoTrainerNote, StatusBadge, isForbidden } from './parts';
+import { Dialog } from '../../shared/dialog';
 
 @Component({
   selector: 'app-studio-programs-page',
@@ -84,6 +85,7 @@ import { NoTrainerNote, StatusBadge, isForbidden } from './parts';
   `,
 })
 export class StudioProgramsPage implements OnInit {
+  private dialog = inject(Dialog);
   private api = inject(Api);
   private auth = inject(Auth);
   private toasts = inject(Toasts);
@@ -126,9 +128,9 @@ export class StudioProgramsPage implements OnInit {
     });
   }
 
-  remove(p: Program): void {
+  async remove(p: Program): Promise<void> {
     const extra = p.enrolledCount ? ` ${p.enrolledCount} enrolled members will lose their progress.` : '';
-    if (!confirm(`Delete "${p.title}"? This cannot be undone.${extra}`)) return;
+    if (!await this.dialog.ask(`Delete "${p.title}"? This cannot be undone.${extra}`)) return;
     this.busy.set(p._id);
     this.api.delete(`/programs/${p._id}`).subscribe({
       next: () => {

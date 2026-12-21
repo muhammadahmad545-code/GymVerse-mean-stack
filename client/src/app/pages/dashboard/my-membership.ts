@@ -8,6 +8,7 @@ import { Toasts } from '../../core/toast';
 import { Icon } from '../../shared/icon';
 import { ErrorBox, Loader, MoneyPipe, SkeletonGrid, Spinner } from '../../shared/ui';
 import { MyMembership, planOf } from './overview';
+import { Dialog } from '../../shared/dialog';
 
 @Component({
   selector: 'app-my-membership-page',
@@ -126,6 +127,7 @@ import { MyMembership, planOf } from './overview';
   `,
 })
 export class MyMembershipPage implements OnInit {
+  private dialog = inject(Dialog);
   private api = inject(Api);
   private auth = inject(Auth);
   private toasts = inject(Toasts);
@@ -164,9 +166,9 @@ export class MyMembershipPage implements OnInit {
     });
   }
 
-  cancel(): void {
+  async cancel(): Promise<void> {
     const name = this.plan()?.name || 'your';
-    if (!confirm(`Cancel your ${name} membership? You can join again at any time.`)) return;
+    if (!await this.dialog.ask(`Cancel your ${name} membership? You can join again at any time.`)) return;
     this.busy.set('cancel');
     this.api.post<Membership>('/memberships/cancel').subscribe({
       next: (m) => {

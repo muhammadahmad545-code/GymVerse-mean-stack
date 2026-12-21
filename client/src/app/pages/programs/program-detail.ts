@@ -9,6 +9,7 @@ import { Toasts } from '../../core/toast';
 import { coverTone } from '../../shared/cards';
 import { Loader, UI } from '../../shared/ui';
 import { Reviews } from './reviews';
+import { Dialog } from '../../shared/dialog';
 
 @Component({
   selector: 'app-program-detail-page',
@@ -231,6 +232,7 @@ import { Reviews } from './reviews';
   `,
 })
 export class ProgramDetailPage {
+  private dialog = inject(Dialog);
   private api = inject(Api);
   private router = inject(Router);
   private toasts = inject(Toasts);
@@ -319,8 +321,8 @@ export class ProgramDetailPage {
     });
   }
 
-  leave(): void {
-    if (!confirm('Leave this program? Your ticked-off sessions will be lost.')) return;
+  async leave(): Promise<void> {
+    if (!await this.dialog.ask('Leave this program? Your ticked-off sessions will be lost.')) return;
     this.busy.set(true);
     this.api.delete(`/programs/${this.id()}/enroll`).subscribe({
       next: () => {

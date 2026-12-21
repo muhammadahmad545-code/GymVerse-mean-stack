@@ -9,6 +9,7 @@ import { Toasts } from '../../core/toast';
 import { Icon } from '../../shared/icon';
 import { Avatar, Empty, ErrorBox, LabelPipe, Loader, Pager, Spinner } from '../../shared/ui';
 import { AdminHead, DEMO_EMAILS, badgeClass } from './admin-shared';
+import { Dialog } from '../../shared/dialog';
 
 interface AdminUser {
   _id: string;
@@ -153,6 +154,7 @@ interface AdminUser {
   `,
 })
 export class AdminUsersPage implements OnDestroy {
+  private dialog = inject(Dialog);
   private api = inject(Api);
   private auth = inject(Auth);
   private router = inject(Router);
@@ -219,10 +221,10 @@ export class AdminUsersPage implements OnDestroy {
     this.router.navigate([], { queryParams, queryParamsHandling: 'merge', replaceUrl: 'q' in queryParams });
   }
 
-  change(u: AdminUser, body: { status?: 'active' | 'suspended'; role?: 'member' | 'admin' }): void {
-    if (body.status === 'suspended' && !confirm(`Suspend ${u.name}? They will be signed out and cannot sign in until you reactivate them.`)) return;
-    if (body.role === 'admin' && !confirm(`Make ${u.name} an admin? They will be able to manage every user, plan and message.`)) return;
-    if (body.role === 'member' && !confirm(`Remove admin rights from ${u.name}?`)) return;
+  async change(u: AdminUser, body: { status?: 'active' | 'suspended'; role?: 'member' | 'admin' }): Promise<void> {
+    if (body.status === 'suspended' && !await this.dialog.ask(`Suspend ${u.name}? They will be signed out and cannot sign in until you reactivate them.`)) return;
+    if (body.role === 'admin' && !await this.dialog.ask(`Make ${u.name} an admin? They will be able to manage every user, plan and message.`)) return;
+    if (body.role === 'member' && !await this.dialog.ask(`Remove admin rights from ${u.name}?`)) return;
     this.busy.set(u._id);
     this.api.put(`/admin/users/${u._id}`, body).subscribe({
       next: () => {
@@ -239,10 +241,10 @@ export class AdminUsersPage implements OnDestroy {
     });
   }
 
-  remove(u: AdminUser): void {
+  async remove(u: AdminUser): Promise<void> {
     const trainerNote = u.role === 'trainer' ? ' Because they are a trainer, their trainer profile, programs, exercise and diet plans, the reviews on them and their messages are deleted as well.' : '';
     if (
-      !confirm(
+      !await this.dialog.ask(
         `Delete ${u.name} (${u.email}) for good?\n\nThis removes their account, enrollments, reviews, notifications, referrals, uploaded images, gallery photos, blog posts, comments and likes.${trainerNote}\n\nThis cannot be undone.`,
       )
     )

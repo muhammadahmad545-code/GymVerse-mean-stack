@@ -156,6 +156,14 @@ router.delete(
       ]);
     }
     const reviewTargets = await Review.find({ user: user._id }).select('targetType target').lean();
+    // Keep the public counters honest: this person no longer follows programs or saves plans.
+    const followed = await Enrollment.find({ user: user._id }).select('program').lean();
+    await Promise.all([
+      Program.updateMany({ _id: { $in: followed.map((e) => e.program) } }, { $inc: { enrolledCount: -1 } }),
+      ExercisePlan.updateMany({ _id: { $in: user.savedExercisePlans || [] } }, { $inc: { savedCount: -1 } }),
+      DietPlan.updateMany({ _id: { $in: user.savedDietPlans || [] } }, { $inc: { savedCount: -1 } }),
+      Message.deleteMany({ from: user._id }),
+    ]);
     await Promise.all([
       Enrollment.deleteMany({ user: user._id }),
       Review.deleteMany({ user: user._id }),
@@ -206,7 +214,13 @@ router.put(
     if (status === 'approved' && user.role !== 'admin') user.role = 'trainer';
     if (status !== 'approved' && user.role === 'trainer') {
       user.role = 'member';
-      await Program.updateMany({ trainer: trainer._id, status: 'published' }, { status: 'draft' });
+      // Nothing they wrote stays on the public site while they are not an approved trainer.
+      await Promise.all([
+        Program.updateMany({ trainer: trainer._id, status: 'published' }, { status: 'draft' }),
+        ExercisePlan.updateMany({ trainer: trainer._id, status: 'published' }, { status: 'draft' }),
+        DietPlan.updateMany({ trainer: trainer._id, status: 'published' }, { status: 'draft' }),
+        Post.updateMany({ author: user._id, status: 'published' }, { status: 'draft' }),
+      ]);
     }
     await user.save();
 

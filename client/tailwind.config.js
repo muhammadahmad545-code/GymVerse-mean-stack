@@ -19,11 +19,14 @@ module.exports = {
       },
       maxWidth: { page: '76rem' },
       keyframes: {
+        float: { '0%, 100%': { translate: '0 0' }, '50%': { translate: '0 -10px' } },
         'fade-up': { '0%': { opacity: '0', transform: 'translateY(14px)' }, '100%': { opacity: '1', transform: 'none' } },
         marquee: { '0%': { transform: 'translateX(0)' }, '100%': { transform: 'translateX(-50%)' } },
         glow: { '0%, 100%': { opacity: '0.55' }, '50%': { opacity: '0.9' } },
       },
       animation: {
+        float: 'float 6s ease-in-out infinite',
+        'float-slow': 'float 8s ease-in-out 1s infinite',
         'fade-up': 'fade-up 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both',
         marquee: 'marquee 40s linear infinite',
         glow: 'glow 6s ease-in-out infinite',

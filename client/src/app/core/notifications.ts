@@ -9,6 +9,7 @@ export class NotificationCount {
   private auth = inject(Auth);
   readonly unread = signal(0);
   private timer: ReturnType<typeof setInterval> | null = null;
+  private watching = false;
 
   constructor() {
     effect(() => {
@@ -18,7 +19,8 @@ export class NotificationCount {
   }
 
   refresh(): void {
-    if (!this.auth.signedIn()) return;
+    // A hidden tab does not need the count; it is fetched again as soon as the tab is shown.
+    if (!this.auth.signedIn() || (typeof document !== 'undefined' && document.hidden)) return;
     this.api.get<{ unread: number }>('/notifications/unread-count').subscribe({
       next: (r) => this.unread.set(r.unread),
       error: () => undefined,
@@ -28,6 +30,12 @@ export class NotificationCount {
   private start(): void {
     this.refresh();
     if (!this.timer) this.timer = setInterval(() => this.refresh(), 60_000);
+    if (!this.watching && typeof document !== 'undefined') {
+      this.watching = true;
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && this.timer) this.refresh();
+      });
+    }
   }
 
   private stop(): void {

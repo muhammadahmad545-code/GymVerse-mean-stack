@@ -10,6 +10,7 @@ import { Toasts } from '../../core/toast';
 import { Icon } from '../../shared/icon';
 import { ErrorBox, ImagePicker, LabelPipe, Loader, Spinner, YoutubePipe } from '../../shared/ui';
 import { ListInput, NoTrainerNote, StatusBadge } from './parts';
+import { Dialog } from '../../shared/dialog';
 
 @Component({
   selector: 'app-studio-profile-page',
@@ -150,6 +151,7 @@ import { ListInput, NoTrainerNote, StatusBadge } from './parts';
   `,
 })
 export class StudioProfilePage implements OnInit {
+  private dialog = inject(Dialog);
   private api = inject(Api);
   private toasts = inject(Toasts);
   readonly auth = inject(Auth);
@@ -249,8 +251,8 @@ export class StudioProfilePage implements OnInit {
     });
   }
 
-  removeVideo(v: Video): void {
-    if (!confirm(`Remove "${v.title}" from your profile?`)) return;
+  async removeVideo(v: Video): Promise<void> {
+    if (!await this.dialog.ask(`Remove "${v.title}" from your profile?`)) return;
     this.removing.set(v._id);
     this.api.delete<Video[]>(`/trainers/me/videos/${v._id}`).subscribe({
       next: (videos) => {

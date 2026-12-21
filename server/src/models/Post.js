@@ -35,6 +35,7 @@ postSchema.pre('validate', function readTime() {
 });
 
 postSchema.index({ status: 1, publishedAt: -1 });
+postSchema.index({ author: 1, createdAt: -1 });
 
 const Post = mongoose.model('Post', postSchema);
 Post.CATEGORIES = CATEGORIES;

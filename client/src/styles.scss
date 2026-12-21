@@ -224,3 +224,96 @@
     @apply shadow-2xl shadow-black/40;
   }
 }
+
+/* Motion: 3D tilt, reveal on scroll and the reading progress bar. All of it turns off with reduced motion. */
+@layer components {
+  .tilt {
+    --rx: 0deg;
+    --ry: 0deg;
+    --lift: 0px;
+    transform: perspective(900px) translateY(var(--lift)) rotateX(var(--rx)) rotateY(var(--ry));
+    transform-style: preserve-3d;
+    transition: transform 0.25s ease-out, box-shadow 0.3s ease, border-color 0.3s ease;
+    will-change: transform;
+  }
+  .tilt:hover {
+    --lift: -4px;
+    /* Wins over .card-hover's plain lift, so the tilt keeps working on hover. */
+    transform: perspective(900px) translateY(var(--lift)) rotateX(var(--rx)) rotateY(var(--ry));
+    transition: transform 0.08s linear, box-shadow 0.3s ease, border-color 0.3s ease;
+  }
+  /* Soft light that follows the mouse across the card. */
+  .tilt::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    background: radial-gradient(22rem circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, 0.16), transparent 45%);
+    z-index: 5;
+  }
+  .tilt:hover::after {
+    opacity: 1;
+  }
+  /* The hero cards float at different depths, so they move apart as the scene tilts. */
+  .hero-scene::after {
+    display: none;
+  }
+  /* Lifts inner layers toward the viewer for depth. */
+  .tilt .depth {
+    transform: translateZ(30px);
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(28px) scale(0.98);
+    transition: opacity 0.55s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.55s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Toasts slide up and fade in; the confirm dialog pops in. */
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.97); }
+}
+.toast-in { animation: toast-in 0.28s cubic-bezier(0.2, 0.7, 0.2, 1); }
+@keyframes dialog-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.96); }
+}
+.dialog-box[open] { animation: dialog-in 0.22s cubic-bezier(0.2, 0.7, 0.2, 1); }
+@media (prefers-reduced-motion: reduce) {
+  .toast-in, .dialog-box[open] { animation: none; }
+}
+
+/* Thin progress bar under the header that fills as you scroll. Only where the browser supports scroll timelines. */
+@supports (animation-timeline: scroll()) {
+  .scroll-progress {
+    position: fixed;
+    inset: 0 0 auto 0;
+    height: 3px;
+    z-index: 60;
+    transform-origin: 0 50%;
+    background: linear-gradient(90deg, #dc2626, #f97316, #f59e0b);
+    animation: scroll-progress linear both;
+    animation-timeline: scroll(root);
+  }
+  @keyframes scroll-progress {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+}
+@supports not (animation-timeline: scroll()) {
+  .scroll-progress { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tilt { transform: none !important; }
+  .tilt::after, .scroll-progress { display: none; }
+  .animate-float, .animate-float-slow { animation: none; }
+  .reveal { opacity: 1; transform: none; }
+}

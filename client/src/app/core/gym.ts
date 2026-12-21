@@ -1,5 +1,5 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { catchError, firstValueFrom, of, tap, timeout } from 'rxjs';
+import { catchError, of } from 'rxjs';
 import { Api } from './api';
 
 export interface OpeningHours {
@@ -15,6 +15,8 @@ export interface SiteSettings {
   hours: OpeningHours[];
   map: { lat: number; lng: number };
   updatedAt?: string | null;
+  /** False while no gallery photo is approved; the menu then hides the Gallery link. */
+  hasGallery?: boolean;
 }
 
 /** Shown only if the API cannot be reached when the site starts. */
@@ -35,6 +37,8 @@ export function mapEmbedUrl({ lat, lng }: { lat: number; lng: number }): string 
   return `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${lat.toFixed(5)},${lng.toFixed(5)}`;
 }
 
+const CACHE_KEY = 'gymverse.settings';
+
 @Injectable({ providedIn: 'root' })
 export class Gym {
   private api = inject(Api);
@@ -45,15 +49,30 @@ export class Gym {
   readonly area = computed(() => this.settings().area);
   readonly hours = computed(() => this.settings().hours);
   readonly mapUrl = computed(() => mapEmbedUrl(this.settings().map));
+  readonly hasGallery = computed(() => this.settings().hasGallery !== false);
 
-  /** Loads the settings once at start-up; waits at most a few seconds, then keeps the fallback. */
-  load(): Promise<unknown> {
-    return firstValueFrom(
-      this.api.get<SiteSettings>('/settings').pipe(
-        timeout(4000),
-        tap((s) => this.settings.set(s)),
-        catchError(() => of(null)),
-      ),
-    );
+  /**
+   * Loads the settings in the background at start-up. The page never waits for it: it shows the last
+   * values this browser saw (or the defaults) and updates when the answer arrives.
+   */
+  load(): void {
+    try {
+      const saved = localStorage.getItem(CACHE_KEY);
+      if (saved) this.settings.set({ ...FALLBACK, ...JSON.parse(saved) });
+    } catch {
+      /* private mode or bad data: keep the defaults */
+    }
+    this.api
+      .get<SiteSettings>('/settings')
+      .pipe(catchError(() => of(null)))
+      .subscribe((s) => {
+        if (!s) return;
+        this.settings.set(s);
+        try {
+          localStorage.setItem(CACHE_KEY, JSON.stringify(s));
+        } catch {
+          /* storage full or blocked */
+        }
+      });
   }
 }

@@ -1,3 +1,4 @@
+import { Reveal } from '../../shared/motion';
 import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -16,7 +17,7 @@ const SORTS = [
 
 @Component({
   selector: 'app-program-list-page',
-  imports: [FormsModule, ProgramCard, ...UI],
+  imports: [Reveal, FormsModule, ProgramCard, ...UI],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-page-head eyebrow="Programs" title="Training programs" text="Week-by-week programs written by our trainers. Enroll, then tick off each session as you go." />
@@ -50,7 +51,7 @@ const SORTS = [
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <button type="button" class="chip" [class.active]="!category()" [attr.aria-pressed]="!category()" (click)="go({ category: null })">All</button>
-          @for (c of options.data()?.categories || []; track c) {
+          @for (c of chips(); track c) {
             <button type="button" class="chip" [class.active]="category() === c" [attr.aria-pressed]="category() === c" (click)="go({ category: c })">{{ c | label }}</button>
           }
           <label class="ml-auto inline-flex cursor-pointer items-center gap-2 text-sm text-ink-700">
@@ -71,8 +72,8 @@ const SORTS = [
           <app-error [message]="list.error()!" (retry)="list.load()" />
         } @else if (list.data(); as res) {
           <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3" [class.opacity-60]="list.loading()">
-            @for (p of res.items; track p._id) {
-              <app-program-card [program]="p" />
+            @for (p of res.items; track p._id; let i = $index) {
+              <app-program-card [program]="p" [appReveal]="(i % 3) * 90" />
             }
           </div>
           @if (!res.items.length) {
@@ -107,6 +108,8 @@ export class ProgramListPage implements OnInit, OnDestroy {
   private timer?: ReturnType<typeof setTimeout>;
 
   readonly options = new Loader(() => this.api.get<{ categories: string[]; levels: string[] }>('/programs/options'));
+  /** Category chips. "Beginner" is left out because the level menu next to them already covers it. */
+  readonly chips = computed(() => (this.options.data()?.categories || []).filter((c) => c !== 'beginner'));
   readonly query = computed(() => ({
     q: this.q(),
     category: this.category(),

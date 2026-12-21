@@ -21,6 +21,9 @@ export const appConfig: ApplicationConfig = {
       firstValueFrom(auth.restore());
     }),
     // The gym's address and hours appear on many pages, so load them before the first page shows.
-    provideAppInitializer(() => inject(Gym).load()),
+    // Not awaited: the first page shows at once and the gym details fill in when they arrive.
+    provideAppInitializer(() => {
+      inject(Gym).load();
+    }),
   ],
 };

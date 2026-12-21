@@ -22,7 +22,7 @@ router.post(
   contactLimiter,
   optionalAuth,
   body('name').isString().trim().isLength({ min: 2, max: 60 }).withMessage('Enter your name.'),
-  body('email').isEmail().withMessage('Enter a valid email address.').normalizeEmail({ gmail_remove_dots: false }),
+  body('email').isEmail().withMessage('Enter a valid email address.').isLength({ max: 120 }).withMessage('Use an email address under 120 characters.').normalizeEmail({ gmail_remove_dots: false }),
   body('subject').isString().trim().isLength({ min: 3, max: 120 }).withMessage('Write a subject of 3 to 120 characters.'),
   body('body').isString().trim().isLength({ min: 10, max: 3000 }).withMessage('Write 10 to 3000 characters.'),
   validate,

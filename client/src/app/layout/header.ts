@@ -3,6 +3,7 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/ro
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
 import { Auth } from '../core/auth';
+import { Gym } from '../core/gym';
 import { NotificationCount } from '../core/notifications';
 import { Icon } from '../shared/icon';
 import { Avatar } from '../shared/ui';
@@ -20,7 +21,7 @@ import { Avatar } from '../shared/ui';
         </a>
 
         <nav class="hidden flex-1 items-center gap-0.5 xl:flex" aria-label="Main">
-          @for (link of links; track link.path) {
+          @for (link of links(); track link.path) {
             <a [routerLink]="link.path" routerLinkActive="!text-white after:!scale-x-100" class="relative whitespace-nowrap px-2.5 py-2 text-sm font-medium text-ink-300 transition hover:text-white after:absolute after:inset-x-2.5 after:-bottom-[13px] after:h-0.5 after:origin-left after:scale-x-0 after:bg-brand-500 after:transition hover:after:scale-x-100">{{ link.label }}</a>
           }
         </nav>
@@ -69,7 +70,7 @@ import { Avatar } from '../shared/ui';
       @if (mobileOpen()) {
         <nav class="border-t border-white/10 bg-ink-950 xl:hidden" aria-label="Main">
           <div class="page grid gap-1 py-3">
-            @for (link of links; track link.path) {
+            @for (link of links(); track link.path) {
               <a [routerLink]="link.path" routerLinkActive="!border-brand-500 bg-white/5 !text-white" class="rounded-lg border-l-2 border-transparent px-3 py-2.5 text-sm font-medium text-ink-300 hover:bg-white/5 hover:text-white">{{ link.label }}</a>
             }
             @if (!auth.signedIn()) {
@@ -87,16 +88,19 @@ export class Header {
   readonly menuOpen = signal(false);
   readonly mobileOpen = signal(false);
 
-  readonly links = [
-    { path: '/programs', label: 'Programs' },
-    { path: '/trainers', label: 'Trainers' },
-    { path: '/exercise-plans', label: 'Workouts' },
-    { path: '/diet-plans', label: 'Diet plans' },
-    { path: '/memberships', label: 'Memberships' },
-    { path: '/blog', label: 'Blog' },
-    { path: '/gallery', label: 'Gallery' },
-    { path: '/contact', label: 'Contact' },
-  ];
+  private readonly gym = inject(Gym);
+  readonly links = computed(() =>
+    [
+      { path: '/programs', label: 'Programs' },
+      { path: '/trainers', label: 'Trainers' },
+      { path: '/exercise-plans', label: 'Workout plans' },
+      { path: '/diet-plans', label: 'Diet plans' },
+      { path: '/memberships', label: 'Memberships' },
+      { path: '/blog', label: 'Blog' },
+      { path: '/gallery', label: 'Gallery' },
+      { path: '/contact', label: 'Contact' },
+    ].filter((l) => l.path !== '/gallery' || this.gym.hasGallery()),
+  );
 
   readonly menu = computed(() => {
     const role = this.auth.role();

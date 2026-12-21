@@ -1,6 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { Observable, catchError, of, tap } from 'rxjs';
+import { Observable, catchError, of, tap, retry, throwError, timer } from 'rxjs';
 import { Api } from './api';
 import { Role, Session, User } from './models';
 
@@ -35,8 +35,11 @@ export class Auth {
       return of(null);
     }
     return this.refresh().pipe(
-      catchError(() => {
-        this.clear();
+      // A slow or briefly unreachable server should not sign anyone out: try again a couple of times.
+      retry({ count: 2, delay: (err) => (err?.status === 401 || err?.status === 403 ? throwError(() => err) : timer(1500)) }),
+      catchError((err) => {
+        // Only a real "not signed in" answer forgets the token; otherwise it is kept for the next visit.
+        if (err?.status === 401 || err?.status === 403) this.clear();
         return of(null);
       }),
       tap(() => this.ready.set(true)),

@@ -1,3 +1,4 @@
+import { Reveal } from '../../shared/motion';
 import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -15,7 +16,7 @@ const SORTS = [
 
 @Component({
   selector: 'app-trainer-list-page',
-  imports: [FormsModule, RouterLink, TrainerCard, ...UI],
+  imports: [Reveal, FormsModule, RouterLink, TrainerCard, ...UI],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-page-head eyebrow="Coaches" title="Our trainers" text="Every trainer here was reviewed and approved by the gym. Read their profile, see their programs and send them a message.">
@@ -57,8 +58,8 @@ const SORTS = [
           <app-error [message]="list.error()!" (retry)="list.load()" />
         } @else if (list.data(); as res) {
           <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4" [class.opacity-60]="list.loading()">
-            @for (t of res.items; track t._id) {
-              <app-trainer-card [trainer]="t" />
+            @for (t of res.items; track t._id; let i = $index) {
+              <app-trainer-card [trainer]="t" [appReveal]="(i % 3) * 90" />
             }
           </div>
           @if (!res.items.length) {

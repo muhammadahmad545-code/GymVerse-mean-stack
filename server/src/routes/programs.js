@@ -116,10 +116,11 @@ router.get(
     const data = enrollments
       .filter((e) => e.program)
       .map((e) => {
-        const total = e.program.sessions.length;
-        const done = e.completedSessions.length;
         const { sessions, ...program } = e.program;
+        // Only count ticks on sessions that still exist: the trainer may have removed some since.
         const doneIds = new Set(e.completedSessions.map(String));
+        const total = sessions.length;
+        const done = sessions.filter((s) => doneIds.has(String(s._id))).length;
         const next = sessions.find((s) => !doneIds.has(String(s._id)));
         return { ...e, program, progress: { done, total, percent: total ? Math.round((done / total) * 100) : 0, next: next || null } };
       });
@@ -251,6 +252,9 @@ router.put(
     if (!program || !program.sessions.id(req.params.sessionId)) throw notFound('Session');
     if (req.valid.done) enrollment.completedSessions.addToSet(req.params.sessionId);
     else enrollment.completedSessions.pull(req.params.sessionId);
+    // Drop ticks for sessions the trainer has since removed, then check whether every session is done.
+    const current = new Set(program.sessions.map((s) => String(s._id)));
+    enrollment.completedSessions = enrollment.completedSessions.filter((id) => current.has(String(id)));
     const finished = enrollment.completedSessions.length >= program.sessions.length;
     enrollment.status = finished ? 'completed' : 'active';
     enrollment.completedAt = finished ? enrollment.completedAt || new Date() : undefined;

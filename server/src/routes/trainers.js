@@ -24,7 +24,7 @@ const profileRules = (optional) => {
   return [
     f(body('headline')).isString().trim().isLength({ min: 5, max: 90 }).withMessage('Write a headline of 5 to 90 characters.'),
     f(body('bio')).isString().trim().isLength({ min: 40, max: 2000 }).withMessage('Write 40 to 2000 characters about yourself.'),
-    f(body('specialties')).isArray({ min: 1, max: 5 }).withMessage('Choose between 1 and 5 specialties.'),
+    f(body('specialties')).isArray({ min: 1, max: 5 }).withMessage('Choose between 1 and 5 specialties.').custom((v) => new Set(v).size === v.length).withMessage('Choose each specialty only once.'),
     body('specialties.*').isIn(Trainer.SPECIALTIES).withMessage('Choose specialties from the list.'),
     f(body('experienceYears')).isInt({ min: 0, max: 60 }).toInt().withMessage('Enter years of experience (0 to 60).'),
     body('certifications').optional().isArray({ max: 10 }).withMessage('Add up to 10 certifications.'),

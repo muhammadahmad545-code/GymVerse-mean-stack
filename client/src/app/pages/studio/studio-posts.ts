@@ -8,6 +8,7 @@ import { Toasts } from '../../core/toast';
 import { Icon } from '../../shared/icon';
 import { Empty, ErrorBox, LabelPipe, Loader } from '../../shared/ui';
 import { StatusBadge } from './parts';
+import { Dialog } from '../../shared/dialog';
 
 @Component({
   selector: 'app-studio-posts-page',
@@ -76,6 +77,7 @@ import { StatusBadge } from './parts';
   `,
 })
 export class StudioPostsPage implements OnInit {
+  private dialog = inject(Dialog);
   private api = inject(Api);
   private auth = inject(Auth);
   private toasts = inject(Toasts);
@@ -94,8 +96,8 @@ export class StudioPostsPage implements OnInit {
     this.act(p, `/blog/${p._id}/publish`, (n) => (n.status === 'published' ? `"${n.title}" is live.` : `"${n.title}" was sent for review.`));
   }
 
-  unpublish(p: Post): void {
-    if (p.status === 'published' && !confirm(`Take "${p.title}" off the blog? It goes back to your drafts.`)) return;
+  async unpublish(p: Post): Promise<void> {
+    if (p.status === 'published' && !await this.dialog.ask(`Take "${p.title}" off the blog? It goes back to your drafts.`)) return;
     this.act(p, `/blog/${p._id}/unpublish`, (n) => `"${n.title}" is back in your drafts.`);
   }
 
@@ -114,8 +116,8 @@ export class StudioPostsPage implements OnInit {
     });
   }
 
-  remove(p: Post): void {
-    if (!confirm(`Delete "${p.title}"? Its comments and likes are deleted too. This cannot be undone.`)) return;
+  async remove(p: Post): Promise<void> {
+    if (!await this.dialog.ask(`Delete "${p.title}"? Its comments and likes are deleted too. This cannot be undone.`)) return;
     this.busy.set(p._id);
     this.api.delete(`/blog/${p._id}`).subscribe({
       next: () => {

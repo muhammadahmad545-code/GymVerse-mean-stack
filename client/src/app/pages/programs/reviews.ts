@@ -7,6 +7,7 @@ import { Auth } from '../../core/auth';
 import { Paged, Rating, Review } from '../../core/models';
 import { Toasts } from '../../core/toast';
 import { UI, Loader } from '../../shared/ui';
+import { Dialog } from '../../shared/dialog';
 
 /**
  * Reviews for a program or a trainer: the list (paged), and a form to write, update or remove
@@ -124,6 +125,7 @@ import { UI, Loader } from '../../shared/ui';
   `,
 })
 export class Reviews {
+  private dialog = inject(Dialog);
   private api = inject(Api);
   private toasts = inject(Toasts);
   readonly auth = inject(Auth);
@@ -187,8 +189,8 @@ export class Reviews {
     });
   }
 
-  remove(): void {
-    if (!confirm('Remove your review?')) return;
+  async remove(): Promise<void> {
+    if (!await this.dialog.ask('Remove your review?')) return;
     this.sending.set(true);
     this.api.delete<{ rating: Rating }>(`${this.base()}/reviews/mine`).subscribe({
       next: (res) => {

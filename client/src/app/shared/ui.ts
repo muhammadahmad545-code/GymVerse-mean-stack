@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, model, output, signal } from '@angular/core';
 import { Pipe, PipeTransform } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
-import { Observable } from 'rxjs';
+import { Observable, Subscription } from 'rxjs';
 import { Api, errorMessage } from '../core/api';
 import { initials, label, money, timeAgo } from '../core/labels';
 import { PageMeta } from '../core/models';
@@ -60,13 +60,17 @@ export class Loader<T> {
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
 
+  /** The request in flight. A newer load cancels it, so a slow old answer can never replace a newer one. */
+  private pending?: Subscription;
+
   constructor(private source: () => Observable<T>) {}
 
   load(keepData = false): void {
+    this.pending?.unsubscribe();
     this.loading.set(true);
     this.error.set(null);
     if (!keepData) this.data.set(null);
-    this.source().subscribe({
+    this.pending = this.source().subscribe({
       next: (value) => {
         this.data.set(value);
         this.loading.set(false);
@@ -148,14 +152,18 @@ export class Empty {
       <app-icon name="alert" />
     </div>
     <p class="text-sm text-ink-700">{{ message() }}</p>
-    <button type="button" class="btn-outline btn-sm mt-4" (click)="retry.emit()">
-      <app-icon name="refresh" [size]="14" /> Try again
-    </button>
+    @if (canRetry()) {
+      <button type="button" class="btn-outline btn-sm mt-4" (click)="retry.emit()">
+        <app-icon name="refresh" [size]="14" /> Try again
+      </button>
+    }
   </div>`,
 })
 export class ErrorBox {
   readonly message = input('This could not be loaded.');
   readonly retry = output<void>();
+  /** Trying again cannot bring back something that was removed. */
+  readonly canRetry = computed(() => !/not found|no longer|does not exist/i.test(this.message()));
 }
 
 @Component({
@@ -278,7 +286,7 @@ export class Avatar {
       @if (value() && clearable()) {
         <button type="button" class="btn-ghost btn-sm text-red-600" (click)="value.set(null)">Remove</button>
       }
-      <p class="hint">JPEG, PNG or WebP, up to 2 MB.</p>
+      <p class="hint">JPEG, PNG or WebP. Large photos are made smaller for you.</p>
     </div>
   </div>`,
 })
@@ -291,14 +299,18 @@ export class ImagePicker {
   readonly busy = signal(false);
   readonly preview = computed(() => this.api.imageUrl(this.value()));
 
-  pick(event: Event): void {
+  async pick(event: Event): Promise<void> {
     const inputEl = event.target as HTMLInputElement;
-    const file = inputEl.files?.[0];
+    const picked = inputEl.files?.[0];
     inputEl.value = '';
-    if (!file) return;
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) return this.toasts.error('Please choose a JPEG, PNG or WebP image.');
-    if (file.size > 2 * 1024 * 1024) return this.toasts.error('That image is larger than 2 MB. Please choose a smaller one.');
+    if (!picked) return;
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(picked.type)) return this.toasts.error('Please choose a JPEG, PNG or WebP image.');
     this.busy.set(true);
+    const file = await shrinkImage(picked);
+    if (file.size > 2 * 1024 * 1024) {
+      this.busy.set(false);
+      return this.toasts.error('That image is larger than 2 MB. Please choose a smaller one.');
+    }
     this.api.upload(file).subscribe({
       next: (img) => {
         this.value.set(img.id);
@@ -309,6 +321,33 @@ export class ImagePicker {
         this.busy.set(false);
       },
     });
+  }
+}
+
+/**
+ * Phone photos are often 4000 pixels wide and several MB. Before upload, anything wider than
+ * 1600 pixels or over 600 KB is redrawn at most 1600 pixels wide as a WebP (JPEG if the browser
+ * cannot make WebP). Uploads get faster and fit the 2 MB limit. If anything fails, the original is used.
+ */
+async function shrinkImage(file: File, max = 1600): Promise<File> {
+  try {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, max / Math.max(bitmap.width, bitmap.height));
+    if (scale === 1 && file.size < 600 * 1024) {
+      bitmap.close();
+      return file;
+    }
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    canvas.getContext('2d')!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close();
+    const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, 'image/webp', 0.82));
+    if (!blob || blob.size >= file.size) return file;
+    const type = blob.type === 'image/webp' ? 'image/webp' : 'image/jpeg';
+    return new File([blob], file.name.replace(/\.\w+$/, type === 'image/webp' ? '.webp' : '.jpg'), { type });
+  } catch {
+    return file;
   }
 }
 

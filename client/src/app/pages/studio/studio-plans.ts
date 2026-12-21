@@ -9,6 +9,7 @@ import { Toasts } from '../../core/toast';
 import { Icon } from '../../shared/icon';
 import { ErrorBox, LabelPipe, Loader } from '../../shared/ui';
 import { NoTrainerNote, StatusBadge, isForbidden } from './parts';
+import { Dialog } from '../../shared/dialog';
 
 type Kind = 'exercise' | 'diet';
 type AnyPlan = ExercisePlan | DietPlan;
@@ -88,6 +89,7 @@ type AnyPlan = ExercisePlan | DietPlan;
   `,
 })
 export class StudioPlansPage implements OnInit {
+  private dialog = inject(Dialog);
   private api = inject(Api);
   private auth = inject(Auth);
   private toasts = inject(Toasts);
@@ -144,8 +146,8 @@ export class StudioPlansPage implements OnInit {
     });
   }
 
-  remove(kind: Kind, p: AnyPlan): void {
-    if (!confirm(`Delete "${p.title}"? This cannot be undone.`)) return;
+  async remove(kind: Kind, p: AnyPlan): Promise<void> {
+    if (!await this.dialog.ask(`Delete "${p.title}"? This cannot be undone.`)) return;
     this.busy.set(p._id);
     this.api.delete(`/${kind}-plans/${p._id}`).subscribe({
       next: () => {

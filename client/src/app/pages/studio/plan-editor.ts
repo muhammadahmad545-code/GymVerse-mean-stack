@@ -10,6 +10,7 @@ import { Toasts } from '../../core/toast';
 import { Icon } from '../../shared/icon';
 import { ErrorBox, LabelPipe, Loader, Spinner } from '../../shared/ui';
 import { DAYS, ListInput, NoTrainerNote, StatusBadge } from './parts';
+import { UNSAVED_HOST } from '../../shared/unsaved';
 
 type Kind = 'exercise' | 'diet';
 interface ExerciseRow { key: number; day: number; name: string; sets: number | null; reps: string; restSeconds: number | null; notes: string }
@@ -22,6 +23,7 @@ const n = (v: number | null | undefined) => Number(v) || 0;
   selector: 'app-plan-editor-page',
   imports: [FormsModule, RouterLink, Icon, ErrorBox, LabelPipe, Spinner, ListInput, NoTrainerNote, StatusBadge],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: UNSAVED_HOST,
   template: `
     <a routerLink="/studio/plans" class="mb-4 inline-flex items-center gap-1 text-sm font-medium text-ink-600 hover:text-ink-900"><app-icon name="arrow-left" [size]="16" /> My plans</a>
 
@@ -220,6 +222,8 @@ const n = (v: number | null | undefined) => Number(v) || 0;
   `,
 })
 export class PlanEditorPage implements OnInit {
+  /** True once something was typed and not yet saved. */
+  readonly dirty = signal(false);
   private api = inject(Api);
   private router = inject(Router);
   private toasts = inject(Toasts);
@@ -376,6 +380,7 @@ export class PlanEditorPage implements OnInit {
       )
       .subscribe({
         next: (p) => {
+          this.dirty.set(false);
           this.saving.set(false);
           this.toasts.success(p.status === 'published' ? (publish ? `"${p.title}" is published.` : 'Your changes are live.') : `"${p.title}" is saved as a draft.`);
           this.router.navigateByUrl('/studio/plans');

@@ -13,5 +13,6 @@ const enrollmentSchema = new mongoose.Schema(
 );
 
 enrollmentSchema.index({ user: 1, program: 1 }, { unique: true });
+enrollmentSchema.index({ program: 1 });
 
 module.exports = mongoose.model('Enrollment', enrollmentSchema);

@@ -68,4 +68,9 @@ dietSchema.virtual('totals').get(function totals() {
 });
 const DietPlan = mongoose.model('DietPlan', dietSchema);
 
+for (const Model of [ExercisePlan, DietPlan]) {
+  Model.schema.index({ status: 1, createdAt: -1 });
+  Model.schema.index({ trainer: 1, createdAt: -1 });
+}
+
 module.exports = { ExercisePlan, DietPlan, LEVELS, GOALS };

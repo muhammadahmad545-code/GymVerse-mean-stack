@@ -1,3 +1,4 @@
+import { Tilt } from './motion';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -27,10 +28,10 @@ export function coverTone(key: string): string {
 
 @Component({
   selector: 'app-program-card',
-  imports: [RouterLink, Icon, Stars, LabelPipe, MoneyPipe, ImgPipe],
+  imports: [Tilt, RouterLink, Icon, Stars, LabelPipe, MoneyPipe, ImgPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `@let p = program();
-    <a [routerLink]="['/programs', p._id]" class="card card-hover group flex h-full flex-col overflow-hidden">
+    <a [routerLink]="['/programs', p._id]" appTilt class="card card-hover group flex h-full flex-col overflow-hidden">
       <div class="relative h-44 overflow-hidden" [class]="p.cover ? 'bg-ink-900' : tone() + ' cover-art'">
         @if (p.cover) {
           <img [src]="p.cover | img" [alt]="''" class="h-full w-full object-cover transition duration-500 group-hover:scale-105" loading="lazy" />
@@ -58,7 +59,11 @@ export function coverTone(key: string): string {
         <p class="mt-2 line-clamp-2 text-sm text-ink-600">{{ p.summary }}</p>
         <div class="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-500">
           <span class="inline-flex items-center gap-1"><app-icon name="activity" [size]="14" /> {{ p.sessionsPerWeek }}x a week</span>
-          <span class="inline-flex items-center gap-1"><app-icon name="users" [size]="14" /> {{ p.enrolledCount }} enrolled</span>
+          @if (p.enrolledCount) {
+            <span class="inline-flex items-center gap-1"><app-icon name="users" [size]="14" /> {{ p.enrolledCount }} enrolled</span>
+          } @else {
+            <span class="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700">New</span>
+          }
         </div>
         <div class="mt-auto flex items-center justify-between gap-2 border-t border-ink-100 pt-4 text-sm">
           <span class="truncate font-medium text-ink-700">{{ p.trainer && p.trainer.user.name }}</span>
@@ -75,10 +80,10 @@ export class ProgramCard {
 
 @Component({
   selector: 'app-trainer-card',
-  imports: [RouterLink, Icon, Stars, Avatar, LabelPipe, ImgPipe],
+  imports: [Tilt, RouterLink, Icon, Stars, Avatar, LabelPipe, ImgPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `@let t = trainer();
-    <a [routerLink]="['/trainers', t._id]" class="card card-hover group flex h-full flex-col overflow-hidden">
+    <a [routerLink]="['/trainers', t._id]" appTilt class="card card-hover group flex h-full flex-col overflow-hidden">
       <div class="bg-iron relative h-56">
         @if (t.photo) {
           <img [src]="t.photo | img" [alt]="t.user.name" class="h-full w-full object-cover transition duration-500 group-hover:scale-105" loading="lazy" />
@@ -110,10 +115,10 @@ export class TrainerCard {
 
 @Component({
   selector: 'app-plan-card',
-  imports: [RouterLink, Icon, LabelPipe],
+  imports: [Tilt, RouterLink, Icon, LabelPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `@let p = plan();
-    <a [routerLink]="[kind() === 'diet' ? '/diet-plans' : '/exercise-plans', p._id]" class="card card-hover group relative flex h-full flex-col overflow-hidden p-5">
+    <a [routerLink]="[kind() === 'diet' ? '/diet-plans' : '/exercise-plans', p._id]" appTilt class="card card-hover group relative flex h-full flex-col overflow-hidden p-5">
       <span class="absolute inset-x-0 top-0 h-1" [class]="kind() === 'diet' ? 'bg-gradient-to-r from-emerald-500 to-teal-400' : 'bg-gradient-to-r from-brand-600 to-orange-500'"></span>
       <div class="flex items-center justify-between">
         <span class="flex h-11 w-11 -skew-x-6 items-center justify-center rounded-xl text-white shadow-sm" [class]="kind() === 'diet' ? 'bg-gradient-to-br from-emerald-500 to-teal-700' : 'bg-gradient-to-br from-brand-500 to-brand-800'">
@@ -150,10 +155,10 @@ export class PlanCard {
 
 @Component({
   selector: 'app-post-card',
-  imports: [RouterLink, Icon, LabelPipe, ImgPipe, DatePipe],
+  imports: [Tilt, RouterLink, Icon, LabelPipe, ImgPipe, DatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `@let p = post();
-    <a [routerLink]="['/blog', p.slug]" class="card card-hover group flex h-full flex-col overflow-hidden">
+    <a [routerLink]="['/blog', p.slug]" appTilt class="card card-hover group flex h-full flex-col overflow-hidden">
       <div class="relative h-44 overflow-hidden" [class]="p.cover ? 'bg-ink-900' : tone() + ' cover-art'">
         @if (p.cover) {
           <img [src]="p.cover | img" alt="" class="h-full w-full object-cover transition duration-300 group-hover:scale-105" loading="lazy" />

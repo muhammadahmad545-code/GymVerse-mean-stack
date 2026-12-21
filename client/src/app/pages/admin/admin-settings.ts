@@ -25,6 +25,16 @@ const MAX_ROWS = 7;
       </div>
     }
 
+    @if (!ready()) {
+      <div class="card-pad flex items-center gap-3 text-sm text-ink-600" role="status">
+        @if (loadError()) {
+          <app-icon name="alert" [size]="18" class="text-red-600" /> {{ loadError() }}
+          <button type="button" class="btn-outline btn-sm ml-auto" (click)="fetch()">Try again</button>
+        } @else {
+          <app-spinner [size]="16" /> Loading the saved settings…
+        }
+      </div>
+    } @else {
     <form class="grid gap-6 xl:grid-cols-5" (ngSubmit)="save()" novalidate>
       <div class="space-y-6 xl:col-span-3">
         <section class="card-pad space-y-5" aria-labelledby="about-title">
@@ -119,6 +129,7 @@ const MAX_ROWS = 7;
         </button>
       </div>
     </form>
+    }
   `,
 })
 export class AdminSettingsPage {
@@ -135,6 +146,34 @@ export class AdminSettingsPage {
   readonly hours = signal<OpeningHours[]>(this.start.hours.map((h) => ({ ...h })));
   readonly lat = signal<number | string>(this.start.map.lat);
   readonly lng = signal<number | string>(this.start.map.lng);
+  /** The form only shows once the saved values arrive, so built-in defaults can never be saved over them. */
+  readonly ready = signal(false);
+  readonly loadError = signal('');
+
+  constructor() {
+    this.fetch();
+  }
+
+  fetch(): void {
+    this.loadError.set('');
+    this.api.get<SiteSettings>('/settings').subscribe({
+      next: (s) => {
+        this.fill(s);
+        this.gym.settings.set(s);
+        this.ready.set(true);
+      },
+      error: (err) => this.loadError.set(errorMessage(err, 'The saved settings could not be loaded.')),
+    });
+  }
+
+  private fill(s: SiteSettings): void {
+    this.tagline.set(s.tagline);
+    this.city.set(s.city);
+    this.area.set(s.area);
+    this.hours.set(s.hours.map((h) => ({ ...h })));
+    this.lat.set(s.map.lat);
+    this.lng.set(s.map.lng);
+  }
   readonly errors = signal<Record<string, string>>({});
   readonly problem = signal('');
   readonly saving = signal(false);

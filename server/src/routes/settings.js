@@ -2,6 +2,7 @@
 const express = require('express');
 const { body } = require('express-validator');
 const Setting = require('../models/Setting');
+const { GalleryPhoto } = require('../models/misc');
 const { protect, allow } = require('../middlewares/auth');
 const { validate } = require('../middlewares/validate');
 const { handle } = require('../utils/http');
@@ -13,7 +14,9 @@ const shape = (s) => ({ tagline: s.tagline, city: s.city, area: s.area, hours: s
 router.get(
   '/',
   handle(async (req, res) => {
-    res.json({ success: true, data: shape(await Setting.site()) });
+    // Whether the gallery has any photos, so the menu can leave out an empty page.
+    const [site, hasGallery] = await Promise.all([Setting.site(), GalleryPhoto.exists({ status: 'approved' })]);
+    res.json({ success: true, data: { ...shape(site), hasGallery: !!hasGallery } });
   }),
 );
 

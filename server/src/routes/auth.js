@@ -155,7 +155,8 @@ router.put(
   protect,
   notDemo,
   body('name').optional().isString().trim().isLength({ min: 2, max: 60 }).withMessage('Enter your name (2 to 60 characters).'),
-  body('phone').optional().isString().trim().isLength({ max: 30 }).matches(/^[+\d\s()-]*$/).withMessage('Use digits, spaces, +, ( ) and - only.'),
+  body('phone').optional().isString().trim().isLength({ max: 30 }).matches(/^[+\d\s()-]*$/).withMessage('Use digits, spaces, +, ( ) and - only.')
+    .custom((v) => v === '' || (v.match(/\d/g) || []).length >= 7).withMessage('Enter a full phone number (at least 7 digits).'),
   body('bio').optional().isString().trim().isLength({ max: 500 }).withMessage('Keep it under 500 characters.'),
   body('goal').optional().isIn(User.GOALS).withMessage('Choose a goal from the list.'),
   body('avatar').optional({ values: 'null' }).custom(ownImage),

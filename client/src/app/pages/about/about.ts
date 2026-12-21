@@ -14,7 +14,7 @@ import { Loader, UI } from '../../shared/ui';
   template: `
     <!-- Intro -->
     <section class="relative isolate overflow-hidden bg-ink-950 text-white">
-      <img src="assets/images/cta.jpg" alt="" class="absolute inset-0 -z-10 h-full w-full object-cover opacity-25" />
+      <picture><source type="image/webp" srcset="assets/images/cta-800.webp 800w, assets/images/cta.webp 1600w" sizes="100vw" /><img src="assets/images/cta.jpg" alt="" class="absolute inset-0 -z-10 h-full w-full object-cover opacity-25" /></picture>
       <div class="absolute inset-0 -z-10 bg-gradient-to-r from-ink-950 via-ink-950/85 to-ink-950/40"></div>
       <div class="page py-20 sm:py-28">
         <p class="eyebrow text-brand-400">About {{ gym.name }}</p>

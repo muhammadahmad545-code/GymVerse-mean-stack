@@ -149,6 +149,25 @@ describe('programs', () => {
     expect((await api().put(`/api/programs/${empty.body.data._id}/status`).set(t.auth).send({ status: 'published' })).status).toBe(400);
   });
 
+  test('progress only counts sessions that still exist after the trainer edits the program', async () => {
+    const t = await makeTrainer();
+    const { body } = await api().post('/api/programs').set(t.auth).send(programBody());
+    const id = body.data._id;
+    await api().put(`/api/programs/${id}/status`).set(t.auth).send({ status: 'published' });
+    const m = await makeUser();
+    await api().post(`/api/programs/${id}/enroll`).set(m.auth);
+    const [s1, s2] = body.data.sessions;
+    await api().put(`/api/programs/${id}/sessions/${s1._id}`).set(m.auth).send({ done: true });
+    await api().put(`/api/programs/${id}/sessions/${s2._id}`).set(m.auth).send({ done: true });
+    // The trainer swaps the second session for a new one.
+    const kept = { _id: s1._id, week: s1.week, day: s1.day, title: s1.title };
+    const edit = await api().put(`/api/programs/${id}`).set(t.auth).send({ sessions: [kept, { week: 1, day: 3, title: 'Brand new session' }] });
+    expect(edit.status).toBe(200);
+    const enrolled = await api().get('/api/programs/enrolled').set(m.auth);
+    expect(enrolled.body.data[0].progress).toMatchObject({ done: 1, total: 2, percent: 50 });
+    expect(enrolled.body.data[0].progress.next.title).toBe('Brand new session');
+  });
+
   test('members enroll, tick off sessions, finish the program and can then review it', async () => {
     const t = await makeTrainer();
     const { body } = await api().post('/api/programs').set(t.auth).send(programBody());

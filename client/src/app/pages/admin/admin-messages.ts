@@ -8,6 +8,7 @@ import { Toasts } from '../../core/toast';
 import { Icon } from '../../shared/icon';
 import { AgoPipe, Avatar, Empty, ErrorBox, LabelPipe, Loader, Pager, Spinner } from '../../shared/ui';
 import { AdminCounts, AdminHead, badgeClass } from './admin-shared';
+import { Dialog } from '../../shared/dialog';
 
 const FILTERS = [
   { value: '', text: 'Open' },
@@ -160,6 +161,7 @@ const FILTERS = [
   `,
 })
 export class AdminMessagesPage {
+  private dialog = inject(Dialog);
   private api = inject(Api);
   private router = inject(Router);
   private toasts = inject(Toasts);
@@ -261,8 +263,8 @@ export class AdminMessagesPage {
     });
   }
 
-  remove(m: Message): void {
-    if (!confirm(`Delete the message "${m.subject}" from ${m.name}, with all its replies? This cannot be undone.`)) return;
+  async remove(m: Message): Promise<void> {
+    if (!await this.dialog.ask(`Delete the message "${m.subject}" from ${m.name}, with all its replies? This cannot be undone.`)) return;
     this.busy.set(true);
     this.api.delete(`/messages/${m._id}`).subscribe({
       next: () => {

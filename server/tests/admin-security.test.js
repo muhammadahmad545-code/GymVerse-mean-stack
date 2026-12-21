@@ -116,3 +116,18 @@ describe('home page reviews', () => {
     expect(new Set(list.map((r) => r.user._id)).size).toBe(list.length);
   });
 });
+
+describe('clear answers for bad input', () => {
+  test('missing or wrong-type fields get plain messages, never "Invalid value" or database wording', async () => {
+    const t = await makeTrainer();
+    const res = await api().post('/api/programs').set(t.auth).send({ weeks: 2 });
+    expect(res.status).toBe(400);
+    expect(Object.values(res.body.errors)).not.toContain('Invalid value');
+    expect(res.body.errors.title).toBe('Write a title of 5 to 90 characters.');
+    const long = await api().post('/api/messages/contact').send({ name: 'Ali', email: `ab@${`${'c'.repeat(60)}.`.repeat(2)}dev`, subject: 'Hello', body: 'A long enough message.' });
+    expect(long.status).toBe(400);
+    expect(long.body.errors.email).toMatch(/under 120/);
+    const m = await makeUser();
+    expect((await api().put('/api/auth/me').set(m.auth).send({ phone: '++++----' })).status).toBe(400);
+  });
+});

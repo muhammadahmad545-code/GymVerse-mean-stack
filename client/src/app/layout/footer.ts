@@ -37,7 +37,9 @@ import { Spinner } from '../shared/ui';
           <ul class="mt-4 space-y-2 text-sm">
             <li><a routerLink="/about" class="hover:text-white">About</a></li>
             <li><a routerLink="/blog" class="hover:text-white">Blog</a></li>
-            <li><a routerLink="/gallery" class="hover:text-white">Gallery</a></li>
+            @if (gym.hasGallery()) {
+              <li><a routerLink="/gallery" class="hover:text-white">Gallery</a></li>
+            }
             <li><a routerLink="/contact" class="hover:text-white">Contact</a></li>
             <li><a routerLink="/become-a-trainer" class="hover:text-white">Become a trainer</a></li>
           </ul>

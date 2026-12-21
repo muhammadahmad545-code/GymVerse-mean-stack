@@ -35,3 +35,20 @@ test('the demo trainer creates and publishes a program that visitors can see', a
   await expect(visitor.getByRole('link', { name: title }).first()).toBeVisible();
   await visitor.close();
 });
+
+test('leaving an editor with unsaved typing asks first, in the site\'s own dialog', async ({ page }) => {
+  await signInAsDemo(page, 'trainer');
+  await page.goto('/studio/posts/new');
+  await page.getByLabel('Title', { exact: true }).fill('A draft I have not saved');
+
+  await page.getByRole('link', { name: 'Programs', exact: true }).first().click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toContainText('Your unsaved changes will be lost.');
+  await dialog.getByRole('button', { name: 'Keep it' }).click();
+  await expect(page).toHaveURL(/\/studio\/posts\/new$/);
+  await expect(page.getByLabel('Title', { exact: true })).toHaveValue('A draft I have not saved');
+
+  await page.getByRole('link', { name: 'Programs', exact: true }).first().click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Leave without saving' }).click();
+  await expect(page).toHaveURL(/\/programs$/);
+});

@@ -8,6 +8,7 @@ import { Toasts } from '../../core/toast';
 import { Icon } from '../../shared/icon';
 import { Avatar, Empty, ErrorBox, ImgPipe, LabelPipe, Loader, MoneyPipe, Spinner } from '../../shared/ui';
 import { AdminCounts, AdminHead, badgeClass } from './admin-shared';
+import { Dialog } from '../../shared/dialog';
 
 type Decision = 'approved' | 'rejected' | 'suspended';
 const TABS: { status: TrainerStatus; text: string; empty: string }[] = [
@@ -182,6 +183,7 @@ const TABS: { status: TrainerStatus; text: string; empty: string }[] = [
   `,
 })
 export class AdminTrainersPage {
+  private dialog = inject(Dialog);
   private api = inject(Api);
   private toasts = inject(Toasts);
   private counts = inject(AdminCounts);
@@ -215,13 +217,13 @@ export class AdminTrainersPage {
     this.open.set({ id: t._id, kind });
   }
 
-  decide(t: Trainer, status: Decision): void {
+  async decide(t: Trainer, status: Decision): Promise<void> {
     const note = this.note().trim();
     if (status === 'rejected' && !note) {
       this.noteError.set('Tell the applicant why, so they can fix it.');
       return;
     }
-    if (status === 'suspended' && !confirm(`Suspend ${t.user.name}? Their published programs go back to draft and they become a member again.`)) return;
+    if (status === 'suspended' && !await this.dialog.ask(`Suspend ${t.user.name}? Their published programs go back to draft and they become a member again.`)) return;
     this.noteError.set('');
     this.busy.set(t._id);
     this.api.put<Trainer>(`/admin/trainers/${t._id}/status`, { status, ...(status !== 'approved' && note ? { note } : {}) }).subscribe({

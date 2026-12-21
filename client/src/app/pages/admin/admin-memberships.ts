@@ -7,6 +7,7 @@ import { Toasts } from '../../core/toast';
 import { Icon } from '../../shared/icon';
 import { Empty, ErrorBox, Loader, MoneyPipe, Spinner } from '../../shared/ui';
 import { AdminHead } from './admin-shared';
+import { Dialog } from '../../shared/dialog';
 
 interface PlanForm {
   name: string;
@@ -184,6 +185,7 @@ const blank = (): PlanForm => ({ name: '', tagline: '', monthlyPrice: null, year
   `,
 })
 export class AdminMembershipsPage implements OnInit {
+  private dialog = inject(Dialog);
   private api = inject(Api);
   private toasts = inject(Toasts);
   private formEl = viewChild<ElementRef<HTMLFormElement>>('formEl');
@@ -307,12 +309,12 @@ export class AdminMembershipsPage implements OnInit {
     });
   }
 
-  remove(p: MembershipPlan): void {
+  async remove(p: MembershipPlan): Promise<void> {
     const members = p.activeMembers || 0;
     const warning = members
       ? `${members} ${members === 1 ? 'member is' : 'members are'} on "${p.name}", so it will be retired (hidden from the public page) instead of deleted. Their memberships stay valid.`
       : `Delete "${p.name}"? If anyone has ever joined it, it is retired instead so their records stay valid. Otherwise it is removed for good.`;
-    if (!confirm(warning)) return;
+    if (!await this.dialog.ask(warning)) return;
     this.busy.set(p._id);
     this.api.delete<MembershipPlan | undefined>(`/memberships/${p._id}`).subscribe({
       next: (retired) => {

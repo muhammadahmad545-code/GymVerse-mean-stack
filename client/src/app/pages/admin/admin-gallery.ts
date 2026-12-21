@@ -7,6 +7,7 @@ import { Toasts } from '../../core/toast';
 import { Icon } from '../../shared/icon';
 import { Empty, ErrorBox, ImgPipe, LabelPipe, Loader, Pager, Spinner } from '../../shared/ui';
 import { AdminCounts, AdminHead } from './admin-shared';
+import { Dialog } from '../../shared/dialog';
 
 @Component({
   selector: 'app-admin-gallery',
@@ -116,6 +117,7 @@ import { AdminCounts, AdminHead } from './admin-shared';
   `,
 })
 export class AdminGalleryPage implements OnInit {
+  private dialog = inject(Dialog);
   private api = inject(Api);
   private toasts = inject(Toasts);
   private counts = inject(AdminCounts);
@@ -135,8 +137,8 @@ export class AdminGalleryPage implements OnInit {
     this.approved.load(true);
   }
 
-  decide(photo: GalleryPhoto, status: 'approved' | 'rejected'): void {
-    if (status === 'rejected' && !confirm(`Reject "${photo.caption}"? It will not appear in the gallery and the uploader is told.`)) return;
+  async decide(photo: GalleryPhoto, status: 'approved' | 'rejected'): Promise<void> {
+    if (status === 'rejected' && !await this.dialog.ask(`Reject "${photo.caption}"? It will not appear in the gallery and the uploader is told.`)) return;
     this.busy.set(photo._id);
     this.api.put<GalleryPhoto>(`/gallery/${photo._id}/status`, { status }).subscribe({
       next: () => {
@@ -153,8 +155,8 @@ export class AdminGalleryPage implements OnInit {
     });
   }
 
-  remove(photo: GalleryPhoto, from: 'pending' | 'approved'): void {
-    if (!confirm(`Delete "${photo.caption}" for good? The image file is removed too. This cannot be undone.`)) return;
+  async remove(photo: GalleryPhoto, from: 'pending' | 'approved'): Promise<void> {
+    if (!await this.dialog.ask(`Delete "${photo.caption}" for good? The image file is removed too. This cannot be undone.`)) return;
     this.busy.set(photo._id);
     this.api.delete(`/gallery/${photo._id}`).subscribe({
       next: () => {

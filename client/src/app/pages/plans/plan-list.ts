@@ -1,3 +1,4 @@
+import { Reveal } from '../../shared/motion';
 import { ChangeDetectionStrategy, Component, OnDestroy, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -30,7 +31,7 @@ const TEXT: Record<Kind, { eyebrow: string; title: string; text: string; noun: s
 
 @Component({
   selector: 'app-plan-list-page',
-  imports: [FormsModule, RouterLink, PlanCard, ...UI],
+  imports: [Reveal, FormsModule, RouterLink, PlanCard, ...UI],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-page-head [eyebrow]="copy().eyebrow" [title]="copy().title" [text]="copy().text">
@@ -84,8 +85,8 @@ const TEXT: Record<Kind, { eyebrow: string; title: string; text: string; noun: s
           <app-error [message]="list.error()!" (retry)="list.load()" />
         } @else if (list.data(); as res) {
           <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3" [class.opacity-60]="list.loading()">
-            @for (p of res.items; track p._id) {
-              <app-plan-card [plan]="p" [kind]="kind()" />
+            @for (p of res.items; track p._id; let i = $index) {
+              <app-plan-card [plan]="p" [kind]="kind()" [appReveal]="(i % 3) * 90" />
             }
           </div>
           @if (!res.items.length) {

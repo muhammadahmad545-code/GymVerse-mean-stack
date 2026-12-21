@@ -73,6 +73,8 @@ const Issue = mongoose.model(
       body: { type: String, required: true, trim: true, maxlength: 10000 },
       sentAt: Date,
       recipients: { type: Number, default: 0 },
+      // How many have gone out so far; sending runs in the background after the admin presses Send.
+      delivered: { type: Number, default: 0 },
       author: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
     },
     { timestamps: true },
@@ -108,5 +110,13 @@ const GalleryPhoto = mongoose.model(
     { timestamps: true },
   ),
 );
+
+// Indexes for the lists the site reads most, so they stay fast as data grows.
+Notification.schema.index({ user: 1, createdAt: -1 });
+Email.schema.index({ createdAt: -1 });
+Image.schema.index({ owner: 1 });
+GalleryPhoto.schema.index({ status: 1, createdAt: -1 });
+GalleryPhoto.schema.index({ uploadedBy: 1, createdAt: -1 });
+Referral.schema.index({ referrer: 1 });
 
 module.exports = { Image, Email, Notification, Subscriber, Issue, Referral, GalleryPhoto, GALLERY_CATEGORIES };

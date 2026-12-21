@@ -8,6 +8,7 @@ import { Toasts } from '../../core/toast';
 import { Icon } from '../../shared/icon';
 import { Empty, ErrorBox, ImgPipe, LabelPipe, Loader, MoneyPipe, Pager, Spinner } from '../../shared/ui';
 import { AdminHead, badgeClass } from './admin-shared';
+import { Dialog } from '../../shared/dialog';
 
 const STATUSES = [
   { value: '', text: 'All' },
@@ -114,6 +115,7 @@ const STATUSES = [
   `,
 })
 export class AdminProgramsPage implements OnDestroy {
+  private dialog = inject(Dialog);
   private api = inject(Api);
   private router = inject(Router);
   private toasts = inject(Toasts);
@@ -165,8 +167,8 @@ export class AdminProgramsPage implements OnDestroy {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  setStatus(p: Program, status: 'hidden' | 'published'): void {
-    if (status === 'hidden' && !confirm(`Hide "${p.title}"? It disappears from the site and its trainer cannot publish it again until you unhide it.`)) return;
+  async setStatus(p: Program, status: 'hidden' | 'published'): Promise<void> {
+    if (status === 'hidden' && !await this.dialog.ask(`Hide "${p.title}"? It disappears from the site and its trainer cannot publish it again until you unhide it.`)) return;
     this.busy.set(p._id);
     this.api.put<Program>(`/programs/${p._id}/status`, { status }).subscribe({
       next: () => {
@@ -182,8 +184,8 @@ export class AdminProgramsPage implements OnDestroy {
     });
   }
 
-  remove(p: Program): void {
-    if (!confirm(`Delete "${p.title}" for good?\n\nIts ${p.enrolledCount} enrollment(s) and all its reviews are removed too. This cannot be undone.`)) return;
+  async remove(p: Program): Promise<void> {
+    if (!await this.dialog.ask(`Delete "${p.title}" for good?\n\nIts ${p.enrolledCount} enrollment(s) and all its reviews are removed too. This cannot be undone.`)) return;
     this.busy.set(p._id);
     this.api.delete(`/programs/${p._id}`).subscribe({
       next: () => {

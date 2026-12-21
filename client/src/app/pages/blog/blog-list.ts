@@ -1,3 +1,4 @@
+import { Reveal } from '../../shared/motion';
 import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -9,7 +10,7 @@ import { Loader, UI } from '../../shared/ui';
 
 @Component({
   selector: 'app-blog-list-page',
-  imports: [FormsModule, RouterLink, DatePipe, PostCard, ...UI],
+  imports: [Reveal, FormsModule, RouterLink, DatePipe, PostCard, ...UI],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-page-head eyebrow="Blog" title="Training notes" text="Articles from our trainers and the gym team on training, food, recovery and staying with it." />
@@ -69,8 +70,8 @@ import { Loader, UI } from '../../shared/ui';
               </a>
             }
             <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              @for (p of rest(); track p._id) {
-                <app-post-card [post]="p" />
+              @for (p of rest(); track p._id; let i = $index) {
+                <app-post-card [post]="p" [appReveal]="(i % 3) * 90" />
               }
             </div>
           </div>

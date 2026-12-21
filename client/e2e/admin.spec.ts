@@ -29,7 +29,10 @@ test('the admin edits the gym details and visitors see them', async ({ page, bro
 
   await page.getByLabel('Address', { exact: true }).fill('Clifton Block 5, Karachi');
   await page.getByLabel('City and country').fill('Karachi, Pakistan');
+  const rows = await page.getByLabel('Days').count();
   await page.getByRole('button', { name: 'Add row' }).click();
+  // The new row is drawn on the next frame; wait for it before typing into the last row.
+  await expect(page.getByLabel('Days')).toHaveCount(rows + 1);
   await page.getByLabel('Days').last().fill('Public holidays');
   await page.getByLabel('Times').last().fill('Closed');
   await page.getByLabel('Latitude').fill('24.8138');

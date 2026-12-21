@@ -1,3 +1,4 @@
+import { unsavedGuard } from './shared/unsaved';
 import { Routes } from '@angular/router';
 import { roles, signedIn, signedOut } from './core/guards';
 
@@ -6,7 +7,7 @@ export const routes: Routes = [
   { path: 'about', title: 'About', loadComponent: () => import('./pages/about/about').then((m) => m.AboutPage) },
 
   { path: 'programs', title: 'Programs', loadComponent: () => import('./pages/programs/program-list').then((m) => m.ProgramListPage) },
-  { path: 'programs/:id', title: 'Program', loadComponent: () => import('./pages/programs/program-detail').then((m) => m.ProgramDetailPage) },
+  { path: 'programs/:id', canDeactivate: [unsavedGuard], title: 'Program', loadComponent: () => import('./pages/programs/program-detail').then((m) => m.ProgramDetailPage) },
   { path: 'trainers', title: 'Trainers', loadComponent: () => import('./pages/trainers/trainer-list').then((m) => m.TrainerListPage) },
   { path: 'trainers/:id', title: 'Trainer', loadComponent: () => import('./pages/trainers/trainer-detail').then((m) => m.TrainerDetailPage) },
   { path: 'exercise-plans', title: 'Workout plans', data: { kind: 'exercise' }, loadComponent: () => import('./pages/plans/plan-list').then((m) => m.PlanListPage) },
@@ -56,14 +57,14 @@ export const routes: Routes = [
       { path: '', title: 'Trainer studio', loadComponent: () => import('./pages/studio/studio-overview').then((m) => m.StudioOverview) },
       { path: 'profile', title: 'Trainer profile', loadComponent: () => import('./pages/studio/studio-profile').then((m) => m.StudioProfilePage) },
       { path: 'programs', title: 'My programs', loadComponent: () => import('./pages/studio/studio-programs').then((m) => m.StudioProgramsPage) },
-      { path: 'programs/new', title: 'New program', loadComponent: () => import('./pages/studio/program-editor').then((m) => m.ProgramEditorPage) },
+      { path: 'programs/new', canDeactivate: [unsavedGuard], title: 'New program', loadComponent: () => import('./pages/studio/program-editor').then((m) => m.ProgramEditorPage) },
       { path: 'programs/:id', title: 'Edit program', loadComponent: () => import('./pages/studio/program-editor').then((m) => m.ProgramEditorPage) },
       { path: 'plans', title: 'My plans', loadComponent: () => import('./pages/studio/studio-plans').then((m) => m.StudioPlansPage) },
-      { path: 'plans/:kind/new', title: 'New plan', loadComponent: () => import('./pages/studio/plan-editor').then((m) => m.PlanEditorPage) },
-      { path: 'plans/:kind/:id', title: 'Edit plan', loadComponent: () => import('./pages/studio/plan-editor').then((m) => m.PlanEditorPage) },
+      { path: 'plans/:kind/new', canDeactivate: [unsavedGuard], title: 'New plan', loadComponent: () => import('./pages/studio/plan-editor').then((m) => m.PlanEditorPage) },
+      { path: 'plans/:kind/:id', canDeactivate: [unsavedGuard], title: 'Edit plan', loadComponent: () => import('./pages/studio/plan-editor').then((m) => m.PlanEditorPage) },
       { path: 'posts', title: 'My posts', loadComponent: () => import('./pages/studio/studio-posts').then((m) => m.StudioPostsPage) },
-      { path: 'posts/new', title: 'New post', loadComponent: () => import('./pages/studio/post-editor').then((m) => m.PostEditorPage) },
-      { path: 'posts/:id', title: 'Edit post', loadComponent: () => import('./pages/studio/post-editor').then((m) => m.PostEditorPage) },
+      { path: 'posts/new', canDeactivate: [unsavedGuard], title: 'New post', loadComponent: () => import('./pages/studio/post-editor').then((m) => m.PostEditorPage) },
+      { path: 'posts/:id', canDeactivate: [unsavedGuard], title: 'Edit post', loadComponent: () => import('./pages/studio/post-editor').then((m) => m.PostEditorPage) },
       { path: 'inbox', title: 'Inbox', loadComponent: () => import('./pages/studio/studio-inbox').then((m) => m.StudioInboxPage) },
       { path: 'gallery', title: 'My photos', loadComponent: () => import('./pages/studio/studio-gallery').then((m) => m.StudioGalleryPage) },
     ],

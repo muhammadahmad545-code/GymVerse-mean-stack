@@ -10,6 +10,7 @@ import { Toasts } from '../../core/toast';
 import { Icon } from '../../shared/icon';
 import { Empty, ErrorBox, ImagePicker, ImgPipe, LabelPipe, Loader, SkeletonGrid, Spinner } from '../../shared/ui';
 import { StatusBadge } from './parts';
+import { Dialog } from '../../shared/dialog';
 
 @Component({
   selector: 'app-studio-gallery-page',
@@ -91,6 +92,7 @@ import { StatusBadge } from './parts';
   `,
 })
 export class StudioGalleryPage implements OnInit {
+  private dialog = inject(Dialog);
   private api = inject(Api);
   private auth = inject(Auth);
   private toasts = inject(Toasts);
@@ -132,8 +134,8 @@ export class StudioGalleryPage implements OnInit {
     });
   }
 
-  remove(p: GalleryPhoto): void {
-    if (!confirm(`Delete the photo "${p.caption}"? This cannot be undone.`)) return;
+  async remove(p: GalleryPhoto): Promise<void> {
+    if (!await this.dialog.ask(`Delete the photo "${p.caption}"? This cannot be undone.`)) return;
     this.deleting.set(p._id);
     this.api.delete(`/gallery/${p._id}`).subscribe({
       next: () => {

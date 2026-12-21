@@ -17,9 +17,11 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   return next(request).pipe(
     tap({
       error: (err) => {
-        if (isApi && err?.status === 401 && token && !req.url.endsWith('/auth/me')) {
+        // A suspended account is turned away on every request, so sign it out rather than leave it half signed in.
+        const suspended = err?.status === 403 && /suspended/i.test(err?.error?.message || '');
+        if (isApi && token && (suspended || (err?.status === 401 && !req.url.endsWith('/auth/me')))) {
           auth.logout(false);
-          toasts.show('Your session ended. Please sign in again.');
+          toasts.show(suspended ? 'Your account is suspended. Please contact the gym.' : 'Your session ended. Please sign in again.');
           router.navigate(['/auth/login'], { queryParams: { next: router.url } });
         }
       },

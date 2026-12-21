@@ -10,6 +10,7 @@ import { setTitle } from '../../core/titles';
 import { Toasts } from '../../core/toast';
 import { PostCard, coverTone } from '../../shared/cards';
 import { Loader, UI } from '../../shared/ui';
+import { Dialog } from '../../shared/dialog';
 
 @Component({
   selector: 'app-blog-post-page',
@@ -173,6 +174,7 @@ import { Loader, UI } from '../../shared/ui';
   `,
 })
 export class BlogPostPage {
+  private dialog = inject(Dialog);
   private api = inject(Api);
   private toasts = inject(Toasts);
   private title = inject(Title);
@@ -284,8 +286,8 @@ export class BlogPostPage {
     });
   }
 
-  removeComment(c: Comment): void {
-    if (!confirm('Delete this comment?')) return;
+  async removeComment(c: Comment): Promise<void> {
+    if (!await this.dialog.ask('Delete this comment?')) return;
     const p = this.post.data()!;
     this.deleting.set(c._id);
     this.api.delete(`/blog/${p._id}/comments/${c._id}`).subscribe({

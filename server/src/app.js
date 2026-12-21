@@ -53,6 +53,17 @@ app.get('/api/health', (req, res) => {
   });
 });
 
+// Public numbers and lists that are the same for every visitor can be kept for a minute by the
+// browser or a CDN. Signed-in requests are never cached, and Vary keeps the two apart.
+const SHORT_CACHE = /^\/api\/(stats|settings|programs\/options|trainers\/specialties|blog\/categories)\/?$/;
+app.use((req, res, next) => {
+  if (req.method === 'GET' && SHORT_CACHE.test(req.path) && !req.headers.authorization) {
+    res.set('Cache-Control', 'public, max-age=60');
+    res.vary('Authorization');
+  }
+  next();
+});
+
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/images', require('./routes/images'));
 app.use('/api/trainers', require('./routes/trainers'));

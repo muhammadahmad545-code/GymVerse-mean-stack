@@ -7,6 +7,7 @@ import { Toasts } from '../../core/toast';
 import { Icon } from '../../shared/icon';
 import { Empty, ErrorBox, LabelPipe, Loader, Pager, Spinner } from '../../shared/ui';
 import { AdminHead, badgeClass } from './admin-shared';
+import { Dialog } from '../../shared/dialog';
 
 interface Subscriber {
   _id: string;
@@ -176,6 +177,7 @@ interface Issue {
   `,
 })
 export class AdminNewsletterPage implements OnInit {
+  private dialog = inject(Dialog);
   private api = inject(Api);
   private toasts = inject(Toasts);
 
@@ -220,7 +222,7 @@ export class AdminNewsletterPage implements OnInit {
     this.subscribers.load(true);
   }
 
-  send(): void {
+  async send(): Promise<void> {
     const subject = this.subject().trim();
     const body = this.body().trim();
     const errors: Record<string, string> = {};
@@ -232,7 +234,7 @@ export class AdminNewsletterPage implements OnInit {
       return;
     }
     const n = this.activeCount();
-    if (!confirm(`Send "${subject}" to ${n} ${n === 1 ? 'subscriber' : 'subscribers'} now? Emails cannot be called back once sent.`)) return;
+    if (!await this.dialog.ask(`Send "${subject}" to ${n} ${n === 1 ? 'subscriber' : 'subscribers'} now? Emails cannot be called back once sent.`)) return;
     this.sending.set(true);
     this.api.post<Issue>('/newsletter/issues', { subject, body }).subscribe({
       next: (issue) => {
@@ -242,7 +244,7 @@ export class AdminNewsletterPage implements OnInit {
         this.preview.set(false);
         this.issues.data.update((list) => [issue, ...(list || [])]);
         this.issues.load(true);
-        this.toasts.success(`Sent to ${issue.recipients} ${issue.recipients === 1 ? 'subscriber' : 'subscribers'}.`);
+        this.toasts.success(`Sending to ${issue.recipients} ${issue.recipients === 1 ? 'subscriber' : 'subscribers'}. It can take a few minutes.`);
       },
       error: (err) => {
         this.sending.set(false);

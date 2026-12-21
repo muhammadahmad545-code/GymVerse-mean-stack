@@ -7,6 +7,7 @@ import { Toasts } from '../../core/toast';
 import { Icon } from '../../shared/icon';
 import { Empty, ErrorBox, ImgPipe, LabelPipe, Loader, Spinner } from '../../shared/ui';
 import { AdminCounts, AdminHead, badgeClass } from './admin-shared';
+import { Dialog } from '../../shared/dialog';
 
 type PostStatus = Post['status'];
 const TABS: { status: PostStatus; text: string; empty: string; hint: string }[] = [
@@ -125,6 +126,7 @@ const TABS: { status: PostStatus; text: string; empty: string; hint: string }[] 
   `,
 })
 export class AdminPostsPage {
+  private dialog = inject(Dialog);
   private api = inject(Api);
   private toasts = inject(Toasts);
   private counts = inject(AdminCounts);
@@ -164,18 +166,18 @@ export class AdminPostsPage {
     this.full.load();
   }
 
-  review(p: Post, decision: 'publish' | 'reject'): void {
-    if (decision === 'reject' && !confirm(`Send "${p.title}" back to ${p.author.name}? It stays off the blog and the author is told it needs changes.`)) return;
+  async review(p: Post, decision: 'publish' | 'reject'): Promise<void> {
+    if (decision === 'reject' && !await this.dialog.ask(`Send "${p.title}" back to ${p.author.name}? It stays off the blog and the author is told it needs changes.`)) return;
     this.run(p, this.api.put<Post>(`/blog/${p._id}/review`, { decision }), decision === 'publish' ? `"${p.title}" is live on the blog.` : `"${p.title}" was sent back to its author.`);
   }
 
-  unpublish(p: Post): void {
-    if (!confirm(`Take "${p.title}" off the blog? It goes back to draft.`)) return;
+  async unpublish(p: Post): Promise<void> {
+    if (!await this.dialog.ask(`Take "${p.title}" off the blog? It goes back to draft.`)) return;
     this.run(p, this.api.post<Post>(`/blog/${p._id}/unpublish`), `"${p.title}" is back to draft.`);
   }
 
-  remove(p: Post): void {
-    if (!confirm(`Delete "${p.title}" for good? Its comments and likes go with it. This cannot be undone.`)) return;
+  async remove(p: Post): Promise<void> {
+    if (!await this.dialog.ask(`Delete "${p.title}" for good? Its comments and likes go with it. This cannot be undone.`)) return;
     this.run(p, this.api.delete(`/blog/${p._id}`), `"${p.title}" was deleted.`);
   }
 

@@ -10,11 +10,13 @@ import { Toasts } from '../../core/toast';
 import { Icon } from '../../shared/icon';
 import { ErrorBox, ImagePicker, ImgPipe, LabelPipe, Loader, Spinner } from '../../shared/ui';
 import { ListInput, StatusBadge } from './parts';
+import { UNSAVED_HOST } from '../../shared/unsaved';
 
 @Component({
   selector: 'app-post-editor-page',
   imports: [FormsModule, RouterLink, Icon, ErrorBox, ImagePicker, ImgPipe, LabelPipe, Spinner, ListInput, StatusBadge],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: UNSAVED_HOST,
   template: `
     <a routerLink="/studio/posts" class="mb-4 inline-flex items-center gap-1 text-sm font-medium text-ink-600 hover:text-ink-900"><app-icon name="arrow-left" [size]="16" /> My posts</a>
 
@@ -113,6 +115,8 @@ import { ListInput, StatusBadge } from './parts';
   `,
 })
 export class PostEditorPage implements OnInit {
+  /** True once something was typed and not yet saved. */
+  readonly dirty = signal(false);
   private api = inject(Api);
   private auth = inject(Auth);
   private router = inject(Router);
@@ -192,6 +196,7 @@ export class PostEditorPage implements OnInit {
       )
       .subscribe({
         next: (p) => {
+          this.dirty.set(false);
           this.saving.set(false);
           const text =
             p.status === 'published' ? (publish ? `"${p.title}" is live on the blog.` : 'Your changes are live.') : p.status === 'pending' ? `"${p.title}" is waiting for an admin to review it.` : `"${p.title}" is saved as a draft.`;

@@ -23,7 +23,8 @@ const handle = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).c
 
 /** Reads ?page and ?limit safely: page >= 1, 1 <= limit <= max. */
 function paging(query, { defaultLimit = 12, max = 50 } = {}) {
-  const page = Math.max(1, parseInt(query.page, 10) || 1);
+  // Capped so a huge page number cannot make the database skip millions of rows.
+  const page = Math.min(1000, Math.max(1, parseInt(query.page, 10) || 1));
   const limit = Math.min(max, Math.max(1, parseInt(query.limit, 10) || defaultLimit));
   return { page, limit, skip: (page - 1) * limit };
 }

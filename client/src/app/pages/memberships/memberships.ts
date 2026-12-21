@@ -7,6 +7,7 @@ import { money } from '../../core/labels';
 import { Membership, MembershipPlan } from '../../core/models';
 import { Toasts } from '../../core/toast';
 import { Loader, UI } from '../../shared/ui';
+import { Dialog } from '../../shared/dialog';
 
 type Billing = 'monthly' | 'yearly';
 type Mine = Membership & { rewardDays: number };
@@ -144,6 +145,7 @@ type Mine = Membership & { rewardDays: number };
   `,
 })
 export class MembershipsPage implements OnInit {
+  private dialog = inject(Dialog);
   private api = inject(Api);
   private router = inject(Router);
   private toasts = inject(Toasts);
@@ -216,7 +218,7 @@ export class MembershipsPage implements OnInit {
     return !!m && typeof m.plan === 'object' && m.plan?._id === plan._id && m.billing === this.billing();
   }
 
-  join(plan: MembershipPlan): void {
+  async join(plan: MembershipPlan): Promise<void> {
     if (!this.auth.signedIn()) {
       this.router.navigate(['/auth/login'], { queryParams: { next: this.router.url } });
       return;
@@ -226,7 +228,7 @@ export class MembershipsPage implements OnInit {
     const question = this.active()
       ? `Switch to ${plan.name} (${billing})? Your new period starts today, and you pay ${amount} at the front desk.`
       : `Join ${plan.name} (${billing})? You pay ${amount} at the front desk on your first visit.`;
-    if (!confirm(question)) return;
+    if (!await this.dialog.ask(question)) return;
     this.joining.set(plan._id);
     this.api.post<Membership>('/memberships/join', { plan: plan._id, billing }).subscribe({
       next: () => {

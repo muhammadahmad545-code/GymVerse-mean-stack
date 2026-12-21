@@ -10,6 +10,8 @@ import { Toasts } from '../../core/toast';
 import { Icon } from '../../shared/icon';
 import { ErrorBox, ImagePicker, LabelPipe, Loader, Spinner } from '../../shared/ui';
 import { DAYS, ListInput, NoTrainerNote, StatusBadge } from './parts';
+import { Dialog } from '../../shared/dialog';
+import { UNSAVED_HOST } from '../../shared/unsaved';
 
 interface SessionRow {
   key: number;
@@ -27,6 +29,7 @@ let nextKey = 1;
   selector: 'app-program-editor-page',
   imports: [FormsModule, RouterLink, Icon, ErrorBox, ImagePicker, LabelPipe, Spinner, ListInput, NoTrainerNote, StatusBadge],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: UNSAVED_HOST,
   template: `
     <a routerLink="/studio/programs" class="mb-4 inline-flex items-center gap-1 text-sm font-medium text-ink-600 hover:text-ink-900"><app-icon name="arrow-left" [size]="16" /> My programs</a>
 
@@ -198,6 +201,9 @@ let nextKey = 1;
   `,
 })
 export class ProgramEditorPage implements OnInit {
+  /** True once something was typed and not yet saved. */
+  readonly dirty = signal(false);
+  private dialog = inject(Dialog);
   private api = inject(Api);
   private router = inject(Router);
   private toasts = inject(Toasts);
@@ -291,13 +297,13 @@ export class ProgramEditorPage implements OnInit {
     this.sessions = [...this.sessions].sort((a, b) => a.week - b.week || a.day - b.day);
   }
 
-  fillWeeks(): void {
+  async fillWeeks(): Promise<void> {
     const weeks = Number(this.f.weeks);
     const week1 = this.sessions.filter((s) => Number(s.week) === 1);
     if (!week1.length) return this.toasts.error('Add the sessions for week 1 first.');
     if (!weeks || weeks < 2) return this.toasts.error('Set the program to 2 or more weeks first.');
     const others = this.sessions.filter((s) => Number(s.week) !== 1);
-    if (others.length && !confirm(`Replace the ${others.length} sessions in weeks 2 to ${weeks} with copies of week 1? Members who ticked off those sessions will lose that progress.`)) return;
+    if (others.length && !await this.dialog.ask(`Replace the ${others.length} sessions in weeks 2 to ${weeks} with copies of week 1? Members who ticked off those sessions will lose that progress.`)) return;
     const copies: SessionRow[] = [];
     for (let w = 2; w <= weeks; w++) for (const s of week1) copies.push({ ...s, key: nextKey++, _id: undefined, week: w });
     this.sessions = [...week1, ...copies];
@@ -366,6 +372,7 @@ export class ProgramEditorPage implements OnInit {
       )
       .subscribe({
         next: (p) => {
+          this.dirty.set(false);
           this.saving.set(false);
           this.toasts.success(p.status === 'published' ? (publish ? `"${p.title}" is published.` : 'Your changes are live.') : `"${p.title}" is saved as a draft.`);
           this.router.navigateByUrl('/studio/programs');

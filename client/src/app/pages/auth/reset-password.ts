@@ -13,10 +13,10 @@ import { Spinner } from '../../shared/ui';
   imports: [FormsModule, RouterLink, Icon, Spinner],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="page flex justify-center py-12 sm:py-16">
+    <section class="auth-stage page flex justify-center py-12 sm:py-16">
       <form class="card-pad w-full max-w-md" (ngSubmit)="submit()" novalidate>
         <p class="eyebrow">Account help</p>
-        <h1 class="display mt-2 text-4xl">Choose a new password</h1>
+        <h1 class="display-i mt-2 text-4xl">Choose a new password</h1>
         <p class="mt-2 text-sm text-ink-600">Use at least 8 characters with a letter and a number. You will be signed in straight away.</p>
 
         @if (error()) {

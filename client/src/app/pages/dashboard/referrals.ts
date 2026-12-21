@@ -30,7 +30,7 @@ interface MyReferrals {
       <div class="grid gap-6 lg:grid-cols-3">
         <section class="card relative overflow-hidden bg-ink-900 p-6 text-white sm:p-8 lg:col-span-2">
           <p class="eyebrow text-brand-400">Invite friends</p>
-          <h2 class="display mt-2 text-3xl text-white sm:text-4xl">Give 14 days, get 14 days</h2>
+          <h2 class="display-i mt-2 text-3xl text-white sm:text-4xl">Give 14 days, get 14 days</h2>
           <p class="mt-2 max-w-xl text-ink-300">Share your code. When a friend signs up with it, you both earn 14 free membership days.</p>
 
           <div class="mt-6">

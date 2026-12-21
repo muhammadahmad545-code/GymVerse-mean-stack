@@ -18,6 +18,20 @@ module.exports = {
         display: ['"Barlow Condensed"', 'Inter', 'ui-sans-serif', 'sans-serif'],
       },
       maxWidth: { page: '76rem' },
+      keyframes: {
+        'fade-up': { '0%': { opacity: '0', transform: 'translateY(14px)' }, '100%': { opacity: '1', transform: 'none' } },
+        marquee: { '0%': { transform: 'translateX(0)' }, '100%': { transform: 'translateX(-50%)' } },
+        glow: { '0%, 100%': { opacity: '0.55' }, '50%': { opacity: '0.9' } },
+      },
+      animation: {
+        'fade-up': 'fade-up 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both',
+        marquee: 'marquee 40s linear infinite',
+        glow: 'glow 6s ease-in-out infinite',
+      },
+      boxShadow: {
+        ember: '0 10px 30px -10px rgba(220, 38, 38, 0.55)',
+        lift: '0 18px 40px -18px rgba(2, 6, 23, 0.35)',
+      },
     },
   },
   plugins: [],

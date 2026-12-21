@@ -16,10 +16,10 @@ type CodeCheck = { state: 'idle' | 'checking' | 'valid' | 'invalid'; firstName?:
   imports: [FormsModule, RouterLink, Icon, Spinner, LabelPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="page flex justify-center py-12 sm:py-16">
+    <section class="auth-stage page flex justify-center py-12 sm:py-16">
       <form class="card-pad w-full max-w-lg" (ngSubmit)="submit()" novalidate>
         <p class="eyebrow">Free to join</p>
-        <h1 class="display mt-2 text-4xl">Create your account</h1>
+        <h1 class="display-i mt-2 text-4xl">Create your account</h1>
         <p class="mt-2 text-sm text-ink-600">Follow programs, save plans and message trainers. Choose a membership whenever you are ready.</p>
 
         @if (error()) {

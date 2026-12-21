@@ -57,7 +57,7 @@ const DAY_NAMES = ['Day 1', 'Day 2', 'Day 3', 'Day 4', 'Day 5', 'Day 6', 'Day 7'
             <div class="mt-5 flex flex-wrap items-start justify-between gap-6">
               <div class="max-w-2xl">
                 <p class="eyebrow">{{ kind() === 'diet' ? 'Diet plan' : 'Exercise plan' }}</p>
-                <h1 class="display mt-2 text-4xl sm:text-5xl">{{ p.title }}</h1>
+                <h1 class="display-i mt-2 text-4xl sm:text-5xl">{{ p.title }}</h1>
                 <p class="mt-3 text-ink-600">{{ p.summary }}</p>
                 <div class="mt-4 flex flex-wrap gap-1.5">
                   <span class="badge-brand">{{ p.goal | label }}</span>
@@ -101,7 +101,7 @@ const DAY_NAMES = ['Day 1', 'Day 2', 'Day 3', 'Day 4', 'Day 5', 'Day 6', 'Day 7'
           <div class="min-w-0">
             <!-- Exercise plan: one table per day -->
             @if (exercise()) {
-              <h2 class="display text-3xl">The week</h2>
+              <h2 class="display-i text-3xl">The week</h2>
               <div class="mt-4 space-y-6">
                 @for (d of days(); track d.day) {
                   <div class="table-wrap">
@@ -138,7 +138,7 @@ const DAY_NAMES = ['Day 1', 'Day 2', 'Day 3', 'Day 4', 'Day 5', 'Day 6', 'Day 7'
 
             <!-- Diet plan: meals in time order -->
             @if (diet(); as d) {
-              <h2 class="display text-3xl">A day of meals</h2>
+              <h2 class="display-i text-3xl">A day of meals</h2>
               <ol class="mt-4 space-y-4">
                 @for (m of meals(); track $index) {
                   <li class="card-pad">

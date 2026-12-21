@@ -34,7 +34,7 @@ const TEXT: Record<Kind, { eyebrow: string; title: string; text: string; noun: s
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-page-head [eyebrow]="copy().eyebrow" [title]="copy().title" [text]="copy().text">
-      <a [routerLink]="copy().otherLink" class="btn-ghost">{{ copy().other }} <app-icon name="arrow-right" [size]="16" /></a>
+      <a [routerLink]="copy().otherLink" class="btn-light">{{ copy().other }} <app-icon name="arrow-right" [size]="16" /></a>
     </app-page-head>
 
     <div class="page py-10">

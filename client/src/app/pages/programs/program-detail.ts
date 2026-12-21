@@ -28,23 +28,23 @@ import { Reviews } from './reviews';
       </div>
     } @else if (program.data(); as p) {
       <!-- Header -->
-      <section class="relative isolate overflow-hidden bg-ink-950 text-white">
+      <section class="bg-iron">
         @if (p.cover) {
           <img [src]="p.cover | img" alt="" class="absolute inset-0 -z-10 h-full w-full object-cover opacity-35" />
         } @else {
-          <div class="absolute inset-0 -z-10 opacity-60" [class]="tone()"></div>
+          <div class="cover-art absolute inset-0 -z-10 opacity-50" [class]="tone()"></div>
         }
         <div class="absolute inset-0 -z-10 bg-gradient-to-r from-ink-950 via-ink-950/80 to-ink-950/30"></div>
         <div class="page py-12 sm:py-16">
           <a routerLink="/programs" class="inline-flex items-center gap-1 text-sm text-ink-300 hover:text-white"><app-icon name="arrow-left" [size]="16" /> All programs</a>
           <div class="mt-5 flex flex-wrap gap-2">
-            <span class="badge bg-white/15 text-white">{{ p.category | label }}</span>
+            <span class="badge bg-brand-600 font-semibold text-white">{{ p.category | label }}</span>
             <span class="badge bg-white/15 text-white">{{ p.level | label }}</span>
             @if (p.status !== 'published') {
               <span class="badge-amber">{{ p.status | label }}</span>
             }
           </div>
-          <h1 class="display mt-4 max-w-3xl text-4xl leading-none text-white sm:text-6xl">{{ p.title }}</h1>
+          <h1 class="display-i mt-4 max-w-3xl animate-fade-up text-[2.75rem] leading-[0.9] text-white sm:text-7xl">{{ p.title }}</h1>
           <p class="mt-4 max-w-2xl text-lg text-ink-300">{{ p.summary }}</p>
           <div class="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-ink-300">
             <span class="inline-flex items-center gap-1.5"><app-icon name="calendar" [size]="16" /> {{ p.weeks }} weeks</span>
@@ -60,7 +60,7 @@ import { Reviews } from './reviews';
         <div class="min-w-0 space-y-10">
           @if (p.description) {
             <section>
-              <h2 class="display text-3xl">About this program</h2>
+              <h2 class="display-i text-3xl">About this program</h2>
               <div class="prose-body mt-4">
                 @for (para of paragraphs(); track $index) {
                   <p>{{ para }}</p>
@@ -97,7 +97,7 @@ import { Reviews } from './reviews';
           <!-- Schedule -->
           <section>
             <div class="flex flex-wrap items-end justify-between gap-3">
-              <h2 class="display text-3xl">Weekly schedule</h2>
+              <h2 class="display-i text-3xl">Weekly schedule</h2>
               @if (enrollment()) {
                 <p class="text-sm text-ink-500">Tick a session when you finish it.</p>
               }
@@ -115,9 +115,20 @@ import { Reviews } from './reviews';
             }
             <div class="mt-4 space-y-4">
               @for (w of weeks(); track w.week) {
-                <div class="card overflow-hidden">
-                  <h3 class="border-b border-ink-100 bg-ink-50 px-5 py-3 text-sm font-semibold uppercase tracking-wide text-ink-600">Week {{ w.week }}</h3>
-                  <ul class="divide-y divide-ink-100">
+                <details class="card group overflow-hidden" [open]="w.week === openWeek()">
+                  <summary class="flex cursor-pointer list-none items-center gap-4 px-5 py-4 transition hover:bg-ink-50 [&::-webkit-details-marker]:hidden">
+                    <span class="display-i flex h-11 w-11 shrink-0 -skew-x-6 items-center justify-center rounded-lg text-xl"
+                      [class]="weekDone(w.sessions) === w.sessions.length && enrollment() ? 'bg-emerald-500 text-white' : 'bg-ink-950 text-white'">{{ w.week }}</span>
+                    <span class="min-w-0 flex-1">
+                      <span class="block font-bold text-ink-900">Week {{ w.week }}</span>
+                      <span class="block text-xs text-ink-500">
+                        {{ w.sessions.length }} {{ w.sessions.length === 1 ? 'session' : 'sessions' }}
+                        @if (enrollment()) { · {{ weekDone(w.sessions) }} done }
+                      </span>
+                    </span>
+                    <app-icon name="chevron-down" [size]="18" class="text-ink-400 transition group-open:rotate-180" />
+                  </summary>
+                  <ul class="divide-y divide-ink-100 border-t border-ink-100">
                     @for (s of w.sessions; track s._id) {
                       <li class="flex items-center gap-4 px-5 py-3">
                         @if (enrollment()) {
@@ -154,7 +165,7 @@ import { Reviews } from './reviews';
                       </li>
                     }
                   </ul>
-                </div>
+                </details>
               } @empty {
                 <div class="card"><app-empty icon="calendar" title="No sessions yet" text="The trainer has not added sessions to this program yet." /></div>
               }
@@ -248,6 +259,13 @@ export class ProgramDetailPage {
     for (const s of this.program.data()?.sessions || []) groups.set(s.week, [...(groups.get(s.week) || []), s]);
     return [...groups.entries()].sort((a, b) => a[0] - b[0]).map(([week, sessions]) => ({ week, sessions: sessions.sort((a, b) => a.day - b.day) }));
   });
+  /** The week shown open: the first with an unfinished session for an enrolled member, otherwise week 1. */
+  readonly openWeek = computed(() => {
+    const weeks = this.weeks();
+    if (!weeks.length) return null;
+    if (this.enrollment()) return (weeks.find((w) => w.sessions.some((s) => !this.isDone(s))) ?? weeks[0]).week;
+    return weeks[0].week;
+  });
   readonly reviewBlock = computed(() => {
     const p = this.program.data();
     if (p?.isOwner) return 'You cannot review your own program.';
@@ -278,6 +296,10 @@ export class ProgramDetailPage {
 
   private patch(changes: Partial<Program>): void {
     this.program.data.update((p) => (p ? { ...p, ...changes } : p));
+  }
+
+  weekDone(sessions: ProgramSession[]): number {
+    return sessions.filter((s) => this.isDone(s)).length;
   }
 
   enroll(): void {

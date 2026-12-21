@@ -30,24 +30,71 @@
     @apply mx-auto w-full max-w-page px-4 sm:px-6 lg:px-8;
   }
   .display {
-    @apply font-display font-bold uppercase tracking-wide;
+    @apply font-display font-extrabold uppercase tracking-[0.01em];
   }
+  /* Sporty slanted headings for heroes and section titles. */
+  .display-i {
+    @apply display italic;
+  }
+  /* Small label above headings, led by a short red bar. */
   .eyebrow {
-    @apply text-xs font-semibold uppercase tracking-[0.18em] text-brand-600;
+    @apply inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-brand-600;
+  }
+  .eyebrow::before {
+    content: '';
+    @apply h-[3px] w-6 shrink-0 -skew-x-[20deg] bg-current;
+  }
+  .text-ember {
+    @apply bg-gradient-to-r from-brand-500 via-orange-500 to-amber-400 bg-clip-text text-transparent;
+  }
+  /* Dark "iron" band: near-black with a red glow and a fine grain. */
+  .bg-iron {
+    @apply relative isolate overflow-hidden bg-ink-950 text-white;
+    background-image:
+      radial-gradient(60rem 30rem at 85% -10%, rgba(220, 38, 38, 0.28), transparent 60%),
+      radial-gradient(40rem 24rem at -10% 110%, rgba(249, 115, 22, 0.14), transparent 60%);
+  }
+  .bg-iron::before {
+    content: '';
+    @apply pointer-events-none absolute inset-0 -z-10 opacity-[0.07];
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  /* Faint training-floor grid lines, used behind light sections. */
+  .bg-gridlines {
+    background-image: linear-gradient(to right, rgba(15, 23, 42, 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(15, 23, 42, 0.05) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+  /* Angled bottom edge for dark bands. */
+  .edge-slant {
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 2.5rem), 0 100%);
+  }
+  /* Cover art for programs and posts without a photo: category gradient plus diagonal plate stripes. */
+  .cover-art {
+    @apply relative isolate overflow-hidden;
+  }
+  .cover-art::after {
+    content: '';
+    @apply pointer-events-none absolute inset-0 -z-10 opacity-20;
+    background-image: repeating-linear-gradient(-55deg, rgba(255, 255, 255, 0.35) 0 2px, transparent 2px 14px);
   }
 
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition
-      disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition duration-200
+      active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-sm {
     @apply px-3 py-1.5 text-xs;
   }
   .btn-lg {
-    @apply px-6 py-3 text-base;
+    @apply px-6 py-3.5 text-base;
   }
   .btn-primary {
-    @apply btn bg-brand-600 text-white shadow-sm hover:bg-brand-700;
+    @apply btn bg-gradient-to-br from-brand-500 to-brand-700 text-white shadow-ember hover:-translate-y-0.5 hover:from-brand-600 hover:to-brand-800;
+  }
+  /* Outline button for dark bands. */
+  .btn-light {
+    @apply btn border border-white/25 bg-white/5 text-white backdrop-blur hover:border-white/50 hover:bg-white/10;
   }
   .btn-dark {
     @apply btn bg-ink-900 text-white hover:bg-ink-800;
@@ -63,7 +110,11 @@
   }
 
   .card {
-    @apply rounded-2xl border border-ink-200 bg-white shadow-sm;
+    @apply rounded-2xl border border-ink-200/80 bg-white shadow-[0_1px_2px_rgba(2,6,23,0.04)];
+  }
+  /* A card that lifts and glows when pointed at. */
+  .card-hover {
+    @apply transition duration-300 hover:-translate-y-1 hover:border-brand-200 hover:shadow-lift;
   }
   .card-pad {
     @apply card p-5 sm:p-6;
@@ -106,7 +157,7 @@
     @apply inline-flex cursor-pointer select-none items-center rounded-full border border-ink-200 bg-white px-3 py-1.5 text-sm text-ink-700 transition hover:border-ink-400;
   }
   .chip.active {
-    @apply border-ink-900 bg-ink-900 text-white;
+    @apply border-brand-600 bg-brand-600 text-white shadow-ember;
   }
 
   .tabs {
@@ -126,7 +177,7 @@
     @apply min-w-full divide-y divide-ink-200 text-sm;
   }
   .table th {
-    @apply bg-ink-50 px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-ink-500;
+    @apply bg-ink-50 px-4 py-3 text-left text-xs font-bold uppercase tracking-wider text-ink-500;
   }
   .table td {
     @apply px-4 py-3 align-middle text-ink-700;
@@ -153,5 +204,23 @@
   *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* Dark gym backdrop behind the sign-in and account pages, full width without causing sideways scroll. */
+@layer components {
+  .auth-stage {
+    /* The glow stays narrower than the page box, so its edge never shows. */
+    background: radial-gradient(ellipse 32rem 24rem at 50% 0%, rgba(220, 38, 38, 0.3), transparent 70%), #070a12;
+    box-shadow: 0 0 0 100vmax #070a12;
+    clip-path: inset(0 -100vmax);
+  }
+  .auth-stage > .eyebrow,
+  .auth-stage .text-on-dark {
+    @apply text-white;
+  }
+  .auth-stage .card-pad,
+  .auth-stage .card {
+    @apply shadow-2xl shadow-black/40;
   }
 }

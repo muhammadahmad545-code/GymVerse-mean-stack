@@ -18,11 +18,11 @@ export function safeNext(next: string | null | undefined): string | null {
   imports: [FormsModule, RouterLink, Icon, Spinner],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="page flex justify-center py-12 sm:py-16">
+    <section class="auth-stage page flex justify-center py-12 sm:py-16">
       <div class="w-full max-w-md space-y-6">
         <form class="card-pad" (ngSubmit)="submit()" novalidate>
           <p class="eyebrow">Welcome back</p>
-          <h1 class="display mt-2 text-4xl">Sign in</h1>
+          <h1 class="display-i mt-2 text-4xl">Sign in</h1>
           <p class="mt-2 text-sm text-ink-600">Pick up where you left off: your programs, plans and messages.</p>
 
           @if (error()) {

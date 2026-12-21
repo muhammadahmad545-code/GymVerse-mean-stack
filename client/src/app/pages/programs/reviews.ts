@@ -14,6 +14,7 @@ import { UI, Loader } from '../../shared/ui';
  */
 @Component({
   selector: 'app-reviews',
+  host: { class: 'block' },
   imports: [FormsModule, RouterLink, DatePipe, ...UI],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `

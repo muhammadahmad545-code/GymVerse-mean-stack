@@ -18,7 +18,7 @@ import { Loader, UI } from '../../shared/ui';
       <div class="absolute inset-0 -z-10 bg-gradient-to-r from-ink-950 via-ink-950/85 to-ink-950/40"></div>
       <div class="page py-20 sm:py-28">
         <p class="eyebrow text-brand-400">About {{ gym.name }}</p>
-        <h1 class="display mt-4 max-w-3xl text-5xl leading-[0.95] text-white sm:text-6xl">{{ gym.tagline() }}</h1>
+        <h1 class="display-i mt-4 max-w-3xl text-5xl leading-[0.95] text-white sm:text-6xl">{{ gym.tagline() }}</h1>
         <p class="mt-6 max-w-2xl text-lg text-ink-300">
           {{ gym.name }} is a gym in {{ gym.area() }} with a website that does real work: it connects members with the trainers on our floor,
           keeps every program and plan in one place, and lets you see your progress session by session.
@@ -54,7 +54,7 @@ import { Loader, UI } from '../../shared/ui';
     <!-- Values -->
     <section class="page py-16 sm:py-20">
       <p class="eyebrow">What we care about</p>
-      <h2 class="display mt-2 text-4xl">How we run the place</h2>
+      <h2 class="display-i mt-2 text-4xl">How we run the place</h2>
       <div class="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
         @for (v of values; track v.title) {
           <div class="card-pad">
@@ -71,7 +71,7 @@ import { Loader, UI } from '../../shared/ui';
       <div class="page grid gap-10 lg:grid-cols-2">
         <div>
           <p class="eyebrow">For members</p>
-          <h2 class="display mt-2 text-3xl">Everything for your training, in one account</h2>
+          <h2 class="display-i mt-2 text-3xl">Everything for your training, in one account</h2>
           <ul class="mt-6 space-y-4">
             @for (f of memberFeatures; track f.title) {
               <li class="flex gap-3">
@@ -92,7 +92,7 @@ import { Loader, UI } from '../../shared/ui';
         </div>
         <div>
           <p class="eyebrow">For trainers</p>
-          <h2 class="display mt-2 text-3xl">A studio for coaches</h2>
+          <h2 class="display-i mt-2 text-3xl">A studio for coaches</h2>
           <ul class="mt-6 space-y-4">
             @for (f of trainerFeatures; track f.title) {
               <li class="flex gap-3">

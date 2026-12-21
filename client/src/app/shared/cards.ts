@@ -8,19 +8,20 @@ import { Avatar, ImgPipe, LabelPipe, MoneyPipe, Stars } from './ui';
 /** Background used when a program or post has no cover photo: a calm gradient per category. */
 export function coverTone(key: string): string {
   const tones: Record<string, string> = {
-    strength: 'from-ink-800 to-ink-950',
-    'weight-loss': 'from-orange-500 to-brand-700',
-    'muscle-gain': 'from-brand-600 to-brand-900',
-    endurance: 'from-sky-600 to-indigo-800',
-    flexibility: 'from-emerald-500 to-teal-800',
-    hiit: 'from-amber-500 to-orange-700',
-    beginner: 'from-violet-500 to-indigo-700',
-    training: 'from-ink-700 to-ink-950',
-    nutrition: 'from-emerald-500 to-emerald-800',
-    recovery: 'from-sky-500 to-sky-800',
-    mindset: 'from-violet-500 to-violet-800',
-    news: 'from-brand-500 to-brand-800',
+    strength: 'from-ink-600 via-ink-800 to-ink-950',
+    'weight-loss': 'from-orange-500 via-brand-600 to-brand-900',
+    'muscle-gain': 'from-brand-600 via-brand-800 to-ink-950',
+    endurance: 'from-sky-600 via-sky-800 to-ink-950',
+    flexibility: 'from-emerald-500 via-emerald-800 to-ink-950',
+    hiit: 'from-amber-400 via-orange-600 to-brand-800',
+    beginner: 'from-brand-500 via-ink-800 to-ink-950',
+    training: 'from-ink-600 via-ink-800 to-ink-950',
+    nutrition: 'from-emerald-500 via-emerald-800 to-ink-950',
+    recovery: 'from-sky-500 via-sky-800 to-ink-950',
+    mindset: 'from-orange-500 via-brand-700 to-ink-950',
+    news: 'from-brand-500 via-brand-800 to-ink-950',
   };
+
   return `bg-gradient-to-br ${tones[key] || 'from-ink-700 to-ink-900'}`;
 }
 
@@ -29,26 +30,38 @@ export function coverTone(key: string): string {
   imports: [RouterLink, Icon, Stars, LabelPipe, MoneyPipe, ImgPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `@let p = program();
-    <a [routerLink]="['/programs', p._id]" class="card group flex h-full flex-col overflow-hidden transition hover:-translate-y-0.5 hover:shadow-md">
-      <div class="relative h-40 overflow-hidden" [class]="p.cover ? '' : tone()">
+    <a [routerLink]="['/programs', p._id]" class="card card-hover group flex h-full flex-col overflow-hidden">
+      <div class="relative h-44 overflow-hidden" [class]="p.cover ? 'bg-ink-900' : tone() + ' cover-art'">
         @if (p.cover) {
-          <img [src]="p.cover | img" [alt]="''" class="h-full w-full object-cover transition duration-300 group-hover:scale-105" loading="lazy" />
+          <img [src]="p.cover | img" [alt]="''" class="h-full w-full object-cover transition duration-500 group-hover:scale-105" loading="lazy" />
+          <div class="absolute inset-0 bg-gradient-to-t from-ink-950/70 via-transparent to-transparent"></div>
         } @else {
-          <div class="flex h-full items-center justify-center text-white/25"><app-icon name="dumbbell" [size]="72" [stroke]="1.5" /></div>
+          <app-icon name="dumbbell" [size]="120" [stroke]="1.25" class="absolute -right-4 -top-3 rotate-[-18deg] text-white/15 transition duration-500 group-hover:rotate-0" />
+          <span class="display-i absolute bottom-3 left-4 text-4xl leading-none text-white/90">{{ p.category | label }}</span>
         }
-        <span class="badge absolute left-3 top-3 bg-white/95">{{ p.category | label }}</span>
-        <span class="badge absolute right-3 top-3" [class]="p.price ? 'bg-ink-900 text-white' : 'bg-emerald-500 text-white'">{{ p.price | money }}</span>
+        <span class="badge absolute left-3 top-3 bg-ink-950/70 font-semibold text-white backdrop-blur">{{ p.weeks }} weeks</span>
+        <span class="badge absolute right-3 top-3 font-bold" [class]="p.price ? 'bg-white text-ink-900' : 'bg-emerald-500 text-white'">{{ p.price | money }}</span>
       </div>
       <div class="flex flex-1 flex-col p-5">
-        <h3 class="text-lg font-semibold leading-snug group-hover:text-brand-700">{{ p.title }}</h3>
+        <div class="flex items-center justify-between gap-2 text-xs font-semibold uppercase tracking-wider text-ink-500">
+          <span class="truncate">{{ p.category | label }}</span>
+          <span class="inline-flex shrink-0 items-center gap-1.5" [attr.aria-label]="'Level: ' + (p.level | label)">
+            <span class="flex items-end gap-0.5" aria-hidden="true">
+              @for (n of [1, 2, 3]; track n) {
+                <span class="w-1 rounded-sm" [style.height.px]="4 + n * 3" [class]="n <= levelBars() ? 'bg-brand-600' : 'bg-ink-200'"></span>
+              }
+            </span>
+            {{ p.level | label }}
+          </span>
+        </div>
+        <h3 class="mt-2 text-lg font-bold leading-snug text-ink-900 transition group-hover:text-brand-700">{{ p.title }}</h3>
         <p class="mt-2 line-clamp-2 text-sm text-ink-600">{{ p.summary }}</p>
         <div class="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-500">
-          <span class="inline-flex items-center gap-1"><app-icon name="calendar" [size]="14" /> {{ p.weeks }} weeks</span>
           <span class="inline-flex items-center gap-1"><app-icon name="activity" [size]="14" /> {{ p.sessionsPerWeek }}x a week</span>
-          <span class="inline-flex items-center gap-1"><app-icon name="trophy" [size]="14" /> {{ p.level | label }}</span>
+          <span class="inline-flex items-center gap-1"><app-icon name="users" [size]="14" /> {{ p.enrolledCount }} enrolled</span>
         </div>
-        <div class="mt-auto flex items-center justify-between border-t border-ink-100 pt-4 text-sm">
-          <span class="truncate text-ink-600">{{ p.trainer && p.trainer.user.name }}</span>
+        <div class="mt-auto flex items-center justify-between gap-2 border-t border-ink-100 pt-4 text-sm">
+          <span class="truncate font-medium text-ink-700">{{ p.trainer && p.trainer.user.name }}</span>
           <app-stars [value]="p.rating.average" [count]="p.rating.count" />
         </div>
       </div>
@@ -57,6 +70,7 @@ export function coverTone(key: string): string {
 export class ProgramCard {
   readonly program = input.required<Program>();
   readonly tone = computed(() => coverTone(this.program().category));
+  readonly levelBars = computed(() => ({ beginner: 1, intermediate: 2, advanced: 3 })[this.program().level] ?? 1);
 }
 
 @Component({
@@ -64,30 +78,28 @@ export class ProgramCard {
   imports: [RouterLink, Icon, Stars, Avatar, LabelPipe, ImgPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `@let t = trainer();
-    <a [routerLink]="['/trainers', t._id]" class="card group flex h-full flex-col overflow-hidden transition hover:-translate-y-0.5 hover:shadow-md">
-      <div class="relative h-48 bg-gradient-to-br from-ink-800 to-ink-950">
+    <a [routerLink]="['/trainers', t._id]" class="card card-hover group flex h-full flex-col overflow-hidden">
+      <div class="bg-iron relative h-56">
         @if (t.photo) {
-          <img [src]="t.photo | img" [alt]="t.user.name" class="h-full w-full object-cover" loading="lazy" />
+          <img [src]="t.photo | img" [alt]="t.user.name" class="h-full w-full object-cover transition duration-500 group-hover:scale-105" loading="lazy" />
         } @else {
-          <div class="flex h-full items-center justify-center"><app-avatar [name]="t.user.name" [image]="t.user.avatar" [size]="96" /></div>
+          <div class="flex h-full items-center justify-center pb-8"><app-avatar [name]="t.user.name" [image]="t.user.avatar" [size]="104" /></div>
         }
+        <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink-950 via-ink-950/70 to-transparent px-5 pb-4 pt-12">
+          <h3 class="display-i text-2xl leading-none text-white">{{ t.user.name }}</h3>
+          <p class="mt-1 flex items-center gap-1.5 text-xs font-medium text-ink-300"><app-icon name="trophy" [size]="13" class="text-orange-400" /> {{ t.experienceYears }} years coaching</p>
+        </div>
       </div>
       <div class="flex flex-1 flex-col p-5">
-        <div class="flex items-start justify-between gap-2">
-          <h3 class="text-lg font-semibold group-hover:text-brand-700">{{ t.user.name }}</h3>
-          <app-stars [value]="t.rating.average" [count]="t.rating.count" />
-        </div>
-        <p class="mt-1 line-clamp-2 text-sm text-ink-600">{{ t.headline }}</p>
+        <p class="line-clamp-2 text-sm text-ink-600">{{ t.headline }}</p>
         <div class="mt-3 flex flex-wrap gap-1.5">
           @for (s of t.specialties.slice(0, 3); track s) {
-            <span class="badge">{{ s | label }}</span>
+            <span class="badge-brand">{{ s | label }}</span>
           }
         </div>
-        <div class="mt-auto flex items-center gap-4 pt-4 text-xs text-ink-500">
-          <span class="inline-flex items-center gap-1"><app-icon name="trophy" [size]="14" /> {{ t.experienceYears }} years</span>
-          @if (t.city) {
-            <span class="inline-flex items-center gap-1"><app-icon name="map-pin" [size]="14" /> {{ t.city }}</span>
-          }
+        <div class="mt-auto flex items-center justify-between gap-2 pt-4 text-xs text-ink-500">
+          <app-stars [value]="t.rating.average" [count]="t.rating.count" />
+          <span class="inline-flex items-center gap-1 font-semibold text-brand-700 transition group-hover:gap-2">Profile <app-icon name="arrow-right" [size]="13" /></span>
         </div>
       </div>
     </a>`,
@@ -101,14 +113,15 @@ export class TrainerCard {
   imports: [RouterLink, Icon, LabelPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `@let p = plan();
-    <a [routerLink]="[kind() === 'diet' ? '/diet-plans' : '/exercise-plans', p._id]" class="card group flex h-full flex-col p-5 transition hover:-translate-y-0.5 hover:shadow-md">
+    <a [routerLink]="[kind() === 'diet' ? '/diet-plans' : '/exercise-plans', p._id]" class="card card-hover group relative flex h-full flex-col overflow-hidden p-5">
+      <span class="absolute inset-x-0 top-0 h-1" [class]="kind() === 'diet' ? 'bg-gradient-to-r from-emerald-500 to-teal-400' : 'bg-gradient-to-r from-brand-600 to-orange-500'"></span>
       <div class="flex items-center justify-between">
-        <span class="flex h-10 w-10 items-center justify-center rounded-xl" [class]="kind() === 'diet' ? 'bg-emerald-50 text-emerald-700' : 'bg-brand-50 text-brand-700'">
+        <span class="flex h-11 w-11 -skew-x-6 items-center justify-center rounded-xl text-white shadow-sm" [class]="kind() === 'diet' ? 'bg-gradient-to-br from-emerald-500 to-teal-700' : 'bg-gradient-to-br from-brand-500 to-brand-800'">
           <app-icon [name]="kind() === 'diet' ? 'apple' : 'dumbbell'" />
         </span>
         <span class="badge">{{ p.level | label }}</span>
       </div>
-      <h3 class="mt-4 text-lg font-semibold leading-snug group-hover:text-brand-700">{{ p.title }}</h3>
+      <h3 class="mt-4 text-lg font-bold leading-snug transition group-hover:text-brand-700">{{ p.title }}</h3>
       <p class="mt-2 line-clamp-2 text-sm text-ink-600">{{ p.summary }}</p>
       <div class="mt-4 flex flex-wrap gap-1.5">
         <span class="badge-brand">{{ p.goal | label }}</span>
@@ -140,17 +153,18 @@ export class PlanCard {
   imports: [RouterLink, Icon, LabelPipe, ImgPipe, DatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `@let p = post();
-    <a [routerLink]="['/blog', p.slug]" class="card group flex h-full flex-col overflow-hidden transition hover:-translate-y-0.5 hover:shadow-md">
-      <div class="h-44 overflow-hidden" [class]="p.cover ? '' : tone()">
+    <a [routerLink]="['/blog', p.slug]" class="card card-hover group flex h-full flex-col overflow-hidden">
+      <div class="relative h-44 overflow-hidden" [class]="p.cover ? 'bg-ink-900' : tone() + ' cover-art'">
         @if (p.cover) {
           <img [src]="p.cover | img" alt="" class="h-full w-full object-cover transition duration-300 group-hover:scale-105" loading="lazy" />
         } @else {
-          <div class="flex h-full items-end p-5"><span class="display text-3xl leading-none text-white/90">{{ p.category | label }}</span></div>
+          <app-icon name="newspaper" [size]="110" [stroke]="1.25" class="absolute -right-3 -top-2 rotate-[-12deg] text-white/15" />
+          <div class="flex h-full items-end p-5"><span class="display-i text-4xl leading-none text-white/90">{{ p.category | label }}</span></div>
         }
       </div>
       <div class="flex flex-1 flex-col p-5">
         <span class="eyebrow">{{ p.category | label }}</span>
-        <h3 class="mt-2 text-lg font-semibold leading-snug group-hover:text-brand-700">{{ p.title }}</h3>
+        <h3 class="mt-2 text-lg font-bold leading-snug transition group-hover:text-brand-700">{{ p.title }}</h3>
         <p class="mt-2 line-clamp-3 text-sm text-ink-600">{{ p.excerpt }}</p>
         <div class="mt-auto flex items-center gap-3 pt-4 text-xs text-ink-500">
           <span>{{ p.author && p.author.name }}</span>

@@ -9,6 +9,23 @@ const { handle } = require('../utils/http');
 
 const router = express.Router();
 
+/** Up to three reviews from different people with different words. */
+function uniqueTestimonials(reviews) {
+  const people = new Set();
+  const words = new Set();
+  const picked = [];
+  for (const r of reviews) {
+    const who = String(r.user?._id || '');
+    const text = r.comment.trim().toLowerCase();
+    if (!who || people.has(who) || words.has(text)) continue;
+    people.add(who);
+    words.add(text);
+    picked.push(r);
+    if (picked.length === 3) break;
+  }
+  return picked;
+}
+
 router.get(
   '/',
   handle(async (req, res) => {
@@ -26,7 +43,7 @@ router.get(
         .select('title summary category level weeks sessionsPerWeek price cover rating enrolledCount trainer')
         .populate({ path: 'trainer', select: 'user', populate: { path: 'user', select: 'name' } })
         .lean(),
-      Review.find({ rating: { $gte: 4 }, comment: { $exists: true, $ne: '' } }).sort({ createdAt: -1 }).limit(3).populate('user', 'name avatar').lean(),
+      Review.find({ rating: { $gte: 4 }, comment: { $exists: true, $ne: '' } }).sort({ createdAt: -1 }).limit(30).populate('user', 'name avatar').lean(),
     ]);
     res.json({
       success: true,
@@ -39,7 +56,8 @@ router.get(
         reviews: rating[0]?.n || 0,
         featuredTrainers,
         featuredPrograms,
-        testimonials,
+        // One quote per person and no repeated words, so the home page never shows the same review twice.
+        testimonials: uniqueTestimonials(testimonials),
       },
     });
   }),

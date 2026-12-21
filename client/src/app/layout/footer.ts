@@ -11,12 +11,13 @@ import { Spinner } from '../shared/ui';
   imports: [RouterLink, FormsModule, Icon, Spinner],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <footer class="mt-auto bg-ink-950 text-ink-300">
+    <footer class="bg-iron mt-auto text-ink-300">
+      <div class="h-1 bg-gradient-to-r from-transparent via-brand-600 to-transparent"></div>
       <div class="page grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-4">
         <div>
           <a routerLink="/" class="flex items-center gap-2">
-            <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-600 text-white"><app-icon name="dumbbell" [size]="20" /></span>
-            <span class="display text-2xl text-white">GymVerse</span>
+            <span class="flex h-9 w-9 -skew-x-6 items-center justify-center rounded-lg bg-gradient-to-br from-brand-500 to-brand-700 text-white shadow-ember"><app-icon name="dumbbell" [size]="20" /></span>
+            <span class="display-i text-2xl text-white">Gym<span class="text-ember pr-1">Verse</span></span>
           </a>
           <p class="mt-4 text-sm leading-6 text-ink-400">{{ gym.tagline() }}</p>
           <p class="mt-4 flex items-center gap-2 text-sm"><app-icon name="map-pin" [size]="16" /> {{ gym.area() }}</p>

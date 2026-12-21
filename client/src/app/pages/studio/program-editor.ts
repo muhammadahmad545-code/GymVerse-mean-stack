@@ -40,7 +40,7 @@ let nextKey = 1;
       <form (ngSubmit)="save(false)" novalidate>
         <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-3">
-            <h2 class="display text-3xl">{{ id() ? 'Edit program' : 'New program' }}</h2>
+            <h2 class="display-i text-3xl">{{ id() ? 'Edit program' : 'New program' }}</h2>
             @if (status()) { <app-status [status]="status()!" /> }
           </div>
         </div>

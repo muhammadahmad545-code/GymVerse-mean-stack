@@ -55,7 +55,7 @@ import { Loader, UI } from '../../shared/ui';
                 </div>
                 <div class="flex flex-col justify-center p-6 sm:p-10">
                   <p class="eyebrow">Latest · {{ f.category | label }}</p>
-                  <h2 class="display mt-3 text-3xl leading-tight group-hover:text-brand-700 sm:text-4xl">{{ f.title }}</h2>
+                  <h2 class="display-i mt-3 text-3xl leading-tight group-hover:text-brand-700 sm:text-4xl">{{ f.title }}</h2>
                   <p class="mt-3 text-ink-600">{{ f.excerpt }}</p>
                   <div class="mt-6 flex flex-wrap items-center gap-3 text-sm text-ink-500">
                     <app-avatar [name]="f.author.name" [image]="f.author.avatar" [size]="28" />

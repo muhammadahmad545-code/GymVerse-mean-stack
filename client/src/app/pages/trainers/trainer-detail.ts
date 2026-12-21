@@ -28,11 +28,11 @@ import { Reviews } from '../programs/reviews';
       </div>
     } @else if (trainer.data(); as t) {
       <!-- Profile header -->
-      <section class="border-b border-ink-200 bg-white">
-        <div class="page py-10">
-          <a routerLink="/trainers" class="inline-flex items-center gap-1 text-sm text-ink-500 hover:text-ink-800"><app-icon name="arrow-left" [size]="16" /> All trainers</a>
+      <section class="bg-iron">
+        <div class="page py-10 sm:py-14">
+          <a routerLink="/trainers" class="inline-flex items-center gap-1 text-sm text-ink-300 hover:text-white"><app-icon name="arrow-left" [size]="16" /> All trainers</a>
           <div class="mt-6 grid gap-8 md:grid-cols-[16rem_1fr]">
-            <div class="h-64 overflow-hidden rounded-2xl bg-gradient-to-br from-ink-800 to-ink-950">
+            <div class="h-64 overflow-hidden rounded-2xl bg-gradient-to-br from-brand-700 via-ink-900 to-ink-950 shadow-2xl ring-1 ring-white/10 md:-rotate-2">
               @if (t.photo) {
                 <img [src]="t.photo | img" [alt]="t.user.name" class="h-full w-full object-cover" />
               } @else {
@@ -43,30 +43,30 @@ import { Reviews } from '../programs/reviews';
               @if (t.status !== 'approved') {
                 <p class="badge-amber mb-3">Profile {{ t.status }}: only you and admins can see this page</p>
               }
-              <h1 class="display text-4xl sm:text-5xl">{{ t.user.name }}</h1>
-              <p class="mt-2 text-lg text-ink-600">{{ t.headline }}</p>
+              <h1 class="display-i animate-fade-up text-5xl leading-[0.9] text-white sm:text-7xl">{{ t.user.name }}</h1>
+              <p class="mt-3 text-lg text-ink-300">{{ t.headline }}</p>
               <div class="mt-3"><app-stars [value]="t.rating.average" [count]="t.rating.count" [size]="16" /></div>
               <div class="mt-4 flex flex-wrap gap-1.5">
                 @for (s of t.specialties; track s) {
-                  <a [routerLink]="['/trainers']" [queryParams]="{ specialty: s }" class="badge-brand hover:bg-brand-100">{{ s | label }}</a>
+                  <a [routerLink]="['/trainers']" [queryParams]="{ specialty: s }" class="badge bg-brand-600/90 font-semibold text-white hover:bg-brand-500">{{ s | label }}</a>
                 }
               </div>
-              <dl class="mt-6 grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
-                <div><dt class="text-ink-500">Experience</dt><dd class="font-semibold">{{ t.experienceYears }} {{ t.experienceYears === 1 ? 'year' : 'years' }}</dd></div>
-                <div><dt class="text-ink-500">Personal training</dt><dd class="font-semibold">{{ t.hourlyRate ? (t.hourlyRate | money) + ' / hour' : 'Ask for a rate' }}</dd></div>
+              <dl class="mt-7 grid gap-4 border-t border-white/10 pt-6 text-sm sm:grid-cols-2 lg:grid-cols-4">
+                <div><dt class="text-xs uppercase tracking-wider text-ink-400">Experience</dt><dd class="display-i text-2xl text-white">{{ t.experienceYears }} {{ t.experienceYears === 1 ? 'year' : 'years' }}</dd></div>
+                <div><dt class="text-xs uppercase tracking-wider text-ink-400">Personal training</dt><dd class="display-i text-2xl text-white">{{ t.hourlyRate ? (t.hourlyRate | money) + ' / hour' : 'Ask for a rate' }}</dd></div>
                 @if (t.city) {
-                  <div><dt class="text-ink-500">City</dt><dd class="font-semibold">{{ t.city }}</dd></div>
+                  <div><dt class="text-xs uppercase tracking-wider text-ink-400">City</dt><dd class="display-i text-2xl text-white">{{ t.city }}</dd></div>
                 }
                 @if (t.availability) {
-                  <div><dt class="text-ink-500">Available</dt><dd class="font-semibold">{{ t.availability }}</dd></div>
+                  <div><dt class="text-xs uppercase tracking-wider text-ink-400">Available</dt><dd class="mt-1 font-semibold text-white">{{ t.availability }}</dd></div>
                 }
               </dl>
               <div class="mt-6 flex flex-wrap gap-2">
                 @if (isMe()) {
-                  <a routerLink="/studio/profile" class="btn-dark"><app-icon name="edit" [size]="16" /> Edit my profile</a>
+                  <a routerLink="/studio/profile" class="btn-light"><app-icon name="edit" [size]="16" /> Edit my profile</a>
                 } @else {
                   <a href="#message" class="btn-primary"><app-icon name="message" [size]="16" /> Message {{ firstName() }}</a>
-                  <button type="button" class="btn-outline" [disabled]="favBusy()" [attr.aria-pressed]="favorite()" (click)="toggleFavorite()">
+                  <button type="button" class="btn-light" [disabled]="favBusy()" [attr.aria-pressed]="favorite()" (click)="toggleFavorite()">
                     <app-icon name="heart" [size]="16" [filled]="favorite()" [class.text-brand-600]="favorite()" />
                     {{ favorite() ? 'In your favourites' : 'Add to favourites' }}
                   </button>
@@ -80,7 +80,7 @@ import { Reviews } from '../programs/reviews';
       <div class="page grid gap-10 py-10 lg:grid-cols-[1fr_22rem]">
         <div class="min-w-0 space-y-12">
           <section>
-            <h2 class="display text-3xl">About {{ firstName() }}</h2>
+            <h2 class="display-i text-3xl">About {{ firstName() }}</h2>
             <div class="prose-body mt-4">
               @for (para of bio(); track $index) {
                 <p>{{ para }}</p>
@@ -98,7 +98,7 @@ import { Reviews } from '../programs/reviews';
 
           @if (t.videos.length) {
             <section>
-              <h2 class="display text-3xl">Videos</h2>
+              <h2 class="display-i text-3xl">Videos</h2>
               <div class="mt-4 grid gap-6 sm:grid-cols-2">
                 @for (v of t.videos; track v._id) {
                   <figure class="card overflow-hidden">
@@ -121,7 +121,7 @@ import { Reviews } from '../programs/reviews';
           }
 
           <section>
-            <h2 class="display text-3xl">Programs</h2>
+            <h2 class="display-i text-3xl">Programs</h2>
             @if (t.programs?.length) {
               <div class="mt-4 grid gap-4 sm:grid-cols-2">
                 @for (p of t.programs; track p._id) {
@@ -154,7 +154,7 @@ import { Reviews } from '../programs/reviews';
 
           @if (t.exercisePlans?.length || t.dietPlans?.length) {
             <section>
-              <h2 class="display text-3xl">Workout and diet plans</h2>
+              <h2 class="display-i text-3xl">Workout and diet plans</h2>
               <div class="mt-4 grid gap-4 sm:grid-cols-2">
                 @for (p of t.exercisePlans; track p._id) {
                   <a [routerLink]="['/exercise-plans', p._id]" class="card group flex gap-4 p-4 transition hover:-translate-y-0.5 hover:shadow-md">

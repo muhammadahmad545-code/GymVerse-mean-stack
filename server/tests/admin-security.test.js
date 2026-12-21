@@ -97,3 +97,20 @@ describe('security and errors', () => {
     expect(stats.body.data.featuredPrograms[0].title).toBe(programBody().title);
   });
 });
+
+describe('home page reviews', () => {
+  test('show each person once and never repeat the same words', async () => {
+    const Review = require('../src/models/Review');
+    const a = await makeUser();
+    const b = await makeUser();
+    const t = await makeTrainer();
+    const target = t.trainer?._id || t.user._id;
+    await Review.create({ user: a.user._id, targetType: 'Trainer', target, rating: 5, comment: 'Great coach.' });
+    await Review.create({ user: a.user._id, targetType: 'Program', target, rating: 5, comment: 'Great coach.' });
+    await Review.create({ user: b.user._id, targetType: 'Trainer', target, rating: 5, comment: 'Great coach.' });
+    await Review.create({ user: b.user._id, targetType: 'Program', target, rating: 4, comment: 'Clear weekly plan.' });
+    const list = (await api().get('/api/stats')).body.data.testimonials;
+    expect(list.map((r) => r.comment).sort()).toEqual(['Clear weekly plan.', 'Great coach.']);
+    expect(new Set(list.map((r) => r.user._id)).size).toBe(list.length);
+  });
+});

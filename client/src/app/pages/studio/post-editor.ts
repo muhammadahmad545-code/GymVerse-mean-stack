@@ -25,7 +25,7 @@ import { ListInput, StatusBadge } from './parts';
     } @else {
       <form (ngSubmit)="save(false)" novalidate>
         <div class="mb-6 flex flex-wrap items-center gap-3">
-          <h2 class="display text-3xl">{{ id() ? 'Edit post' : 'New post' }}</h2>
+          <h2 class="display-i text-3xl">{{ id() ? 'Edit post' : 'New post' }}</h2>
           @if (status()) { <app-status [status]="status()!" /> }
         </div>
 

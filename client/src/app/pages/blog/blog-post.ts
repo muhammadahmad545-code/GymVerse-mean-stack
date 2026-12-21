@@ -37,7 +37,7 @@ import { Loader, UI } from '../../shared/ui';
             <p class="badge-amber mt-4">Preview: this post is {{ p.status }} and not public yet</p>
           }
           <a [routerLink]="['/blog']" [queryParams]="{ category: p.category }" class="eyebrow mt-6 block hover:underline">{{ p.category | label }}</a>
-          <h1 class="display mt-3 text-4xl leading-tight sm:text-5xl">{{ p.title }}</h1>
+          <h1 class="display-i mt-3 text-4xl leading-tight sm:text-5xl">{{ p.title }}</h1>
           <p class="mt-4 text-lg text-ink-600">{{ p.excerpt }}</p>
           <div class="mt-6 flex flex-wrap items-center gap-3 text-sm text-ink-500">
             <app-avatar [name]="p.author.name" [image]="p.author.avatar" [size]="36" />
@@ -160,7 +160,7 @@ import { Loader, UI } from '../../shared/ui';
 
         @if (related().length) {
           <section class="page mt-16">
-            <h2 class="display text-3xl">More on {{ p.category | label }}</h2>
+            <h2 class="display-i text-3xl">More on {{ p.category | label }}</h2>
             <div class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               @for (r of related(); track r._id) {
                 <app-post-card [post]="r" />

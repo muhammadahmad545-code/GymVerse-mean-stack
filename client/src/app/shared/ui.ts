@@ -316,21 +316,23 @@ export class ImagePicker {
 @Component({
   selector: 'app-page-head',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<header class="border-b border-ink-200 bg-white">
-    <div class="page py-10 sm:py-14">
+  template: `<header class="bg-iron">
+    <div class="page relative py-12 sm:py-16">
+      <span class="pointer-events-none absolute -right-6 bottom-0 hidden select-none font-display text-[9rem] font-extrabold uppercase italic leading-none text-white/[0.04] lg:block" aria-hidden="true">{{ title() }}</span>
       @if (eyebrow()) {
-        <p class="eyebrow mb-2">{{ eyebrow() }}</p>
+        <p class="eyebrow mb-3 text-brand-400">{{ eyebrow() }}</p>
       }
-      <div class="flex flex-wrap items-end justify-between gap-4">
-        <div class="max-w-2xl">
-          <h1 class="display text-4xl sm:text-5xl">{{ title() }}</h1>
+      <div class="relative flex flex-wrap items-end justify-between gap-4">
+        <div class="max-w-2xl animate-fade-up">
+          <h1 class="display-i text-4xl leading-[0.95] text-white sm:text-6xl">{{ title() }}</h1>
           @if (text()) {
-            <p class="mt-3 text-base text-ink-600">{{ text() }}</p>
+            <p class="mt-4 text-base text-ink-300 sm:text-lg">{{ text() }}</p>
           }
         </div>
         <div class="flex flex-wrap gap-2"><ng-content /></div>
       </div>
     </div>
+    <div class="h-1 bg-gradient-to-r from-brand-600 via-orange-500 to-transparent"></div>
   </header>`,
 })
 export class PageHead {

@@ -14,7 +14,7 @@ import { AgoPipe, Empty, ErrorBox, Loader, PageHead, Pager, Spinner } from '../.
   template: `
     <app-page-head eyebrow="Your account" title="Notifications" text="Replies, reviews, membership news and everything else that happened while you were away.">
       @if (unread()) {
-        <button type="button" class="btn-outline" [disabled]="markingAll()" (click)="markAll()">
+        <button type="button" class="btn-light" [disabled]="markingAll()" (click)="markAll()">
           @if (markingAll()) { <app-spinner [size]="14" /> } @else { <app-icon name="check" [size]="16" /> }
           Mark all as read
         </button>

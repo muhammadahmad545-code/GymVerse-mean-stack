@@ -19,7 +19,7 @@ const SORTS = [
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-page-head eyebrow="Coaches" title="Our trainers" text="Every trainer here was reviewed and approved by the gym. Read their profile, see their programs and send them a message.">
-      <a routerLink="/become-a-trainer" class="btn-outline">Become a trainer</a>
+      <a routerLink="/become-a-trainer" class="btn-light">Become a trainer</a>
     </app-page-head>
 
     <div class="page py-10">

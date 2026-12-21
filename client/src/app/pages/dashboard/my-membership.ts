@@ -24,7 +24,7 @@ import { MyMembership, planOf } from './overview';
           <div class="flex flex-wrap items-start justify-between gap-4">
             <div>
               <p class="eyebrow">Current plan</p>
-              <h2 class="display mt-1 text-4xl">{{ p.name }}</h2>
+              <h2 class="display-i mt-1 text-4xl">{{ p.name }}</h2>
               @if (p.tagline) { <p class="mt-1 text-sm text-ink-600">{{ p.tagline }}</p> }
             </div>
             <span class="badge-green text-sm">Active</span>
@@ -73,7 +73,7 @@ import { MyMembership, planOf } from './overview';
           }
           <div class="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <h2 class="display text-3xl">Choose a membership</h2>
+              <h2 class="display-i text-3xl">Choose a membership</h2>
               <p class="mt-1 max-w-xl text-sm text-ink-600">Join online now and pay at the front desk on your first visit. No card details are taken here.</p>
               @if (m.rewardDays) {
                 <p class="mt-2 text-sm font-medium text-brand-700"><app-icon name="gift" [size]="14" /> Your {{ m.rewardDays }} free days from referrals are added to your first period.</p>

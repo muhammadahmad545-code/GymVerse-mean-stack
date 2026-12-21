@@ -58,7 +58,7 @@ type Mine = Membership & { rewardDays: number };
               role="radio"
               [attr.aria-checked]="billing() === b"
               class="rounded-full px-5 py-2 text-sm font-semibold transition"
-              [class]="billing() === b ? 'bg-ink-900 text-white' : 'text-ink-600 hover:text-ink-900'"
+              [class]="billing() === b ? 'bg-gradient-to-br from-brand-500 to-brand-700 text-white shadow-ember' : 'text-ink-600 hover:text-ink-900'"
               (click)="billing.set(b)"
             >
               {{ b === 'monthly' ? 'Monthly' : 'Yearly' }}
@@ -77,36 +77,37 @@ type Mine = Membership & { rewardDays: number };
         } @else if (plans.error()) {
           <app-error [message]="plans.error()!" (retry)="plans.load()" />
         } @else if (plans.data(); as list) {
-          <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div class="grid items-stretch gap-6 md:grid-cols-2 lg:grid-cols-3">
             @for (plan of list; track plan._id) {
-              <div class="card-pad relative flex flex-col" [class.ring-2]="plan.highlighted" [class.ring-brand-600]="plan.highlighted">
+              <div class="relative flex flex-col rounded-2xl p-7 transition duration-300 hover:-translate-y-1"
+                [class]="plan.highlighted ? 'bg-ink-950 bg-[radial-gradient(30rem_18rem_at_85%_-10%,rgba(220,38,38,0.35),transparent_60%)] text-white shadow-ember ring-1 ring-brand-500/60 lg:-my-4 lg:py-11' : 'card hover:shadow-lift'">
                 @if (plan.highlighted) {
-                  <span class="badge-brand absolute -top-3 left-6 bg-brand-600 text-white">Most popular</span>
+                  <span class="absolute -top-3 left-7 -skew-x-6 rounded-md bg-gradient-to-r from-brand-600 to-orange-500 px-3 py-1 text-xs font-bold uppercase tracking-wider text-white shadow-ember">Most popular</span>
                 }
-                <h2 class="text-xl font-semibold">{{ plan.name }}</h2>
+                <h2 class="display-i text-3xl" [class.text-white]="plan.highlighted">{{ plan.name }}</h2>
                 @if (plan.tagline) {
-                  <p class="mt-1 text-sm text-ink-500">{{ plan.tagline }}</p>
+                  <p class="mt-1 text-sm" [class]="plan.highlighted ? 'text-ink-300' : 'text-ink-500'">{{ plan.tagline }}</p>
                 }
-                <p class="mt-5">
-                  <span class="display text-5xl">{{ price(plan) | money: plan.currency }}</span>
-                  <span class="text-sm text-ink-500"> / {{ billing() === 'yearly' ? 'year' : 'month' }}</span>
+                <p class="mt-6">
+                  <span class="display text-5xl" [class.text-white]="plan.highlighted">{{ price(plan) | money: plan.currency }}</span>
+                  <span class="text-sm" [class]="plan.highlighted ? 'text-ink-400' : 'text-ink-500'"> / {{ billing() === 'yearly' ? 'year' : 'month' }}</span>
                 </p>
                 <p class="mt-1 h-5 text-sm">
                   @if (billing() === 'yearly' && saving(plan) > 0) {
-                    <span class="text-emerald-700">Save {{ savingText(plan) }} a year compared with monthly</span>
+                    <span [class]="plan.highlighted ? 'text-emerald-400' : 'text-emerald-700'">Save {{ savingText(plan) }} a year compared with monthly</span>
                   } @else if (billing() === 'monthly' && plan.yearlyPrice) {
-                    <span class="text-ink-500">or {{ plan.yearlyPrice | money: plan.currency }} a year</span>
+                    <span [class]="plan.highlighted ? 'text-ink-400' : 'text-ink-500'">or {{ plan.yearlyPrice | money: plan.currency }} a year</span>
                   }
                 </p>
-                <ul class="mt-5 flex-1 space-y-2 text-sm text-ink-700">
+                <ul class="mt-6 flex-1 space-y-3 text-sm" [class]="plan.highlighted ? 'text-ink-200' : 'text-ink-700'">
                   @for (f of plan.features; track f) {
-                    <li class="flex gap-2"><app-icon name="check" [size]="16" class="mt-0.5 text-emerald-600" /> {{ f }}</li>
+                    <li class="flex gap-2.5"><span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full" [class]="plan.highlighted ? 'bg-brand-600 text-white' : 'bg-emerald-50 text-emerald-600'"><app-icon name="check" [size]="13" /></span> {{ f }}</li>
                   }
                 </ul>
                 @if (isCurrent(plan)) {
                   <p class="mt-6 flex items-center justify-center gap-2 rounded-lg bg-emerald-50 py-2.5 text-sm font-semibold text-emerald-800"><app-icon name="check" [size]="16" /> Your current plan</p>
                 } @else {
-                  <button type="button" class="mt-6" [class]="plan.highlighted ? 'btn-primary' : 'btn-outline'" [disabled]="!!joining()" (click)="join(plan)">
+                  <button type="button" class="mt-8" [class]="plan.highlighted ? 'btn-primary btn-lg' : 'btn-outline btn-lg'" [disabled]="!!joining()" (click)="join(plan)">
                     @if (joining() === plan._id) {
                       <app-spinner [size]="14" />
                     }
@@ -126,7 +127,7 @@ type Mine = Membership & { rewardDays: number };
 
       <!-- FAQ -->
       <section class="mx-auto mt-16 max-w-3xl">
-        <h2 class="display text-center text-3xl">Questions</h2>
+        <h2 class="display-i text-center text-4xl">Questions</h2>
         <div class="mt-6 space-y-3">
           @for (item of faq; track item.q) {
             <details class="card group px-5 py-4">

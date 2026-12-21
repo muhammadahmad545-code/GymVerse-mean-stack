@@ -23,31 +23,31 @@ import { Avatar, LabelPipe, Spinner } from '../../shared/ui';
         </div>
       }
 
-      <header class="border-b border-ink-200 bg-white">
+      <header class="bg-iron">
         <div class="page pt-8 sm:pt-10">
           <div class="flex flex-wrap items-center justify-between gap-4">
             <div class="flex items-center gap-4">
               <app-avatar [name]="u.name" [image]="u.avatar" [size]="56" />
               <div>
-                <p class="eyebrow">My dashboard</p>
-                <h1 class="display mt-1 text-3xl sm:text-4xl">Hi, {{ firstName(u.name) }}</h1>
+                <p class="eyebrow text-brand-400">My dashboard</p>
+                <h1 class="display-i mt-1 text-4xl text-white sm:text-5xl">Hi, {{ firstName(u.name) }}</h1>
                 @if (u.goal) {
-                  <p class="text-sm text-ink-500">Goal: {{ u.goal | label }}</p>
+                  <p class="text-sm text-ink-300">Goal: {{ u.goal | label }}</p>
                 }
               </div>
             </div>
             @if (auth.has('trainer', 'admin')) {
               <div class="flex flex-wrap gap-2">
-                <a routerLink="/studio" class="btn-outline btn-sm"><app-icon name="dumbbell" [size]="14" /> Trainer studio</a>
+                <a routerLink="/studio" class="btn-light btn-sm"><app-icon name="dumbbell" [size]="14" /> Trainer studio</a>
                 @if (auth.has('admin')) {
-                  <a routerLink="/admin" class="btn-dark btn-sm"><app-icon name="shield" [size]="14" /> Admin</a>
+                  <a routerLink="/admin" class="btn-primary btn-sm"><app-icon name="shield" [size]="14" /> Admin</a>
                 }
               </div>
             }
           </div>
-          <nav class="tabs mt-6 border-b-0" aria-label="Dashboard sections">
+          <nav class="mt-6 flex gap-1 overflow-x-auto" aria-label="Dashboard sections">
             @for (l of links; track l.path) {
-              <a [routerLink]="l.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: l.exact }" class="tab inline-flex items-center gap-1.5">
+              <a [routerLink]="l.path" routerLinkActive="!border-brand-500 !text-white" [routerLinkActiveOptions]="{ exact: l.exact }" class="inline-flex items-center gap-1.5 whitespace-nowrap border-b-2 border-transparent px-3 py-2.5 text-sm font-medium text-ink-400 transition hover:text-white">
                 <app-icon [name]="l.icon" [size]="16" /> {{ l.label }}
               </a>
             }

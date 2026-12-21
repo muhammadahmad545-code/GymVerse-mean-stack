@@ -12,7 +12,7 @@ const { protect, optionalAuth, allow } = require('../middlewares/auth');
 const { validate } = require('../middlewares/validate');
 const { addReviewRoutes } = require('../services/reviews');
 const { notify } = require('../services/notify');
-const { handle, paging, pageMeta, searchRegex, pickSort, notFound, badRequest, forbidden, isId } = require('../utils/http');
+const { handle, paging, pageMeta, searchRegex, pickSort, notFound, badRequest, forbidden, isId, ownImage } = require('../utils/http');
 
 const router = express.Router();
 const TRAINER_POPULATE = { path: 'trainer', select: 'user headline photo rating', populate: { path: 'user', select: 'name avatar' } };
@@ -28,7 +28,7 @@ const programRules = (optional) => {
     f(body('weeks')).isInt({ min: 1, max: 52 }).toInt().withMessage('Choose 1 to 52 weeks.'),
     f(body('sessionsPerWeek')).isInt({ min: 1, max: 7 }).toInt().withMessage('Choose 1 to 7 sessions a week.'),
     body('price').optional().isInt({ min: 0, max: 1000000 }).toInt().withMessage('Enter a price from 0 (free) upwards.'),
-    body('cover').optional({ values: 'null' }).custom((v) => v === null || isId(v)).withMessage('That image does not exist.'),
+    body('cover').optional({ values: 'null' }).custom(ownImage),
     body('goals').optional().isArray({ max: 8 }).withMessage('Add up to 8 goals.'),
     body('goals.*').isString().trim().isLength({ min: 3, max: 120 }),
     body('equipment').optional().isArray({ max: 15 }).withMessage('List up to 15 pieces of equipment.'),

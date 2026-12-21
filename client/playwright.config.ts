@@ -32,7 +32,8 @@ export default defineConfig({
       command: 'npm run dev:memory',
       cwd: '../server',
       url: `http://localhost:${API_PORT}/api/health`,
-      env: { PORT: String(API_PORT), CLIENT_URL: `http://localhost:${WEB_PORT}` },
+      // The tests act as the shared demo accounts, so they may write here (on a live site they cannot).
+      env: { PORT: String(API_PORT), CLIENT_URL: `http://localhost:${WEB_PORT}`, DEMO_WRITES: 'on' },
       timeout: 120_000,
       reuseExistingServer: false,
     },

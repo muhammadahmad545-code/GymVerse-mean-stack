@@ -5,6 +5,15 @@ require('dotenv').config();
 
 const isTest = process.env.NODE_ENV === 'test';
 const isProd = process.env.NODE_ENV === 'production';
+// Only a machine that says it is for development or tests may use the built-in secrets.
+const isLocal = isTest || process.env.NODE_ENV === 'development';
+
+function secret() {
+  const value = process.env.JWT_SECRET || (isLocal ? 'dev-only-secret-change-me' : '');
+  if (!value) throw new Error('Missing JWT_SECRET. Set a long random value (or NODE_ENV=development on your own machine).');
+  if (!isLocal && value.length < 32) throw new Error('JWT_SECRET must be at least 32 characters.');
+  return value;
+}
 
 function required(name, fallback) {
   const value = process.env[name] || fallback;
@@ -17,8 +26,13 @@ const env = {
   isTest,
   isProd,
   port: Number(process.env.PORT) || 3000,
-  mongoUri: required('MONGODB_URI', isProd ? undefined : 'mongodb://127.0.0.1:27017/gymverse'),
-  jwtSecret: required('JWT_SECRET', isProd ? undefined : 'dev-only-secret-change-me'),
+  mongoUri: required('MONGODB_URI', isLocal ? 'mongodb://127.0.0.1:27017/gymverse' : undefined),
+  jwtSecret: secret(),
+  // How many proxies sit in front of the API (1 on most hosts). 0 means trust none, so nobody can fake their IP.
+  trustProxy: Number(process.env.TRUST_PROXY) || 0,
+  // Demo accounts are shared by every visitor. Unless this is on (your own machine and tests), the demo admin
+  // only looks, and demo members and trainers cannot put text or photos on the public site.
+  demoWrites: isTest || process.env.DEMO_WRITES === 'on',
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
   // Comma-separated list of sites allowed to call the API from a browser.
   clientUrls: (process.env.CLIENT_URL || 'http://localhost:4200')

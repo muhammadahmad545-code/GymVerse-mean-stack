@@ -7,7 +7,7 @@ const rateLimit = require('express-rate-limit');
 const { body } = require('express-validator');
 const env = require('../config/env');
 const { Subscriber, Issue } = require('../models/misc');
-const { protect, allow } = require('../middlewares/auth');
+const { protect, allow, isDemo, maskEmail } = require('../middlewares/auth');
 const { validate } = require('../middlewares/validate');
 const { sendEmail, layout } = require('../services/email');
 const { handle, paging, pageMeta, badRequest } = require('../utils/http');
@@ -66,7 +66,8 @@ router.get(
       Subscriber.countDocuments(filter),
       Subscriber.countDocuments({ status: 'subscribed' }),
     ]);
-    res.json({ success: true, data: items, meta: { ...pageMeta(total, p), active } });
+    const shown = isDemo(req.user) ? items.map((s) => ({ ...s, email: maskEmail(s.email), token: undefined })) : items;
+    res.json({ success: true, data: shown, meta: { ...pageMeta(total, p), active } });
   }),
 );
 

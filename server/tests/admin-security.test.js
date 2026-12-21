@@ -105,10 +105,12 @@ describe('home page reviews', () => {
     const b = await makeUser();
     const t = await makeTrainer();
     const target = t.trainer?._id || t.user._id;
-    await Review.create({ user: a.user._id, targetType: 'Trainer', target, rating: 5, comment: 'Great coach.' });
-    await Review.create({ user: a.user._id, targetType: 'Program', target, rating: 5, comment: 'Great coach.' });
-    await Review.create({ user: b.user._id, targetType: 'Trainer', target, rating: 5, comment: 'Great coach.' });
-    await Review.create({ user: b.user._id, targetType: 'Program', target, rating: 4, comment: 'Clear weekly plan.' });
+    // Fixed times, newest first: a, a, b, b.
+    const at = (m) => new Date(Date.UTC(2026, 0, 1, 0, m));
+    await Review.create({ user: a.user._id, targetType: 'Trainer', target, rating: 5, comment: 'Great coach.', createdAt: at(4) });
+    await Review.create({ user: a.user._id, targetType: 'Program', target, rating: 5, comment: 'Great coach.', createdAt: at(3) });
+    await Review.create({ user: b.user._id, targetType: 'Trainer', target, rating: 5, comment: 'Great coach.', createdAt: at(2) });
+    await Review.create({ user: b.user._id, targetType: 'Program', target, rating: 4, comment: 'Clear weekly plan.', createdAt: at(1) });
     const list = (await api().get('/api/stats')).body.data.testimonials;
     expect(list.map((r) => r.comment).sort()).toEqual(['Clear weekly plan.', 'Great coach.']);
     expect(new Set(list.map((r) => r.user._id)).size).toBe(list.length);

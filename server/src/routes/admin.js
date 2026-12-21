@@ -15,7 +15,7 @@ const Post = require('../models/Post');
 const MembershipPlan = require('../models/MembershipPlan');
 const { ExercisePlan, DietPlan } = require('../models/Plan');
 const { Email, GalleryPhoto, Subscriber, Notification, Referral, Image } = require('../models/misc');
-const { protect, allow } = require('../middlewares/auth');
+const { protect, allow, isDemo, maskEmail } = require('../middlewares/auth');
 const { validate } = require('../middlewares/validate');
 const { sendEmail, layout } = require('../services/email');
 const { notify } = require('../services/notify');
@@ -99,12 +99,15 @@ router.get(
     if (User.ROLES.includes(req.query.role)) filter.role = req.query.role;
     if (['active', 'suspended'].includes(req.query.status)) filter.status = req.query.status;
     const re = searchRegex(req.query.q);
-    if (re) filter.$or = [{ name: re }, { email: re }];
+    const demo = isDemo(req.user);
+    // The shared demo admin searches by name only and sees masked contact details.
+    if (re) filter.$or = demo ? [{ name: re }] : [{ name: re }, { email: re }];
     const [items, total] = await Promise.all([
       User.find(filter).sort({ createdAt: -1 }).skip(p.skip).limit(p.limit).populate('membership.plan', 'name').lean(),
       User.countDocuments(filter),
     ]);
-    res.json({ success: true, data: items.map(({ password, ...u }) => u), meta: pageMeta(total, p) });
+    const shown = items.map(({ password, ...u }) => (demo && !isDemo(u) ? { ...u, email: maskEmail(u.email), phone: u.phone ? '•••' : u.phone } : u));
+    res.json({ success: true, data: shown, meta: pageMeta(total, p) });
   }),
 );
 

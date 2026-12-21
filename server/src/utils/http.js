@@ -61,7 +61,22 @@ function escapeHtml(text) {
   return String(text ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 }
 
+/**
+ * express-validator check for an uploaded image id: it must exist and belong to the person saving it
+ * (admins may use any image). Stops broken pictures and borrowing someone else's photo.
+ */
+async function ownImage(value, { req }) {
+  if (value === null) return true;
+  if (!isId(value)) throw new Error('That image does not exist.');
+  const { Image } = require('../models/misc');
+  const image = await Image.findById(value).select('owner').lean();
+  if (!image) throw new Error('That image does not exist. Please upload it again.');
+  if (req.user?.role !== 'admin' && String(image.owner) !== String(req.user?._id)) throw new Error('Please upload your own image.');
+  return true;
+}
+
 module.exports = {
+  ownImage,
   ApiError,
   badRequest,
   unauthorized,

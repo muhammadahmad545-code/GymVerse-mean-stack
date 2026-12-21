@@ -6,7 +6,8 @@ const mongoose = require('mongoose');
 
 beforeAll(async () => {
   const name = `t${process.pid}_${Math.random().toString(36).slice(2, 8)}`;
-  await mongoose.connect(process.env.MONGODB_URI, { dbName: name });
+  // Jest cannot run the driver's dynamic import('os'), so hand it the module directly.
+  await mongoose.connect(process.env.MONGODB_URI, { dbName: name, runtimeAdapters: { os: require('os') } });
   await Promise.all(Object.values(mongoose.models).map((m) => m.init()));
 });
 

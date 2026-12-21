@@ -13,7 +13,7 @@ const { notFoundRoute, errorHandler } = require('./middlewares/errors');
 const { emailEnabled } = require('./services/email');
 
 const app = express();
-app.set('trust proxy', 1);
+app.set('trust proxy', env.trustProxy);
 app.disable('x-powered-by');
 
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
@@ -38,6 +38,8 @@ app.use(
   rateLimit({
     windowMs: 15 * 60 * 1000,
     limit: env.isTest ? 100000 : 600,
+    // Pictures never change and are cached, so viewing a photo gallery does not use up the limit.
+    skip: (req) => req.method === 'GET' && req.path.startsWith('/images/'),
     standardHeaders: true,
     legacyHeaders: false,
     message: { success: false, message: 'Too many requests. Please slow down and try again in a few minutes.' },

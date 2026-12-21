@@ -28,10 +28,14 @@ describe('memberships', () => {
     expect((await User.findById(user._id)).rewardDays).toBe(0);
     expect(await Email.countDocuments({ to: user.email, kind: 'membership' })).toBe(1);
 
-    // Switching to yearly keeps the days left on the current membership.
+    // Joining the same plan again is refused, so nobody can pile up free time.
+    expect((await api().post('/api/memberships/join').set(auth).send({ plan: plan._id, billing: 'monthly' })).status).toBe(400);
+    // Switching to yearly starts one fresh year from today; it never adds to the days already left.
     const yearly = await api().post('/api/memberships/join').set(auth).send({ plan: plan._id, billing: 'yearly' });
     const yearDays = (new Date(yearly.body.data.renewsAt) - new Date(yearly.body.data.startedAt)) / 86400000;
-    expect(Math.round(yearDays)).toBe(365 + 44);
+    expect(Math.round(yearDays)).toBe(365);
+    const again = await api().post('/api/memberships/join').set(auth).send({ plan: plan._id, billing: 'monthly' });
+    expect(Math.round((new Date(again.body.data.renewsAt) - new Date(again.body.data.startedAt)) / 86400000)).toBe(30);
 
     const cancel = await api().post('/api/memberships/cancel').set(auth);
     expect(cancel.body.data.plan.name).toBe('Standard');
@@ -142,6 +146,8 @@ describe('newsletter and referrals', () => {
   test('the referral page lists friends who joined', async () => {
     const { auth, user } = await makeUser();
     await api().post('/api/auth/register').send({ name: 'Bilal Ahmed', email: 'bilal@test.dev', password: 'Password1', referralCode: user.referralCode });
+    const email = await Email.findOne({ to: 'bilal@test.dev', kind: 'verify' });
+    await api().post(`/api/auth/verify-email/${email.html.match(/verify-email\/([a-f0-9]{64})/)[1]}`);
     const mine = await api().get('/api/referrals/mine').set(auth);
     expect(mine.body.data).toMatchObject({ code: user.referralCode, rewardDays: 14, totalEarned: 14 });
     expect(mine.body.data.friends[0].name).toBe('Bilal Ahmed');

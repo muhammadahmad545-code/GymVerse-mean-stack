@@ -8,11 +8,25 @@ const { protect } = require('../middlewares/auth');
 const { singleImage } = require('../middlewares/upload');
 const { handle, notFound, forbidden, isId } = require('../utils/http');
 
+const rateLimit = require('express-rate-limit');
+const env = require('../config/env');
+
 const router = express.Router();
+
+// Each account may upload a limited number of images an hour, so nobody can fill the database.
+const uploadLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: env.isTest ? 1000 : 30,
+  keyGenerator: (req) => String(req.user._id),
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, message: 'You have uploaded a lot of images. Please try again in an hour.' },
+});
 
 router.post(
   '/',
   protect,
+  uploadLimiter,
   singleImage,
   handle(async (req, res) => {
     const image = await Image.create({

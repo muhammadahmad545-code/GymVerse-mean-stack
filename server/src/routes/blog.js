@@ -8,7 +8,7 @@ const Post = require('../models/Post');
 const { protect, optionalAuth, allow } = require('../middlewares/auth');
 const { validate } = require('../middlewares/validate');
 const { notify, notifyAdmins } = require('../services/notify');
-const { handle, paging, pageMeta, searchRegex, notFound, forbidden, badRequest, isId, slugify } = require('../utils/http');
+const { handle, paging, pageMeta, searchRegex, notFound, forbidden, badRequest, isId, slugify, ownImage } = require('../utils/http');
 
 const router = express.Router();
 const AUTHOR = { path: 'author', select: 'name avatar role' };
@@ -22,7 +22,7 @@ const postRules = (optional) => {
     f(body('category')).isIn(Post.CATEGORIES).withMessage('Choose a category.'),
     body('tags').optional().isArray({ max: 6 }).withMessage('Add up to 6 tags.'),
     body('tags.*').isString().trim().isLength({ min: 2, max: 30 }),
-    body('cover').optional({ values: 'null' }).custom((v) => v === null || isId(v)).withMessage('That image does not exist.'),
+    body('cover').optional({ values: 'null' }).custom(ownImage),
   ];
 };
 

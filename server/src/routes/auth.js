@@ -14,7 +14,12 @@ const { protect, signToken, notDemo } = require('../middlewares/auth');
 const { validate } = require('../middlewares/validate');
 const { sendEmail, layout } = require('../services/email');
 const { notify } = require('../services/notify');
-const { handle, badRequest, unauthorized, forbidden, notFound, isId } = require('../utils/http');
+const { handle, badRequest, unauthorized, forbidden, notFound, isId, ownImage } = require('../utils/http');
+
+const bcrypt = require('bcryptjs');
+// A real bcrypt hash of a random string, used when an email has no account.
+const DUMMY_HASH = '$2a$12$oTmHW0cq5oJcN8/IAIe5ZuY6dzHSeg6b1XubS6iPNrnzse5y.a0zy';
+const MAX_REFERRAL_REWARDS = 20;
 
 const router = express.Router();
 const REFERRAL_REWARD_DAYS = 14;
@@ -51,6 +56,18 @@ async function sendVerifyEmail(user) {
   });
 }
 
+/** Gives both people their free days once a referred friend confirms their email. Capped per referrer. */
+async function rewardReferral(user) {
+  const referral = await Referral.findOneAndUpdate({ referred: user._id, rewardDays: 0 }, { rewardDays: REFERRAL_REWARD_DAYS }, { new: true });
+  if (!referral) return;
+  const earned = await Referral.countDocuments({ referrer: referral.referrer, rewardDays: { $gt: 0 } });
+  await User.updateOne({ _id: user._id }, { $inc: { rewardDays: REFERRAL_REWARD_DAYS } });
+  if (earned <= MAX_REFERRAL_REWARDS) {
+    await User.updateOne({ _id: referral.referrer }, { $inc: { rewardDays: REFERRAL_REWARD_DAYS } });
+    await notify(referral.referrer, `${user.name} joined with your code`, `You both earned ${REFERRAL_REWARD_DAYS} free membership days.`, '/dashboard/referrals');
+  }
+}
+
 const session = (user) => ({ token: signToken(user), user: user.toPublic() });
 
 router.post(
@@ -75,13 +92,8 @@ router.post(
     // Everyone starts as a member. Trainers apply from their dashboard and an admin approves them.
     const user = await User.create({ name, email, password: req.body.password, goal, referredBy: referrer?._id });
 
-    if (referrer) {
-      await Referral.create({ referrer: referrer._id, referred: user._id, rewardDays: REFERRAL_REWARD_DAYS });
-      await User.updateOne({ _id: referrer._id }, { $inc: { rewardDays: REFERRAL_REWARD_DAYS } });
-      user.rewardDays = REFERRAL_REWARD_DAYS;
-      await user.save({ validateModifiedOnly: true });
-      await notify(referrer._id, `${name} joined with your code`, `You both earned ${REFERRAL_REWARD_DAYS} free membership days.`, '/dashboard/referrals');
-    }
+    // The free days are given once the friend confirms their email, so fake sign-ups earn nothing.
+    if (referrer) await Referral.create({ referrer: referrer._id, referred: user._id, rewardDays: 0 });
 
     await sendVerifyEmail(user);
     res.status(201).json({ success: true, data: session(user) });
@@ -96,10 +108,12 @@ router.post(
   validate,
   handle(async (req, res) => {
     const user = await User.findOne({ email: req.valid.email }).select('+password +failedLogins +lockedUntil');
-    if (!user) throw unauthorized('Wrong email or password.');
-    if (user.isLocked()) throw forbidden('Too many wrong passwords. Your account is locked for 15 minutes.');
-    if (!(await user.checkPassword(req.body.password))) {
-      await user.recordFailedLogin();
+    // Compare against a dummy hash when there is no account, so the answer takes the same time either way.
+    const ok = await bcrypt.compare(req.body.password, user?.password || DUMMY_HASH);
+    if (!user || !ok) {
+      // Wrong guesses are counted, but the real password still works: a stranger cannot lock someone out.
+      if (user) await user.recordFailedLogin();
+      if (user?.isLocked()) throw forbidden('Too many wrong passwords. Please wait 15 minutes or reset your password.');
       throw unauthorized('Wrong email or password.');
     }
     if (user.status === 'suspended') throw forbidden('Your account is suspended. Please contact the gym.');
@@ -139,11 +153,12 @@ router.get(
 router.put(
   '/me',
   protect,
+  notDemo,
   body('name').optional().isString().trim().isLength({ min: 2, max: 60 }).withMessage('Enter your name (2 to 60 characters).'),
   body('phone').optional().isString().trim().isLength({ max: 30 }).matches(/^[+\d\s()-]*$/).withMessage('Use digits, spaces, +, ( ) and - only.'),
   body('bio').optional().isString().trim().isLength({ max: 500 }).withMessage('Keep it under 500 characters.'),
   body('goal').optional().isIn(User.GOALS).withMessage('Choose a goal from the list.'),
-  body('avatar').optional({ values: 'null' }).custom((v) => v === null || isId(v)).withMessage('That image does not exist.'),
+  body('avatar').optional({ values: 'null' }).custom(ownImage),
   validate,
   handle(async (req, res) => {
     Object.assign(req.user, req.valid);
@@ -220,11 +235,16 @@ router.post(
   param('token').isHexadecimal().isLength({ min: 64, max: 64 }).withMessage('This link is not valid.'),
   validate,
   handle(async (req, res) => {
-    const user = await User.findOne({ emailVerifyToken: User.hashToken(req.params.token) }).select('+emailVerifyToken');
-    if (!user) throw badRequest('This link has expired or was already used.');
+    const user = await User.findOne({
+      emailVerifyToken: User.hashToken(req.params.token),
+      $or: [{ emailVerifyExpires: { $gt: new Date() } }, { emailVerifyExpires: { $exists: false } }],
+    }).select('+emailVerifyToken');
+    if (!user) throw badRequest('This link has expired or was already used. Sign in and ask for a new one.');
     user.emailVerified = true;
     user.emailVerifyToken = undefined;
+    user.emailVerifyExpires = undefined;
     await user.save({ validateModifiedOnly: true });
+    await rewardReferral(user);
     res.json({ success: true, message: 'Your email is confirmed.' });
   }),
 );

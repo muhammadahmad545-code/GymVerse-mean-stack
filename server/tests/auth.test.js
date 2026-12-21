@@ -1,6 +1,6 @@
 const User = require('../src/models/User');
 const { Email, Referral } = require('../src/models/misc');
-const { api, makeUser } = require('./helpers');
+const { api, makeUser, makeTrainer } = require('./helpers');
 
 describe('accounts', () => {
   test('signs up a member, stores a hashed password and sends a confirmation email', async () => {
@@ -33,32 +33,43 @@ describe('accounts', () => {
     expect(dup.body.errors.email).toMatch(/already exists/);
   });
 
-  test('a referral code gives both people free days and notifies the referrer', async () => {
+  test('a referral gives both people free days once the new friend confirms their email', async () => {
     const { user: friend } = await makeUser();
     const res = await api().post('/api/auth/register').send({ name: 'New Friend', email: 'friend@test.dev', password: 'Password1', referralCode: friend.referralCode.toLowerCase() });
     expect(res.status).toBe(201);
-    expect(res.body.data.user.rewardDays).toBe(14);
-    expect((await User.findById(friend._id)).rewardDays).toBe(14);
+    // Nothing is earned by a sign-up alone, so throwaway accounts are worthless.
+    expect(res.body.data.user.rewardDays).toBe(0);
+    expect((await User.findById(friend._id)).rewardDays).toBe(0);
     expect(await Referral.countDocuments({ referrer: friend._id })).toBe(1);
+
+    const email = await Email.findOne({ to: 'friend@test.dev', kind: 'verify' });
+    const token = email.html.match(/verify-email\/([a-f0-9]{64})/)[1];
+    expect((await api().post(`/api/auth/verify-email/${token}`)).status).toBe(200);
+    expect((await User.findOne({ email: 'friend@test.dev' })).rewardDays).toBe(14);
+    expect((await User.findById(friend._id)).rewardDays).toBe(14);
+    // Confirming twice does not pay twice.
+    expect((await api().post(`/api/auth/verify-email/${token}`)).status).toBe(400);
+    expect((await User.findById(friend._id)).rewardDays).toBe(14);
 
     const bad = await api().post('/api/auth/register').send({ name: 'Other', email: 'other@test.dev', password: 'Password1', referralCode: 'NOPE1234' });
     expect(bad.status).toBe(400);
     expect(bad.body.errors.referralCode).toBeTruthy();
   });
 
-  test('logs in, and locks the account after five wrong passwords', async () => {
+  test('logs in with any letter case, and slows down guessing after five wrong passwords', async () => {
     await makeUser({ email: 'lock@test.dev' });
     const ok = await api().post('/api/auth/login').send({ email: 'LOCK@test.dev', password: 'Password1' });
     expect(ok.status).toBe(200);
     expect(ok.body.data.token).toBeTruthy();
 
-    for (let i = 0; i < 5; i += 1) {
-      const wrong = await api().post('/api/auth/login').send({ email: 'lock@test.dev', password: 'Wrong1234' });
-      expect(wrong.status).toBe(401);
+    for (let i = 0; i < 4; i += 1) {
+      expect((await api().post('/api/auth/login').send({ email: 'lock@test.dev', password: 'Wrong1234' })).status).toBe(401);
     }
-    const locked = await api().post('/api/auth/login').send({ email: 'lock@test.dev', password: 'Password1' });
-    expect(locked.status).toBe(403);
-    expect(locked.body.message).toMatch(/locked/);
+    const fifth = await api().post('/api/auth/login').send({ email: 'lock@test.dev', password: 'Wrong1234' });
+    expect(fifth.status).toBe(403);
+    expect(fifth.body.message).toMatch(/Too many wrong passwords/);
+    // Unknown emails get the same answer as a wrong password.
+    expect((await api().post('/api/auth/login').send({ email: 'nobody@test.dev', password: 'Wrong1234' })).body.message).toBe('Wrong email or password.');
   });
 
   test('protected routes need a valid token', async () => {
@@ -126,4 +137,84 @@ describe('accounts', () => {
     expect(change.status).toBe(403);
     expect((await api().post('/api/auth/demo').send({ role: 'superuser' })).status).toBe(400);
   });
+});
+
+describe('account safety', () => {
+  test('a stranger cannot lock someone out: the right password still works after wrong guesses', async () => {
+    await makeUser({ email: 'owner@test.dev', password: 'Owner1234' });
+    for (let i = 0; i < 6; i++) await api().post('/api/auth/login').send({ email: 'owner@test.dev', password: 'wrong-guess1' });
+    const wrong = await api().post('/api/auth/login').send({ email: 'owner@test.dev', password: 'wrong-guess1' });
+    expect(wrong.status).toBe(403);
+    const right = await api().post('/api/auth/login').send({ email: 'owner@test.dev', password: 'Owner1234' });
+    expect(right.status).toBe(200);
+  });
+
+  test('changing the password signs out older sessions', async () => {
+    const { auth } = await makeUser({ email: 'mover@test.dev', password: 'Mover1234' });
+    await new Promise((r) => setTimeout(r, 1100));
+    const res = await api().put('/api/auth/password').set(auth).send({ currentPassword: 'Mover1234', newPassword: 'Mover5678' });
+    expect(res.status).toBe(200);
+    expect((await api().get('/api/auth/me').set(auth)).status).toBe(401);
+    expect((await api().get('/api/auth/me').set({ Authorization: `Bearer ${res.body.data.token}` })).status).toBe(200);
+  });
+
+  test('stored reset emails hide the link on a live site', async () => {
+    const env = require('../src/config/env');
+    const { sendEmail } = require('../src/services/email');
+    env.isProd = true;
+    try {
+      await sendEmail({ to: 'x@test.dev', subject: 'Reset', kind: 'reset', html: `<a href="http://site/auth/reset-password/${'a'.repeat(64)}">Reset</a>` });
+    } finally {
+      env.isProd = false;
+    }
+    const stored = await Email.findOne({ to: 'x@test.dev' });
+    expect(stored.html).not.toContain('a'.repeat(64));
+    expect(stored.html).toContain('/auth/reset-password/[hidden]');
+  });
+
+  test('the shared demo admin can look but not change anything', async () => {
+    const env = require('../src/config/env');
+    const { auth } = await makeUser({ email: 'admin@gymverse.demo', role: 'admin' });
+    env.demoWrites = false;
+    try {
+      expect((await api().get('/api/admin/users').set(auth)).status).toBe(200);
+      const put = await api().put('/api/settings').set(auth).send({ tagline: 'Hacked' });
+      expect(put.status).toBe(403);
+      expect((await api().get('/api/admin/outbox').set(auth)).status).toBe(403);
+      await makeUser({ email: 'private.person@example.com' });
+      const users = await api().get('/api/admin/users').set(auth);
+      expect(JSON.stringify(users.body.data)).not.toContain('private.person@example.com');
+      expect(JSON.stringify(users.body.data)).toContain('pr***@ex***.com');
+      // Searching by email cannot be used to find out who has an account.
+      expect((await api().get('/api/admin/users?q=private.person%40example.com').set(auth)).body.data).toHaveLength(0);
+    } finally {
+      env.demoWrites = true;
+    }
+  });
+});
+
+test('shared demo members cannot put words on the public site', async () => {
+  const env = require('../src/config/env');
+  const t = await makeTrainer();
+  const { auth } = await makeUser({ email: 'member@gymverse.demo', emailVerified: true });
+  env.demoWrites = false;
+  try {
+    const sent = await api().post(`/api/trainers/${t.trainer._id}/messages`).set(auth).send({ subject: 'Hello there', body: 'Spam from a shared account' });
+    expect(sent.status).toBe(403);
+    expect((await api().post(`/api/trainers/${t.trainer._id}/reviews`).set(auth).send({ rating: 1 })).status).toBe(403);
+    expect((await api().get('/api/auth/me').set(auth)).status).toBe(200);
+  } finally {
+    env.demoWrites = true;
+  }
+});
+
+test('profile pictures must be real images the person uploaded', async () => {
+  const { Image } = require('../src/models/misc');
+  const a = await makeUser();
+  const b = await makeUser();
+  const theirs = await Image.create({ owner: b.user._id, contentType: 'image/png', size: 1, data: Buffer.from([1]) });
+  const mine = await Image.create({ owner: a.user._id, contentType: 'image/png', size: 1, data: Buffer.from([1]) });
+  expect((await api().put('/api/auth/me').set(a.auth).send({ avatar: 'a'.repeat(24) })).status).toBe(400);
+  expect((await api().put('/api/auth/me').set(a.auth).send({ avatar: String(theirs._id) })).status).toBe(400);
+  expect((await api().put('/api/auth/me').set(a.auth).send({ avatar: String(mine._id) })).status).toBe(200);
 });

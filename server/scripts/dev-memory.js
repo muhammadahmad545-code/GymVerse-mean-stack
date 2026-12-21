@@ -2,6 +2,7 @@
  * Runs GymVerse with a throwaway in-memory MongoDB, seeded with the starting content.
  * Nothing to install or sign up for: `npm run dev:memory`. Data is lost when it stops.
  */
+process.env.NODE_ENV ||= 'development';
 const { MongoMemoryServer } = require('mongodb-memory-server');
 
 (async () => {

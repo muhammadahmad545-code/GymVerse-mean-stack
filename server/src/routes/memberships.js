@@ -48,9 +48,14 @@ router.post(
     const user = req.user;
     const now = new Date();
     const periodDays = req.valid.billing === 'yearly' ? 365 : 30;
-    // Switching plans keeps the days left on an active membership.
+    // Joining again cannot pile up free time: the same plan is refused, and a switch starts one
+    // fresh period from today instead of adding to the days already left.
     const current = user.membership;
-    const leftMs = current?.status === 'active' && current.renewsAt > now ? current.renewsAt - now : 0;
+    const active = current?.status === 'active' && current.renewsAt > now;
+    if (active && String(current.plan) === String(plan._id) && current.billing === req.valid.billing) {
+      throw badRequest('You already have this membership.');
+    }
+    const leftMs = 0;
     user.membership = {
       plan: plan._id,
       billing: req.valid.billing,

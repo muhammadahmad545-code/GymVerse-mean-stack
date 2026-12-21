@@ -48,7 +48,11 @@ async function sendEmail({ to, subject, html, kind }) {
       error = String(e.message || e).slice(0, 300);
     }
   }
-  return Email.create({ to, subject, html, kind, status, error });
+  // Once a reset or confirm link has been sent (or on a live site), the stored copy hides it, so the
+  // outbox and database backups never hold a working link to someone else's account.
+  const secret = kind === 'reset' || kind === 'verify';
+  const stored = secret && (status === 'sent' || env.isProd) ? html.replace(/\/auth\/(reset-password|verify-email)\/[a-f0-9]{64}/g, '/auth/$1/[hidden]') : html;
+  return Email.create({ to, subject, html: stored, kind, status, error });
 }
 
 const emailEnabled = () => Boolean(getTransport());

@@ -30,9 +30,8 @@ const postSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
-postSchema.pre('validate', function readTime(next) {
+postSchema.pre('validate', function readTime() {
   if (this.body) this.readMinutes = Math.max(1, Math.round(this.body.split(/\s+/).length / 200));
-  next();
 });
 
 postSchema.index({ status: 1, publishedAt: -1 });

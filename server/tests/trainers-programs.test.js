@@ -76,7 +76,12 @@ describe('trainer applications', () => {
 
   test('members review a trainer once (a second review updates it) but not themselves', async () => {
     const t = await makeTrainer();
-    const { auth } = await makeUser();
+    const stranger = await makeUser({ emailVerified: true });
+    const unverified = await makeUser();
+    expect((await api().post(`/api/trainers/${t.trainer._id}/reviews`).set(stranger.auth).send({ rating: 1 })).status).toBe(403);
+    expect((await api().post(`/api/trainers/${t.trainer._id}/reviews`).set(unverified.auth).send({ rating: 1 })).status).toBe(403);
+    const { auth } = await makeUser({ emailVerified: true });
+    await api().post(`/api/trainers/${t.trainer._id}/messages`).set(auth).send({ subject: 'Question', body: 'Do you train beginners on weekends?' });
     await api().post(`/api/trainers/${t.trainer._id}/reviews`).set(auth).send({ rating: 4, comment: 'Great sessions' });
     const again = await api().post(`/api/trainers/${t.trainer._id}/reviews`).set(auth).send({ rating: 2 });
     expect(again.body.data.rating).toEqual({ average: 2, count: 1 });

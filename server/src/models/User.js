@@ -35,6 +35,8 @@ const userSchema = new mongoose.Schema(
     rewardDays: { type: Number, default: 0, min: 0 },
     emailVerified: { type: Boolean, default: false },
     emailVerifyToken: { type: String, select: false },
+    emailVerifyExpires: { type: Date, select: false },
+    passwordChangedAt: Date,
     resetPasswordToken: { type: String, select: false },
     resetPasswordExpires: { type: Date, select: false },
     failedLogins: { type: Number, default: 0, select: false },
@@ -44,15 +46,14 @@ const userSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
-userSchema.pre('save', async function hashPassword(next) {
-  if (!this.isModified('password')) return next();
+userSchema.pre('save', async function hashPassword() {
+  if (!this.isModified('password')) return;
   this.password = await bcrypt.hash(this.password, 12);
-  next();
+  if (!this.isNew) this.passwordChangedAt = new Date();
 });
 
-userSchema.pre('save', function giveReferralCode(next) {
+userSchema.pre('save', function giveReferralCode() {
   if (!this.referralCode) this.referralCode = crypto.randomBytes(4).toString('hex').toUpperCase();
-  next();
 });
 
 userSchema.methods.checkPassword = function checkPassword(candidate) {
@@ -84,6 +85,7 @@ userSchema.methods.createResetToken = function createResetToken() {
 userSchema.methods.createVerifyToken = function createVerifyToken() {
   const raw = crypto.randomBytes(32).toString('hex');
   this.emailVerifyToken = crypto.createHash('sha256').update(raw).digest('hex');
+  this.emailVerifyExpires = new Date(Date.now() + 48 * 60 * 60 * 1000);
   return raw;
 };
 

@@ -10,11 +10,11 @@ const Enrollment = require('../models/Enrollment');
 const Review = require('../models/Review');
 const Message = require('../models/Message');
 const { ExercisePlan, DietPlan } = require('../models/Plan');
-const { protect, optionalAuth, allow } = require('../middlewares/auth');
+const { protect, optionalAuth, allow, notDemo } = require('../middlewares/auth');
 const { validate } = require('../middlewares/validate');
 const { addReviewRoutes } = require('../services/reviews');
 const { notify, notifyAdmins } = require('../services/notify');
-const { handle, paging, pageMeta, searchRegex, pickSort, notFound, badRequest, conflict, forbidden, isId } = require('../utils/http');
+const { handle, paging, pageMeta, searchRegex, pickSort, notFound, badRequest, conflict, forbidden, isId, ownImage } = require('../utils/http');
 
 const router = express.Router();
 const USER_FIELDS = 'name avatar';
@@ -32,7 +32,7 @@ const profileRules = (optional) => {
     body('hourlyRate').optional().isInt({ min: 0, max: 100000 }).toInt().withMessage('Enter a rate from 0 to 100,000.'),
     body('city').optional().isString().trim().isLength({ max: 60 }),
     body('availability').optional().isString().trim().isLength({ max: 200 }).withMessage('Keep it under 200 characters.'),
-    body('photo').optional({ values: 'null' }).custom((v) => v === null || isId(v)).withMessage('That image does not exist.'),
+    body('photo').optional({ values: 'null' }).custom(ownImage),
   ];
 };
 
@@ -92,6 +92,7 @@ router.post(
 router.put(
   '/me',
   protect,
+  notDemo,
   ...profileRules(true),
   validate,
   handle(async (req, res) => {
@@ -217,7 +218,17 @@ addReviewRoutes(router, {
   targetType: 'Trainer',
   Model: Trainer,
   visible: (t) => t.status === 'approved',
-  canReview: async (req, trainer) => (String(trainer.user) === String(req.user._id) ? 'You cannot review yourself.' : null),
+  // Only people who really trained with or talked to the trainer can rate them, so ratings cannot be faked with throwaway accounts.
+  canReview: async (req, trainer) => {
+    if (String(trainer.user) === String(req.user._id)) return 'You cannot review yourself.';
+    if (!req.user.emailVerified) return 'Please confirm your email before writing a review.';
+    const programs = await Program.find({ trainer: trainer._id }).select('_id').lean();
+    const [enrolled, messaged] = await Promise.all([
+      programs.length ? Enrollment.exists({ user: req.user._id, program: { $in: programs.map((p) => p._id) } }) : null,
+      Message.exists({ from: req.user._id, trainer: trainer._id }),
+    ]);
+    return enrolled || messaged ? null : 'Follow one of this trainer\'s programs or message them before writing a review.';
+  },
   afterReview: (req, trainer, review) => notify(trainer.user, 'New review', `${req.user.name} gave you ${review.rating} stars.`, `/trainers/${trainer._id}`),
 });
 

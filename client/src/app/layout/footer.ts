@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Api, errorMessage, fieldErrors } from '../core/api';
-import { GYM } from '../core/gym';
+import { Gym } from '../core/gym';
 import { Icon } from '../shared/icon';
 import { Spinner } from '../shared/ui';
 
@@ -18,8 +18,8 @@ import { Spinner } from '../shared/ui';
             <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-600 text-white"><app-icon name="dumbbell" [size]="20" /></span>
             <span class="display text-2xl text-white">GymVerse</span>
           </a>
-          <p class="mt-4 text-sm leading-6 text-ink-400">{{ gym.tagline }}</p>
-          <p class="mt-4 flex items-center gap-2 text-sm"><app-icon name="map-pin" [size]="16" /> {{ gym.area }}</p>
+          <p class="mt-4 text-sm leading-6 text-ink-400">{{ gym.tagline() }}</p>
+          <p class="mt-4 flex items-center gap-2 text-sm"><app-icon name="map-pin" [size]="16" /> {{ gym.area() }}</p>
         </div>
         <div>
           <h2 class="text-sm font-semibold uppercase tracking-wider text-white">Train</h2>
@@ -41,7 +41,7 @@ import { Spinner } from '../shared/ui';
             <li><a routerLink="/become-a-trainer" class="hover:text-white">Become a trainer</a></li>
           </ul>
           <ul class="mt-6 space-y-1 text-xs text-ink-400">
-            @for (h of gym.hours; track h.days) {
+            @for (h of gym.hours(); track h.days) {
               <li>{{ h.days }}: {{ h.time }}</li>
             }
           </ul>
@@ -74,7 +74,7 @@ import { Spinner } from '../shared/ui';
 })
 export class Footer {
   private api = inject(Api);
-  readonly gym = GYM;
+  readonly gym = inject(Gym);
   readonly year = new Date().getFullYear();
   email = '';
   readonly busy = signal(false);

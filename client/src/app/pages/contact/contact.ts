@@ -1,10 +1,10 @@
-import { ChangeDetectionStrategy, Component, effect, inject, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DomSanitizer } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { Api, errorMessage, fieldErrors } from '../../core/api';
 import { Auth } from '../../core/auth';
-import { GYM } from '../../core/gym';
+import { Gym } from '../../core/gym';
 import { Toasts } from '../../core/toast';
 import { UI } from '../../shared/ui';
 
@@ -88,7 +88,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         <div class="card-pad">
           <h2 class="flex items-center gap-2 font-semibold"><app-icon name="clock" [size]="18" class="text-brand-600" /> Opening hours</h2>
           <dl class="mt-4 space-y-2 text-sm">
-            @for (h of gym.hours; track h.days) {
+            @for (h of gym.hours(); track h.days) {
               <div class="flex justify-between gap-4"><dt class="text-ink-600">{{ h.days }}</dt><dd class="text-right font-medium">{{ h.time }}</dd></div>
             }
           </dl>
@@ -96,9 +96,9 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         <div class="card overflow-hidden">
           <div class="p-5 sm:p-6">
             <h2 class="flex items-center gap-2 font-semibold"><app-icon name="map-pin" [size]="18" class="text-brand-600" /> Where we are</h2>
-            <p class="mt-2 text-sm text-ink-600">{{ gym.area }}</p>
+            <p class="mt-2 text-sm text-ink-600">{{ gym.area() }}</p>
           </div>
-          <iframe [src]="mapUrl" [title]="'Map of ' + gym.area" class="h-64 w-full border-0 border-t border-ink-200" loading="lazy" referrerpolicy="no-referrer"></iframe>
+          <iframe [src]="mapUrl()" [title]="'Map of ' + gym.area()" class="h-64 w-full border-0 border-t border-ink-200" loading="lazy" referrerpolicy="no-referrer"></iframe>
           <p class="px-5 py-2 text-xs text-ink-400">Map data from OpenStreetMap contributors</p>
         </div>
       </aside>
@@ -109,11 +109,10 @@ export class ContactPage {
   private api = inject(Api);
   private toasts = inject(Toasts);
   readonly auth = inject(Auth);
-  readonly gym = GYM;
-  // A fixed address built from our own settings, never from user input.
-  readonly mapUrl = inject(DomSanitizer).bypassSecurityTrustResourceUrl(
-    `https://www.openstreetmap.org/export/embed.html?bbox=${GYM.map.bbox}&layer=mapnik&marker=${GYM.map.marker}`,
-  );
+  readonly gym = inject(Gym);
+  private sanitizer = inject(DomSanitizer);
+  // Built only from numbers in the site settings (latitude and longitude), never from free text.
+  readonly mapUrl = computed(() => this.sanitizer.bypassSecurityTrustResourceUrl(this.gym.mapUrl()));
 
   readonly name = signal('');
   readonly email = signal('');

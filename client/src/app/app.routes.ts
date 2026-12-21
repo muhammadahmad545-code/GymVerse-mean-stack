@@ -84,6 +84,7 @@ export const routes: Routes = [
       { path: 'messages', title: 'Gym inbox', loadComponent: () => import('./pages/admin/admin-messages').then((m) => m.AdminMessagesPage) },
       { path: 'newsletter', title: 'Newsletter', loadComponent: () => import('./pages/admin/admin-newsletter').then((m) => m.AdminNewsletterPage) },
       { path: 'outbox', title: 'Email outbox', loadComponent: () => import('./pages/admin/admin-outbox').then((m) => m.AdminOutboxPage) },
+      { path: 'settings', title: 'Site settings', loadComponent: () => import('./pages/admin/admin-settings').then((m) => m.AdminSettingsPage) },
     ],
   },
 

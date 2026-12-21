@@ -4,6 +4,7 @@ import { TitleStrategy, provideRouter, withComponentInputBinding, withInMemorySc
 import { firstValueFrom } from 'rxjs';
 import { routes } from './app.routes';
 import { Auth } from './core/auth';
+import { Gym } from './core/gym';
 import { authInterceptor } from './core/http';
 import { PageTitles } from './core/titles';
 
@@ -19,5 +20,7 @@ export const appConfig: ApplicationConfig = {
       const auth = inject(Auth);
       firstValueFrom(auth.restore());
     }),
+    // The gym's address and hours appear on many pages, so load them before the first page shows.
+    provideAppInitializer(() => inject(Gym).load()),
   ],
 };

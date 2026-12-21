@@ -66,6 +66,7 @@ app.use('/api/gallery', require('./routes/gallery'));
 app.use('/api/notifications', require('./routes/notifications'));
 app.use('/api/admin', require('./routes/admin'));
 app.use('/api/stats', require('./routes/stats'));
+app.use('/api/settings', require('./routes/settings'));
 
 app.use('/api', notFoundRoute);
 app.use(errorHandler);

@@ -3,7 +3,7 @@ import { DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Api } from '../../core/api';
 import { Auth } from '../../core/auth';
-import { GYM } from '../../core/gym';
+import { Gym } from '../../core/gym';
 import { PublicStats } from '../../core/models';
 import { Loader, UI } from '../../shared/ui';
 
@@ -18,9 +18,9 @@ import { Loader, UI } from '../../shared/ui';
       <div class="absolute inset-0 -z-10 bg-gradient-to-r from-ink-950 via-ink-950/85 to-ink-950/40"></div>
       <div class="page py-20 sm:py-28">
         <p class="eyebrow text-brand-400">About {{ gym.name }}</p>
-        <h1 class="display mt-4 max-w-3xl text-5xl leading-[0.95] text-white sm:text-6xl">{{ gym.tagline }}</h1>
+        <h1 class="display mt-4 max-w-3xl text-5xl leading-[0.95] text-white sm:text-6xl">{{ gym.tagline() }}</h1>
         <p class="mt-6 max-w-2xl text-lg text-ink-300">
-          {{ gym.name }} is a gym in {{ gym.area }} with a website that does real work: it connects members with the trainers on our floor,
+          {{ gym.name }} is a gym in {{ gym.area() }} with a website that does real work: it connects members with the trainers on our floor,
           keeps every program and plan in one place, and lets you see your progress session by session.
         </p>
       </div>
@@ -117,15 +117,15 @@ import { Loader, UI } from '../../shared/ui';
       <div class="card-pad">
         <h2 class="flex items-center gap-2 text-lg font-semibold"><app-icon name="clock" class="text-brand-600" /> Opening hours</h2>
         <dl class="mt-4 space-y-2 text-sm">
-          @for (h of gym.hours; track h.days) {
+          @for (h of gym.hours(); track h.days) {
             <div class="flex justify-between gap-4 border-b border-ink-100 pb-2 last:border-0"><dt class="text-ink-600">{{ h.days }}</dt><dd class="font-medium">{{ h.time }}</dd></div>
           }
         </dl>
       </div>
       <div class="card-pad flex flex-col">
         <h2 class="flex items-center gap-2 text-lg font-semibold"><app-icon name="map-pin" class="text-brand-600" /> Find us</h2>
-        <p class="mt-4 text-ink-700">{{ gym.area }}</p>
-        <p class="text-sm text-ink-500">{{ gym.city }}</p>
+        <p class="mt-4 text-ink-700">{{ gym.area() }}</p>
+        <p class="text-sm text-ink-500">{{ gym.city() }}</p>
         <div class="mt-auto flex flex-wrap gap-2 pt-6">
           <a routerLink="/contact" class="btn-primary">Map and contact form</a>
           <a routerLink="/memberships" class="btn-outline">See memberships</a>
@@ -137,7 +137,7 @@ import { Loader, UI } from '../../shared/ui';
 export class AboutPage implements OnInit {
   private api = inject(Api);
   readonly auth = inject(Auth);
-  readonly gym = GYM;
+  readonly gym = inject(Gym);
   readonly stats = new Loader(() => this.api.get<PublicStats>('/stats'));
 
   readonly numbers = computed(() => {

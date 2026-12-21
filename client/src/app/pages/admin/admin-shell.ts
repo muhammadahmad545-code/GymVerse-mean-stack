@@ -70,6 +70,7 @@ export class AdminShell {
     { path: '/admin/messages', text: 'Inbox', icon: 'inbox', count: 'newMessages', countLabel: 'new messages' },
     { path: '/admin/newsletter', text: 'Newsletter', icon: 'mail' },
     { path: '/admin/outbox', text: 'Email outbox', icon: 'send' },
+    { path: '/admin/settings', text: 'Site settings', icon: 'settings' },
   ];
 
   constructor() {

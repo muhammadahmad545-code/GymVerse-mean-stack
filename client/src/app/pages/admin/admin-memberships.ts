@@ -46,7 +46,7 @@ const blank = (): PlanForm => ({ name: '', tagline: '', monthlyPrice: null, year
             }
           </div>
           <div>
-            <label for="plan-tagline" class="label">Tagline <span class="font-normal text-ink-400">(optional)</span></label>
+            <label for="plan-tagline" class="label">Tagline <span class="font-normal text-ink-500">(optional)</span></label>
             <input id="plan-tagline" name="tagline" class="input" [class.invalid]="errors()['tagline']" [(ngModel)]="form.tagline" maxlength="120" placeholder="For example: Everything you need to start" />
             @if (errors()['tagline']) {
               <p class="field-error">{{ errors()['tagline'] }}</p>
@@ -149,13 +149,13 @@ const blank = (): PlanForm => ({ name: '', tagline: '', monthlyPrice: null, year
                 }
               </div>
             </div>
-            <p class="mt-4"><span class="display text-3xl">{{ p.monthlyPrice | money: p.currency }}</span> <span class="text-sm text-ink-500">a month</span></p>
+            <p class="mt-4"><span class="display text-2xl">{{ p.monthlyPrice | money: p.currency }}</span> <span class="text-sm text-ink-500">a month</span></p>
             <p class="text-sm text-ink-500">or {{ p.yearlyPrice | money: p.currency }} a year</p>
             <ul class="mt-4 flex-1 space-y-1.5 text-sm text-ink-700">
               @for (f of p.features; track $index) {
                 <li class="flex items-start gap-2"><app-icon name="check" [size]="15" class="mt-0.5 shrink-0 text-emerald-600" />{{ f }}</li>
               } @empty {
-                <li class="text-ink-400">No features listed.</li>
+                <li class="text-ink-500">No features listed.</li>
               }
             </ul>
             <div class="mt-4 flex items-center justify-between border-t border-ink-100 pt-3 text-xs text-ink-500">

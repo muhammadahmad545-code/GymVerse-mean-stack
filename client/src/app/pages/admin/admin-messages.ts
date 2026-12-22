@@ -61,13 +61,13 @@ const FILTERS = [
                   <span class="min-w-0 flex-1">
                     <span class="flex items-baseline justify-between gap-2">
                       <span class="truncate text-sm" [class.font-semibold]="m.status === 'new'" [class.text-ink-900]="m.status === 'new'">{{ m.name }}</span>
-                      <span class="shrink-0 text-[11px] text-ink-400">{{ m.createdAt | ago }}</span>
+                      <span class="shrink-0 text-[11px] text-ink-500">{{ m.createdAt | ago }}</span>
                     </span>
                     <span class="block truncate text-sm" [class.font-semibold]="m.status === 'new'" [class.text-ink-800]="m.status === 'new'" [class.text-ink-600]="m.status !== 'new'">{{ m.subject }}</span>
                     <span class="mt-1 flex items-center gap-2">
                       <span [class]="badge(m.status)">{{ m.status | label }}</span>
                       @if (m.replies.length) {
-                        <span class="text-[11px] text-ink-400">{{ m.replies.length }} {{ m.replies.length === 1 ? 'reply' : 'replies' }}</span>
+                        <span class="text-[11px] text-ink-500">{{ m.replies.length }} {{ m.replies.length === 1 ? 'reply' : 'replies' }}</span>
                       }
                     </span>
                   </span>
@@ -102,7 +102,7 @@ const FILTERS = [
                   <p class="mt-1 text-sm text-ink-600">
                     {{ m.name }} &lt;<a [href]="'mailto:' + m.email" class="text-brand-700 hover:underline">{{ m.email }}</a>&gt;
                   </p>
-                  <p class="text-xs text-ink-400">{{ m.createdAt | date: 'd MMM y, h:mm a' }}{{ m.from ? ', has an account' : ', sent without an account' }}</p>
+                  <p class="text-xs text-ink-500">{{ m.createdAt | date: 'd MMM y, h:mm a' }}{{ m.from ? ', has an account' : ', sent without an account' }}</p>
                 </div>
                 <span [class]="badge(m.status)">{{ m.status | label }}</span>
               </div>

@@ -25,26 +25,26 @@ import { Dialog } from '../../shared/dialog';
           <div class="flex flex-wrap items-start justify-between gap-4">
             <div>
               <p class="eyebrow">Current plan</p>
-              <h2 class="display-i mt-1 text-4xl">{{ p.name }}</h2>
+              <h2 class="display mt-1 text-3xl">{{ p.name }}</h2>
               @if (p.tagline) { <p class="mt-1 text-sm text-ink-600">{{ p.tagline }}</p> }
             </div>
             <span class="badge-green text-sm">Active</span>
           </div>
           <dl class="mt-6 grid gap-4 sm:grid-cols-4">
             <div class="rounded-xl bg-ink-50 p-4">
-              <dt class="text-xs font-medium uppercase tracking-wide text-ink-500">Billing</dt>
+              <dt class="text-xs font-medium text-ink-500">Billing</dt>
               <dd class="mt-1 font-semibold">{{ m.billing === 'yearly' ? 'Yearly' : 'Monthly' }}</dd>
             </div>
             <div class="rounded-xl bg-ink-50 p-4">
-              <dt class="text-xs font-medium uppercase tracking-wide text-ink-500">Price</dt>
+              <dt class="text-xs font-medium text-ink-500">Price</dt>
               <dd class="mt-1 font-semibold">{{ (m.billing === 'yearly' ? p.yearlyPrice : p.monthlyPrice) | money: p.currency }}</dd>
             </div>
             <div class="rounded-xl bg-ink-50 p-4">
-              <dt class="text-xs font-medium uppercase tracking-wide text-ink-500">Started</dt>
+              <dt class="text-xs font-medium text-ink-500">Started</dt>
               <dd class="mt-1 font-semibold">{{ m.startedAt | date: 'd MMM y' }}</dd>
             </div>
             <div class="rounded-xl bg-ink-50 p-4">
-              <dt class="text-xs font-medium uppercase tracking-wide text-ink-500">Renews</dt>
+              <dt class="text-xs font-medium text-ink-500">Renews</dt>
               <dd class="mt-1 font-semibold">{{ m.renewsAt | date: 'd MMM y' }}</dd>
             </div>
           </dl>
@@ -74,7 +74,7 @@ import { Dialog } from '../../shared/dialog';
           }
           <div class="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <h2 class="display-i text-3xl">Choose a membership</h2>
+              <h2 class="display text-2xl">Choose a membership</h2>
               <p class="mt-1 max-w-xl text-sm text-ink-600">Join online now and pay at the front desk on your first visit. No card details are taken here.</p>
               @if (m.rewardDays) {
                 <p class="mt-2 text-sm font-medium text-brand-700"><app-icon name="gift" [size]="14" /> Your {{ m.rewardDays }} free days from referrals are added to your first period.</p>
@@ -103,7 +103,7 @@ import { Dialog } from '../../shared/dialog';
                   <h3 class="text-lg font-semibold">{{ p.name }}</h3>
                   <p class="mt-1 text-sm text-ink-500">{{ p.tagline }}</p>
                   <p class="mt-5">
-                    <span class="display text-4xl">{{ (billing() === 'yearly' ? p.yearlyPrice : p.monthlyPrice) | money: p.currency }}</span>
+                    <span class="display text-3xl">{{ (billing() === 'yearly' ? p.yearlyPrice : p.monthlyPrice) | money: p.currency }}</span>
                     <span class="text-sm text-ink-500"> / {{ billing() === 'yearly' ? 'year' : 'month' }}</span>
                   </p>
                   <ul class="mt-5 flex-1 space-y-2 text-sm text-ink-700">

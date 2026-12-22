@@ -54,7 +54,7 @@ import { Thread, recipientName } from './thread';
                 >
                   <div class="flex items-center justify-between gap-2">
                     <span class="truncate text-xs font-medium text-ink-500">To {{ who(m) }}</span>
-                    <span class="shrink-0 text-xs text-ink-400">{{ lastAt(m) | ago }}</span>
+                    <span class="shrink-0 text-xs text-ink-500">{{ lastAt(m) | ago }}</span>
                   </div>
                   <p class="mt-1 truncate font-semibold">{{ m.subject }}</p>
                   <div class="mt-1 flex items-center justify-between gap-2">

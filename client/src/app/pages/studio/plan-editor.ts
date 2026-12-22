@@ -41,7 +41,7 @@ const n = (v: number | null | undefined) => Number(v) || 0;
     } @else {
       <form (ngSubmit)="save(false)" novalidate>
         <div class="mb-6 flex flex-wrap items-center gap-3">
-          <h2 class="display-i text-3xl">{{ id() ? 'Edit' : 'New' }} {{ isDiet() ? 'diet' : 'workout' }} plan</h2>
+          <h2 class="display text-2xl">{{ id() ? 'Edit' : 'New' }} {{ isDiet() ? 'diet' : 'workout' }} plan</h2>
           @if (status()) { <app-status [status]="status()!" /> }
         </div>
 
@@ -109,7 +109,7 @@ const n = (v: number | null | undefined) => Number(v) || 0;
               @for (t of totals(); track t.label) {
                 <div class="rounded-xl bg-ink-50 p-3">
                   <dt class="text-xs text-ink-500">{{ t.label }}</dt>
-                  <dd class="display text-2xl">{{ t.value }} <span class="font-sans text-xs font-normal normal-case text-ink-500">{{ t.unit }}</span></dd>
+                  <dd class="display text-xl">{{ t.value }} <span class="font-sans text-xs font-normal normal-case text-ink-500">{{ t.unit }}</span></dd>
                 </div>
               }
             </dl>
@@ -124,7 +124,7 @@ const n = (v: number | null | undefined) => Number(v) || 0;
                       <input [id]="'m-name-' + m.key" [name]="'m-name-' + m.key" class="input" maxlength="60" placeholder="Breakfast" [(ngModel)]="m.name" />
                     </div>
                     <div class="sm:col-span-2">
-                      <label class="text-xs font-medium text-ink-600" [for]="'m-time-' + m.key">Time <span class="text-ink-400">(optional)</span></label>
+                      <label class="text-xs font-medium text-ink-600" [for]="'m-time-' + m.key">Time <span class="text-ink-500">(optional)</span></label>
                       <input [id]="'m-time-' + m.key" [name]="'m-time-' + m.key" type="time" class="input" [(ngModel)]="m.time" />
                     </div>
                     <div class="grid grid-cols-2 gap-3 sm:col-span-6 sm:grid-cols-4">
@@ -189,7 +189,7 @@ const n = (v: number | null | undefined) => Number(v) || 0;
                       <input [id]="'e-rest-' + e.key" [name]="'e-rest-' + e.key" type="number" min="0" max="600" class="input px-2" [(ngModel)]="e.restSeconds" />
                     </div>
                     <div class="sm:col-span-10">
-                      <label class="text-xs font-medium text-ink-600" [for]="'e-notes-' + e.key">Notes <span class="text-ink-400">(optional)</span></label>
+                      <label class="text-xs font-medium text-ink-600" [for]="'e-notes-' + e.key">Notes <span class="text-ink-500">(optional)</span></label>
                       <input [id]="'e-notes-' + e.key" [name]="'e-notes-' + e.key" class="input" maxlength="200" [(ngModel)]="e.notes" />
                     </div>
                     <div class="flex items-end justify-end sm:col-span-2">

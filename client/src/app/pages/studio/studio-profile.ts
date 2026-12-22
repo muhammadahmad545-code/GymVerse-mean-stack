@@ -68,7 +68,7 @@ import { Dialog } from '../../shared/dialog';
               @if (errors()['bio']) { <p class="field-error">{{ errors()['bio'] }}</p> } @else { <p class="hint">{{ form.bio.length }} of 2000 characters (at least 40).</p> }
             </div>
             <fieldset>
-              <legend class="label">Specialties <span class="font-normal text-ink-400">(1 to 5)</span></legend>
+              <legend class="label">Specialties <span class="font-normal text-ink-500">(1 to 5)</span></legend>
               <div class="flex flex-wrap gap-2">
                 @for (s of specialties; track s) {
                   <button type="button" class="chip" [class.active]="form.specialties.includes(s)" [attr.aria-pressed]="form.specialties.includes(s)" (click)="toggle(s)">{{ s | label }}</button>

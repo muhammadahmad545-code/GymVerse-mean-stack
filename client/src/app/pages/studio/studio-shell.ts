@@ -8,12 +8,12 @@ import { Icon } from '../../shared/icon';
   imports: [RouterOutlet, RouterLink, RouterLinkActive, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <header class="bg-iron">
+    <header class="bg-rubber">
       <div class="page pt-8 sm:pt-10">
         <div class="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p class="eyebrow text-brand-400">Trainer studio</p>
-            <h1 class="display-i mt-1 text-3xl text-white sm:text-4xl">Coach's corner</h1>
+            <p class="text-sm font-semibold text-ink-300">Trainer studio</p>
+            <h1 class="display mt-1 text-2xl text-white sm:text-3xl">Coach's corner</h1>
             <p class="mt-1 text-sm text-ink-400">Write programs, plans and posts, and answer your members.</p>
           </div>
           <div class="flex flex-wrap gap-2">

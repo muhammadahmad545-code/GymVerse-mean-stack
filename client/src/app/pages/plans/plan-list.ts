@@ -34,7 +34,7 @@ const TEXT: Record<Kind, { eyebrow: string; title: string; text: string; noun: s
   imports: [Reveal, FormsModule, RouterLink, PlanCard, ...UI],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-page-head [eyebrow]="copy().eyebrow" [title]="copy().title" [text]="copy().text">
+    <app-page-head [color]="kind() === 'diet' ? 'green' : 'red'" [mark]="kind() === 'diet' ? 'Diet' : 'Workouts'" [title]="copy().title" [text]="copy().text">
       <a [routerLink]="copy().otherLink" class="btn-light">{{ copy().other }} <app-icon name="arrow-right" [size]="16" /></a>
     </app-page-head>
 
@@ -43,7 +43,7 @@ const TEXT: Record<Kind, { eyebrow: string; title: string; text: string; noun: s
         <div class="grid gap-3 sm:grid-cols-2" [class]="kind() === 'diet' ? 'lg:grid-cols-[1fr_auto_auto]' : 'lg:grid-cols-[1fr_auto]'">
           <div class="relative sm:col-span-2 lg:col-span-1">
             <label for="plan-search" class="sr-only">Search plans</label>
-            <app-icon name="search" [size]="16" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-400" />
+            <app-icon name="search" [size]="16" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-500" />
             <input id="plan-search" type="search" class="input pl-9" placeholder="Search by title or summary" [ngModel]="search()" (ngModelChange)="typed($event)" maxlength="80" />
           </div>
           <div>

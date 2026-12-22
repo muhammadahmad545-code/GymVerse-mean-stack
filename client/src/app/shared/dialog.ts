@@ -49,7 +49,6 @@ export class Dialog {
       (click)="backdrop($event)"
     >
       @if (dialog.current(); as c) {
-        <div class="h-1.5 rounded-t-2xl" [class]="c.danger ? 'bg-gradient-to-r from-red-600 to-orange-500' : 'bg-gradient-to-r from-brand-600 to-orange-500'"></div>
         <div class="flex gap-4 p-6">
           <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl" [class]="c.danger ? 'bg-red-50 text-red-600' : 'bg-brand-50 text-brand-600'">
             <app-icon [name]="c.danger ? 'alert' : 'info'" [size]="22" />

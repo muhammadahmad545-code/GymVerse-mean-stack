@@ -83,7 +83,7 @@ const TABS: { status: TrainerStatus; text: string; empty: string }[] = [
 
                   @if (t.specialties.length) {
                     <div class="mt-4">
-                      <h3 class="text-xs font-semibold uppercase tracking-wide text-ink-500">Specialties</h3>
+                      <h3 class="text-xs font-semibold text-ink-500">Specialties</h3>
                       <div class="mt-1.5 flex flex-wrap gap-1.5">
                         @for (s of t.specialties; track s) {
                           <span class="badge">{{ s | label }}</span>
@@ -93,7 +93,7 @@ const TABS: { status: TrainerStatus; text: string; empty: string }[] = [
                   }
                   @if (t.certifications.length) {
                     <div class="mt-4">
-                      <h3 class="text-xs font-semibold uppercase tracking-wide text-ink-500">Certifications</h3>
+                      <h3 class="text-xs font-semibold text-ink-500">Certifications</h3>
                       <ul class="mt-1.5 space-y-1 text-sm text-ink-700">
                         @for (c of t.certifications; track $index) {
                           <li class="flex items-start gap-2"><app-icon name="check-circle" [size]="15" class="mt-0.5 text-emerald-600" />{{ c }}</li>
@@ -102,7 +102,7 @@ const TABS: { status: TrainerStatus; text: string; empty: string }[] = [
                     </div>
                   }
                   <div class="mt-4">
-                    <h3 class="text-xs font-semibold uppercase tracking-wide text-ink-500">Bio</h3>
+                    <h3 class="text-xs font-semibold text-ink-500">Bio</h3>
                     <p class="mt-1.5 whitespace-pre-line text-sm leading-6 text-ink-700">{{ t.bio || 'No bio written.' }}</p>
                   </div>
                   @if (t.reviewNote) {
@@ -168,7 +168,7 @@ const TABS: { status: TrainerStatus; text: string; empty: string }[] = [
                       {{ t.status === 'suspended' ? 'Reinstate' : 'Approve after all' }}
                     </button>
                   }
-                  <span class="ml-auto text-xs text-ink-400">Last updated {{ $any(t).updatedAt | date: 'd MMM y' }}</span>
+                  <span class="ml-auto text-xs text-ink-500">Last updated {{ $any(t).updatedAt | date: 'd MMM y' }}</span>
                 </div>
               }
             </article>

@@ -4,9 +4,9 @@ import { RouterLink } from '@angular/router';
 import { Api } from '../../core/api';
 import { Auth } from '../../core/auth';
 import { AppNotification, EnrolledProgram, Membership, MembershipPlan } from '../../core/models';
-import { coverTone } from '../../shared/cards';
+import { Plate, plateColor } from '../../shared/plate';
 import { Icon } from '../../shared/icon';
-import { AgoPipe, ErrorBox, ImgPipe, Loader, MoneyPipe } from '../../shared/ui';
+import { AgoPipe, ErrorBox, ImgPipe, LabelPipe, Loader, MoneyPipe } from '../../shared/ui';
 
 export type MyMembership = Membership & { rewardDays: number };
 
@@ -17,7 +17,7 @@ export function planOf(m: Membership | null | undefined): MembershipPlan | null 
 
 @Component({
   selector: 'app-dashboard-overview',
-  imports: [RouterLink, DatePipe, Icon, ErrorBox, ImgPipe, MoneyPipe, AgoPipe],
+  imports: [RouterLink, DatePipe, Icon, Plate, LabelPipe, ErrorBox, ImgPipe, MoneyPipe, AgoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="grid gap-6 lg:grid-cols-3">
@@ -38,11 +38,11 @@ export function planOf(m: Membership | null | undefined): MembershipPlan | null 
             <ul class="mt-4 space-y-3">
               @for (e of list; track e._id) {
                 <li class="flex gap-4 rounded-xl border border-ink-200 p-3 sm:p-4">
-                  <a [routerLink]="['/programs', e.program._id]" class="hidden h-20 w-28 shrink-0 overflow-hidden rounded-lg sm:block" [class]="e.program.cover ? '' : tone(e.program.category)" tabindex="-1" aria-hidden="true">
+                  <a [routerLink]="['/programs', e.program._id]" class="group hidden h-20 w-20 shrink-0 overflow-hidden rounded-full sm:block" tabindex="-1" aria-hidden="true">
                     @if (e.program.cover) {
                       <img [src]="e.program.cover | img" alt="" class="h-full w-full object-cover" loading="lazy" />
                     } @else {
-                      <span class="flex h-full items-center justify-center text-white/40"><app-icon name="dumbbell" [size]="32" /></span>
+                      <app-plate class="roll" [color]="color(e.program.category)" [top]="e.program.weeks + ' weeks'" [bottom]="e.program.category | label" />
                     }
                   </a>
                   <div class="min-w-0 flex-1">
@@ -59,7 +59,7 @@ export function planOf(m: Membership | null | undefined): MembershipPlan | null 
                     </div>
                     <div class="mt-2 flex flex-wrap items-center justify-between gap-2 text-sm">
                       @if (e.progress.next; as n) {
-                        <p class="text-ink-600"><span class="text-ink-400">Next:</span> Week {{ n.week }}, day {{ n.day }}: {{ n.title }}</p>
+                        <p class="text-ink-600"><span class="text-ink-500">Next:</span> Week {{ n.week }}, day {{ n.day }}: {{ n.title }}</p>
                       } @else {
                         <p class="text-ink-600">Every session is done. Well done!</p>
                       }
@@ -111,7 +111,7 @@ export function planOf(m: Membership | null | undefined): MembershipPlan | null 
                   <div class="min-w-0">
                     <p class="text-sm" [class.font-semibold]="!n.read">{{ n.title }}</p>
                     @if (n.body) { <p class="truncate text-sm text-ink-500">{{ n.body }}</p> }
-                    <p class="text-xs text-ink-400">{{ n.createdAt | ago }}</p>
+                    <p class="text-xs text-ink-500">{{ n.createdAt | ago }}</p>
                   </div>
                 </li>
               } @empty {
@@ -133,7 +133,7 @@ export function planOf(m: Membership | null | undefined): MembershipPlan | null 
           } @else if (membership.data(); as m) {
             @if (m.status === 'active' && plan(); as p) {
               <p class="mt-3 flex items-center gap-2">
-                <span class="display text-2xl">{{ p.name }}</span>
+                <span class="display text-xl">{{ p.name }}</span>
                 <span class="badge-green">Active</span>
               </p>
               <p class="mt-1 text-sm text-ink-600">{{ (m.billing === 'yearly' ? p.yearlyPrice : p.monthlyPrice) | money: p.currency }} {{ m.billing === 'yearly' ? 'a year' : 'a month' }}</p>
@@ -186,9 +186,7 @@ export class DashboardOverview implements OnInit {
     return planOf(this.membership.data());
   }
 
-  tone(category: string): string {
-    return coverTone(category);
-  }
+  readonly color = plateColor;
 
   private count(list: string[] | undefined): string {
     const n = list?.length || 0;

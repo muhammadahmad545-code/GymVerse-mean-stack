@@ -18,7 +18,7 @@ type Tab = 'favourites' | 'workouts' | 'diets';
     <nav class="tabs" aria-label="Saved items">
       @for (t of tabs; track t.id) {
         <button type="button" class="tab" [class.active]="current() === t.id" [attr.aria-current]="current() === t.id ? 'page' : null" (click)="go(t.id)">
-          {{ t.label }} <span class="ml-1 text-xs text-ink-400">{{ countOf(t.id) }}</span>
+          {{ t.label }} <span class="ml-1 text-xs text-ink-500">{{ countOf(t.id) }}</span>
         </button>
       }
     </nav>

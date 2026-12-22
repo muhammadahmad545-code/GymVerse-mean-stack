@@ -5,7 +5,8 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Api } from '../../core/api';
 import { Paged, Post } from '../../core/models';
-import { PostCard, coverTone } from '../../shared/cards';
+import { PostCard } from '../../shared/cards';
+import { coverTone } from '../../shared/plate';
 import { Loader, UI } from '../../shared/ui';
 
 @Component({
@@ -13,7 +14,7 @@ import { Loader, UI } from '../../shared/ui';
   imports: [Reveal, FormsModule, RouterLink, DatePipe, PostCard, ...UI],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-page-head eyebrow="Blog" title="Training notes" text="Articles from our trainers and the gym team on training, food, recovery and staying with it." />
+    <app-page-head color="yellow" mark="Blog" title="Training notes" text="Articles from our trainers and the gym team on training, food, recovery and staying with it." />
 
     <div class="page py-10">
       <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
@@ -25,7 +26,7 @@ import { Loader, UI } from '../../shared/ui';
         </div>
         <div class="relative lg:w-80">
           <label for="blog-search" class="sr-only">Search articles</label>
-          <app-icon name="search" [size]="16" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-400" />
+          <app-icon name="search" [size]="16" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-500" />
           <input id="blog-search" type="search" class="input pl-9" placeholder="Search articles" [ngModel]="search()" (ngModelChange)="typed($event)" maxlength="80" />
         </div>
       </div>
@@ -46,17 +47,17 @@ import { Loader, UI } from '../../shared/ui';
         } @else if (list.data(); as res) {
           <div [class.opacity-60]="list.loading()">
             @if (featured(); as f) {
-              <a [routerLink]="['/blog', f.slug]" class="card group mb-8 grid overflow-hidden transition hover:shadow-md md:grid-cols-2">
+              <a [routerLink]="['/blog', f.slug]" class="card group mb-8 grid overflow-hidden md:grid-cols-2">
                 <div class="h-56 overflow-hidden md:h-full md:min-h-[20rem]" [class]="f.cover ? '' : tone(f.category)">
                   @if (f.cover) {
                     <img [src]="f.cover | img" alt="" class="h-full w-full object-cover transition duration-300 group-hover:scale-105" />
                   } @else {
-                    <div class="flex h-full items-end p-8"><span class="display text-5xl leading-none text-white/90">{{ f.category | label }}</span></div>
+                    <div class="flex h-full items-end p-6 sm:p-8"><span class="display text-5xl leading-none lg:text-7xl">{{ f.category | label }}</span></div>
                   }
                 </div>
                 <div class="flex flex-col justify-center p-6 sm:p-10">
-                  <p class="eyebrow">Latest · {{ f.category | label }}</p>
-                  <h2 class="display-i mt-3 text-3xl leading-tight group-hover:text-brand-700 sm:text-4xl">{{ f.title }}</h2>
+                  <p class="text-sm text-ink-600">The latest</p>
+                  <h2 class="display mt-3 text-2xl leading-tight sm:text-4xl">{{ f.title }}</h2>
                   <p class="mt-3 text-ink-600">{{ f.excerpt }}</p>
                   <div class="mt-6 flex flex-wrap items-center gap-3 text-sm text-ink-500">
                     <app-avatar [name]="f.author.name" [image]="f.author.avatar" [size]="28" />

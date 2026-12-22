@@ -47,12 +47,22 @@ The numbers, programs and names come from the seed data in `server/scripts/seed-
 - Read and answer the gym inbox, send the newsletter, and see every email the site sent.
 - Edit the gym's own details from Site settings: tagline, address, city, opening hours and the map pin. The footer, About and Contact pages update straight away.
 
+## Design
+
+The look comes from the gym floor. Colours are those of competition weight plates, and each one stands for a kind of training: red for strength, blue for endurance, yellow for weight loss, green for mobility.
+
+The home page opens with a barbell modelled in code with Three.js, at real size. As you scroll, a plate slides on for each step of joining (70, 110, 140 kg, counted with a 20 kg bar), then the bar is lifted. The plates turn when you move the mouse or scroll.
+
+- The 3D code loads separately, after the page is already readable.
+- It stops drawing when it is off screen or nothing moves, and lowers its resolution on slow devices.
+- People who ask for reduced motion, use data saver, or have no graphics hardware get a still picture and the same words.
+
 ## Tech
 
 | Part | Built with |
 |---|---|
-| Website | Angular 20 (standalone components, signals), Tailwind CSS, Chart.js |
-| API | Node.js 20, Express 4, Mongoose 8, express-validator, JWT, bcrypt, multer, Nodemailer |
+| Website | Angular 20 (standalone components, signals), Tailwind CSS, Three.js, GSAP, Chart.js |
+| API | Node.js 20, Express 4, Mongoose 9, express-validator, JWT, bcrypt, multer, Nodemailer |
 | Database | MongoDB (images are stored in MongoDB too, so no file storage service is needed) |
 | Tests | Jest + Supertest on an in-memory MongoDB for the API, Playwright for the website in a real browser; GitHub Actions runs both on every push |
 

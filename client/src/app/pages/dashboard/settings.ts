@@ -31,7 +31,7 @@ import { ImagePicker, LabelPipe, Spinner } from '../../shared/ui';
             @if (pErrors()['name']) { <p class="field-error">{{ pErrors()['name'] }}</p> }
           </div>
           <div>
-            <label class="label" for="phone">Phone <span class="font-normal text-ink-400">(optional)</span></label>
+            <label class="label" for="phone">Phone <span class="font-normal text-ink-500">(optional)</span></label>
             <input id="phone" name="phone" type="tel" class="input" maxlength="30" autocomplete="tel" [class.invalid]="pErrors()['phone']" [(ngModel)]="profile.phone" />
             @if (pErrors()['phone']) { <p class="field-error">{{ pErrors()['phone'] }}</p> } @else { <p class="hint">Only the gym sees this.</p> }
           </div>
@@ -46,7 +46,7 @@ import { ImagePicker, LabelPipe, Spinner } from '../../shared/ui';
             @if (pErrors()['goal']) { <p class="field-error">{{ pErrors()['goal'] }}</p> }
           </div>
           <div class="sm:col-span-2">
-            <label class="label" for="bio">About you <span class="font-normal text-ink-400">(optional)</span></label>
+            <label class="label" for="bio">About you <span class="font-normal text-ink-500">(optional)</span></label>
             <textarea id="bio" name="bio" rows="4" class="input" maxlength="500" [class.invalid]="pErrors()['bio']" [(ngModel)]="profile.bio" placeholder="Your training background, injuries to know about, what you want to achieve"></textarea>
             @if (pErrors()['bio']) { <p class="field-error">{{ pErrors()['bio'] }}</p> } @else { <p class="hint">{{ profile.bio.length }} of 500 characters.</p> }
           </div>

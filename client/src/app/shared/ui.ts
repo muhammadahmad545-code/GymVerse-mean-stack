@@ -7,6 +7,7 @@ import { initials, label, money, timeAgo } from '../core/labels';
 import { PageMeta } from '../core/models';
 import { Toasts } from '../core/toast';
 import { Icon } from './icon';
+import { Plate, PlateColor } from './plate';
 
 /* ---------- Pipes ---------- */
 
@@ -200,7 +201,7 @@ export class Pager {
       }
     </span>
     @if (showCount()) {
-      <span class="text-xs text-ink-500">{{ value() ? value().toFixed(1) : 'New' }}@if (count()) { ({{ count() }})}</span>
+      <span class="text-xs opacity-75">{{ value() ? value().toFixed(1) : 'New' }}@if (count()) { ({{ count() }})}</span>
     }
   </span>`,
 })
@@ -255,7 +256,7 @@ export class Avatar {
   readonly src = computed(() => this.api.imageUrl(this.image()));
   readonly letters = computed(() => initials(this.name()));
   readonly tone = computed(() => {
-    const tones = ['bg-brand-100 text-brand-700', 'bg-sky-100 text-sky-700', 'bg-emerald-100 text-emerald-700', 'bg-amber-100 text-amber-800', 'bg-violet-100 text-violet-700'];
+    const tones = ['bg-plate-red text-white', 'bg-plate-blue text-white', 'bg-plate-green text-white', 'bg-plate-yellow text-ink-900', 'bg-ink-700 text-white'];
     const sum = [...this.name()].reduce((a, c) => a + c.charCodeAt(0), 0);
     return tones[sum % tones.length];
   });
@@ -267,7 +268,7 @@ export class Avatar {
   imports: [Icon, Spinner],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<div class="flex items-center gap-4">
-    <div class="flex shrink-0 items-center justify-center overflow-hidden border border-dashed border-ink-300 bg-ink-50 text-ink-400" [class]="round() ? 'h-20 w-20 rounded-full' : 'h-24 w-36 rounded-xl'">
+    <div class="flex shrink-0 items-center justify-center overflow-hidden border border-dashed border-ink-300 bg-ink-50 text-ink-500" [class]="round() ? 'h-20 w-20 rounded-full' : 'h-24 w-36 rounded-xl'">
       @if (preview(); as url) {
         <img [src]="url" alt="Selected image" class="h-full w-full object-cover" />
       } @else {
@@ -354,30 +355,31 @@ async function shrinkImage(file: File, max = 1600): Promise<File> {
 /** Title block at the top of a page. */
 @Component({
   selector: 'app-page-head',
+  imports: [Plate],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<header class="bg-iron">
-    <div class="page relative py-12 sm:py-16">
-      <span class="pointer-events-none absolute -right-6 bottom-0 hidden select-none font-display text-[9rem] font-extrabold uppercase italic leading-none text-white/[0.04] lg:block" aria-hidden="true">{{ title() }}</span>
-      @if (eyebrow()) {
-        <p class="eyebrow mb-3 text-brand-400">{{ eyebrow() }}</p>
-      }
-      <div class="relative flex flex-wrap items-end justify-between gap-4">
-        <div class="max-w-2xl animate-fade-up">
-          <h1 class="display-i text-4xl leading-[0.95] text-white sm:text-6xl">{{ title() }}</h1>
-          @if (text()) {
-            <p class="mt-4 text-base text-ink-300 sm:text-lg">{{ text() }}</p>
-          }
-        </div>
-        <div class="flex flex-wrap gap-2"><ng-content /></div>
+  template: `<header class="bg-rubber overflow-hidden">
+    <app-plate class="roll-off pointer-events-none absolute -right-48 top-8 w-72 sm:-right-52 sm:top-6 sm:w-[26rem] lg:right-[6%]" [color]="color()" [top]="mark()" />
+    <div class="page relative pb-12 pt-14 sm:pb-16 sm:pt-24">
+      <div class="max-w-[16.5rem] animate-fade-up sm:max-w-sm lg:max-w-2xl">
+        @if (eyebrow()) {
+          <p class="mb-3 text-sm font-semibold text-ink-300">{{ eyebrow() }}</p>
+        }
+        <h1 class="display text-4xl text-white sm:text-6xl">{{ title() }}</h1>
+        @if (text()) {
+          <p class="mt-5 max-w-lg text-base text-ink-300 sm:text-lg">{{ text() }}</p>
+        }
+        <div class="mt-6 flex flex-wrap gap-2 empty:hidden"><ng-content /></div>
       </div>
     </div>
-    <div class="h-1 bg-gradient-to-r from-brand-600 via-orange-500 to-transparent"></div>
   </header>`,
 })
 export class PageHead {
   readonly eyebrow = input('');
   readonly title = input.required<string>();
   readonly text = input('');
+  /** Colour and lettering of the plate beside the title. */
+  readonly color = input<PlateColor>('red');
+  readonly mark = input('Strength');
 }
 
 export const UI = [Icon, LabelPipe, MoneyPipe, AgoPipe, ImgPipe, YoutubePipe, Spinner, SkeletonGrid, Empty, ErrorBox, Pager, Stars, StarInput, Avatar, ImagePicker, PageHead];

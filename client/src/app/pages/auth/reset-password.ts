@@ -6,17 +6,18 @@ import { Auth } from '../../core/auth';
 import { Session } from '../../core/models';
 import { Toasts } from '../../core/toast';
 import { Icon } from '../../shared/icon';
+import { Plate } from '../../shared/plate';
 import { Spinner } from '../../shared/ui';
 
 @Component({
   selector: 'app-reset-password-page',
-  imports: [FormsModule, RouterLink, Icon, Spinner],
+  imports: [Plate, FormsModule, RouterLink, Icon, Spinner],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="auth-stage page flex justify-center py-12 sm:py-16">
+      <app-plate class="auth-plate roll-in-now" color="yellow" top="Reset" bottom="GymVerse" />
       <form class="card-pad w-full max-w-md" (ngSubmit)="submit()" novalidate>
-        <p class="eyebrow">Account help</p>
-        <h1 class="display-i mt-2 text-4xl">Choose a new password</h1>
+        <h1 class="display mt-2 text-3xl">Choose a new password</h1>
         <p class="mt-2 text-sm text-ink-600">Use at least 8 characters with a letter and a number. You will be signed in straight away.</p>
 
         @if (error()) {

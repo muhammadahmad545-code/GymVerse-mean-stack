@@ -22,7 +22,7 @@ import { Dialog } from '../../shared/dialog';
     <section aria-labelledby="reviews-title">
       <div class="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 id="reviews-title" class="display text-3xl">Reviews</h2>
+          <h2 id="reviews-title" class="display text-2xl">Reviews</h2>
           <div class="mt-1"><app-stars [value]="rating().average" [count]="rating().count" [size]="16" /></div>
         </div>
       </div>
@@ -35,7 +35,7 @@ import { Dialog } from '../../shared/dialog';
             to write a review.
           </p>
         } @else if (blockedText()) {
-          <p class="flex items-start gap-2 text-sm text-ink-600"><app-icon name="info" [size]="16" class="mt-0.5 text-ink-400" /> {{ blockedText() }}</p>
+          <p class="flex items-start gap-2 text-sm text-ink-600"><app-icon name="info" [size]="16" class="mt-0.5 text-ink-500" /> {{ blockedText() }}</p>
         } @else {
           <form (ngSubmit)="send()" class="space-y-4" novalidate>
             <div>
@@ -46,7 +46,7 @@ import { Dialog } from '../../shared/dialog';
               }
             </div>
             <div>
-              <label class="label" for="review-comment">Comment <span class="font-normal text-ink-400">(optional)</span></label>
+              <label class="label" for="review-comment">Comment <span class="font-normal text-ink-500">(optional)</span></label>
               <textarea
                 id="review-comment"
                 name="comment"

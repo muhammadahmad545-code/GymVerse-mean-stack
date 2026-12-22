@@ -72,9 +72,9 @@ interface Issue {
                   @for (p of paragraphs(); track $index) {
                     <p>{{ p }}</p>
                   } @empty {
-                    <p class="text-ink-400">Nothing written yet.</p>
+                    <p class="text-ink-500">Nothing written yet.</p>
                   }
-                  <p class="text-xs text-ink-400">Unsubscribe: a personal link is added here for each reader.</p>
+                  <p class="text-xs text-ink-500">Unsubscribe: a personal link is added here for each reader.</p>
                 </div>
               </div>
             </div>
@@ -111,7 +111,7 @@ interface Issue {
                       <span class="block truncate text-sm font-medium text-ink-900">{{ i.subject }}</span>
                       <span class="block text-xs text-ink-500">{{ i.sentAt || i.createdAt | date: 'd MMM y' }}, {{ i.recipients }} {{ i.recipients === 1 ? 'reader' : 'readers' }}{{ i.author ? ', by ' + i.author.name : '' }}</span>
                     </span>
-                    <app-icon name="chevron-down" [size]="16" class="mt-0.5 shrink-0 text-ink-400 transition group-open:rotate-180" />
+                    <app-icon name="chevron-down" [size]="16" class="mt-0.5 shrink-0 text-ink-500 transition group-open:rotate-180" />
                   </summary>
                   <p class="mt-3 whitespace-pre-line text-sm leading-6 text-ink-700">{{ i.body }}</p>
                 </details>

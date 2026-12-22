@@ -23,14 +23,14 @@ import { Avatar, LabelPipe, Spinner } from '../../shared/ui';
         </div>
       }
 
-      <header class="bg-iron">
+      <header class="bg-rubber">
         <div class="page pt-8 sm:pt-10">
           <div class="flex flex-wrap items-center justify-between gap-4">
             <div class="flex items-center gap-4">
               <app-avatar [name]="u.name" [image]="u.avatar" [size]="56" />
               <div>
-                <p class="eyebrow text-brand-400">My dashboard</p>
-                <h1 class="display-i mt-1 text-4xl text-white sm:text-5xl">Hi, {{ firstName(u.name) }}</h1>
+                <p class="text-sm font-semibold text-ink-300">My dashboard</p>
+                <h1 class="display mt-1 text-3xl text-white sm:text-4xl">Hi, {{ firstName(u.name) }}</h1>
                 @if (u.goal) {
                   <p class="text-sm text-ink-300">Goal: {{ u.goal | label }}</p>
                 }

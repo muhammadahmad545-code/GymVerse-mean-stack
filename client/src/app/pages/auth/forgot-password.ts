@@ -3,17 +3,18 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Api, errorMessage, fieldErrors } from '../../core/api';
 import { Icon } from '../../shared/icon';
+import { Plate } from '../../shared/plate';
 import { Spinner } from '../../shared/ui';
 
 @Component({
   selector: 'app-forgot-password-page',
-  imports: [FormsModule, RouterLink, Icon, Spinner],
+  imports: [Plate, FormsModule, RouterLink, Icon, Spinner],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="auth-stage page flex justify-center py-12 sm:py-16">
+      <app-plate class="auth-plate roll-in-now" color="yellow" top="Forgot?" bottom="GymVerse" />
       <div class="card-pad w-full max-w-md">
-        <p class="eyebrow">Account help</p>
-        <h1 class="display-i mt-2 text-4xl">Forgot your password?</h1>
+        <h1 class="display mt-2 text-3xl">Forgot your password?</h1>
         @if (sent(); as message) {
           <div class="mt-6 flex gap-3 rounded-xl bg-emerald-50 p-4 text-sm text-emerald-800" role="status">
             <app-icon name="mail" class="mt-0.5" />

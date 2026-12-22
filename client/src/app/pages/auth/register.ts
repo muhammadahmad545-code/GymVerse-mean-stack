@@ -6,6 +6,7 @@ import { Auth } from '../../core/auth';
 import { GOALS } from '../../core/labels';
 import { Toasts } from '../../core/toast';
 import { Icon } from '../../shared/icon';
+import { Plate } from '../../shared/plate';
 import { LabelPipe, Spinner } from '../../shared/ui';
 import { safeNext } from './login';
 
@@ -13,13 +14,13 @@ type CodeCheck = { state: 'idle' | 'checking' | 'valid' | 'invalid'; firstName?:
 
 @Component({
   selector: 'app-register-page',
-  imports: [FormsModule, RouterLink, Icon, Spinner, LabelPipe],
+  imports: [Plate, FormsModule, RouterLink, Icon, Spinner, LabelPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="auth-stage page flex justify-center py-12 sm:py-16">
+      <app-plate class="auth-plate roll-in-now" color="blue" top="Day one" bottom="GymVerse" />
       <form class="card-pad w-full max-w-lg" (ngSubmit)="submit()" novalidate>
-        <p class="eyebrow">Free to join</p>
-        <h1 class="display-i mt-2 text-4xl">Create your account</h1>
+        <h1 class="display mt-2 text-3xl">Create your account</h1>
         <p class="mt-2 text-sm text-ink-600">Follow programs, save plans and message trainers. Choose a membership whenever you are ready.</p>
 
         @if (error()) {
@@ -73,7 +74,7 @@ type CodeCheck = { state: 'idle' | 'checking' | 'valid' | 'invalid'; firstName?:
             @if (errors()['password']) { <p class="field-error">{{ errors()['password'] }}</p> }
           </div>
           <div>
-            <label class="label" for="goal">Your main goal <span class="font-normal text-ink-400">(optional)</span></label>
+            <label class="label" for="goal">Your main goal <span class="font-normal text-ink-500">(optional)</span></label>
             <select id="goal" name="goal" class="input" [class.invalid]="errors()['goal']" [(ngModel)]="goal">
               <option value="">Choose later</option>
               @for (g of goals; track g) {
@@ -83,7 +84,7 @@ type CodeCheck = { state: 'idle' | 'checking' | 'valid' | 'invalid'; firstName?:
             @if (errors()['goal']) { <p class="field-error">{{ errors()['goal'] }}</p> }
           </div>
           <div>
-            <label class="label" for="referral">Referral code <span class="font-normal text-ink-400">(optional)</span></label>
+            <label class="label" for="referral">Referral code <span class="font-normal text-ink-500">(optional)</span></label>
             <input
               id="referral"
               name="referralCode"

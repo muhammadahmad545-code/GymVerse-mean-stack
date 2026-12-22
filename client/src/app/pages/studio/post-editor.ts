@@ -27,7 +27,7 @@ import { UNSAVED_HOST } from '../../shared/unsaved';
     } @else {
       <form (ngSubmit)="save(false)" novalidate>
         <div class="mb-6 flex flex-wrap items-center gap-3">
-          <h2 class="display-i text-3xl">{{ id() ? 'Edit post' : 'New post' }}</h2>
+          <h2 class="display text-2xl">{{ id() ? 'Edit post' : 'New post' }}</h2>
           @if (status()) { <app-status [status]="status()!" /> }
         </div>
 
@@ -64,7 +64,7 @@ import { UNSAVED_HOST } from '../../shared/unsaved';
                   <h1 class="mt-2 text-3xl font-bold">{{ f.title || 'Your title' }}</h1>
                   @if (f.excerpt) { <p class="mt-3 text-lg text-ink-600">{{ f.excerpt }}</p> }
                   <div class="prose-body mt-6">
-                    @for (para of paragraphs(); track $index) { <p>{{ para }}</p> } @empty { <p class="text-ink-400">Nothing written yet.</p> }
+                    @for (para of paragraphs(); track $index) { <p>{{ para }}</p> } @empty { <p class="text-ink-500">Nothing written yet.</p> }
                   </div>
                 </article>
               } @else {

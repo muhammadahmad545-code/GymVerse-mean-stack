@@ -12,7 +12,7 @@ import { Loader, UI } from '../../shared/ui';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(document:keydown)': 'onKey($event)' },
   template: `
-    <app-page-head eyebrow="Gallery" title="Inside the gym" text="Photos of the floor, the kit, our classes and events, added by our trainers and the gym team.">
+    <app-page-head color="yellow" mark="Gallery" title="Inside the gym" text="Photos of the floor, the kit, our classes and events, added by our trainers and the gym team.">
       @if (auth.has('trainer', 'admin')) {
         <a routerLink="/studio/gallery" class="btn-primary"><app-icon name="upload" [size]="16" /> Add photos</a>
       }
@@ -90,7 +90,7 @@ import { Loader, UI } from '../../shared/ui';
         </div>
         <div class="p-4 text-center" (click)="$event.stopPropagation()">
           <p class="font-medium text-white">{{ photo.caption }}</p>
-          <p class="mt-1 text-xs text-ink-400">
+          <p class="mt-1 text-xs text-ink-500">
             {{ photo.category | label }}
             @if (photo.uploadedBy) {
               · by {{ photo.uploadedBy.name }}

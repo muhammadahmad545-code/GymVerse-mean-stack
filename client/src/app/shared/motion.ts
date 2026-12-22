@@ -1,58 +1,47 @@
-import { DestroyRef, Directive, ElementRef, NgZone, OnInit, PLATFORM_ID, effect, inject, input } from '@angular/core';
+import { DestroyRef, Directive, ElementRef, NgZone, OnInit, PLATFORM_ID, inject, input } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 
 /** True when the visitor asked their device for less motion. */
-function reducedMotion(): boolean {
+export function reducedMotion(): boolean {
   return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
 /**
- * Tilts an element in 3D toward the mouse, with a soft light glare.
- * Only on devices with a real mouse, and never when reduced motion is on.
- * Work runs outside Angular and only writes two CSS variables per frame.
+ * Pulls a button a few pixels toward the mouse when it comes near, and lets it spring back.
+ * For the one main button of a page. Mouse only, and off when reduced motion is on.
  */
-@Directive({ selector: '[appTilt]', host: { class: 'tilt' } })
-export class Tilt implements OnInit {
-  /** Largest tilt in degrees. */
-  readonly appTilt = input<number | ''>(6);
-
+@Directive({ selector: '[appMagnetic]' })
+export class Magnetic implements OnInit {
   private readonly el = inject(ElementRef<HTMLElement>).nativeElement as HTMLElement;
   private readonly zone = inject(NgZone);
   private readonly destroy = inject(DestroyRef);
-  private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
 
   ngOnInit(): void {
-    if (!this.browser || reducedMotion() || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-    const max = Number(this.appTilt()) || 6;
+    if (!isPlatformBrowser(this.platform) || reducedMotion() || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    const reach = 90;
     let frame = 0;
     const move = (e: PointerEvent) => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
         const r = this.el.getBoundingClientRect();
-        const x = (e.clientX - r.left) / r.width;
-        const y = (e.clientY - r.top) / r.height;
-        this.el.style.setProperty('--rx', `${((0.5 - y) * max).toFixed(2)}deg`);
-        this.el.style.setProperty('--ry', `${((x - 0.5) * max).toFixed(2)}deg`);
-        this.el.style.setProperty('--gx', `${(x * 100).toFixed(1)}%`);
-        this.el.style.setProperty('--gy', `${(y * 100).toFixed(1)}%`);
+        const [ox, oy] = (this.el.style.translate || '0 0').split(' ').map((v) => parseFloat(v) || 0);
+        const dx = e.clientX - (r.left - ox + r.width / 2);
+        const dy = e.clientY - (r.top - oy + r.height / 2);
+        const near = Math.abs(dx) < r.width / 2 + reach && Math.abs(dy) < r.height / 2 + reach;
+        this.el.style.translate = near ? `${(dx * 0.16).toFixed(1)}px ${(dy * 0.22).toFixed(1)}px` : '';
       });
     };
-    const leave = () => {
-      cancelAnimationFrame(frame);
-      this.el.style.setProperty('--rx', '0deg');
-      this.el.style.setProperty('--ry', '0deg');
-    };
-    this.zone.runOutsideAngular(() => {
-      this.el.addEventListener('pointermove', move);
-      this.el.addEventListener('pointerleave', leave);
-    });
+    this.el.style.transition = 'translate 0.45s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s';
+    this.zone.runOutsideAngular(() => addEventListener('pointermove', move, { passive: true }));
     this.destroy.onDestroy(() => {
       cancelAnimationFrame(frame);
-      this.el.removeEventListener('pointermove', move);
-      this.el.removeEventListener('pointerleave', leave);
+      removeEventListener('pointermove', move);
     });
   }
+
+  private readonly platform = inject(PLATFORM_ID);
 }
+
 
 let observer: IntersectionObserver | null = null;
 function revealObserver(): IntersectionObserver {
@@ -110,39 +99,5 @@ export class Reveal implements OnInit {
     // Outside Angular: scrolling and observer callbacks only touch CSS classes, no page data.
     this.zone.runOutsideAngular(() => revealObserver().observe(this.el));
     this.destroy.onDestroy(() => observer?.unobserve(this.el));
-  }
-}
-
-/** Counts a number up from zero when it first appears. Shows the final value for reduced motion. */
-@Directive({ selector: '[appCountUp]' })
-export class CountUp {
-  readonly appCountUp = input.required<number>();
-
-  private readonly el = inject(ElementRef<HTMLElement>).nativeElement as HTMLElement;
-  private readonly zone = inject(NgZone);
-  private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
-  private done = false;
-
-  constructor() {
-    effect(() => {
-      const target = this.appCountUp();
-      const format = (n: number) => Math.round(n).toLocaleString('en-US');
-      if (!this.browser || this.done || reducedMotion() || target <= 0) {
-        this.el.textContent = format(target);
-        return;
-      }
-      this.done = true;
-      this.el.setAttribute('aria-label', format(target));
-      const start = performance.now();
-      const ms = 1100;
-      this.zone.runOutsideAngular(() => {
-        const step = (now: number) => {
-          const t = Math.min((now - start) / ms, 1);
-          this.el.textContent = format(target * (1 - Math.pow(1 - t, 3)));
-          if (t < 1) requestAnimationFrame(step);
-        };
-        requestAnimationFrame(step);
-      });
-    });
   }
 }

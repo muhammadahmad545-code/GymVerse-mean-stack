@@ -29,15 +29,15 @@ interface MyReferrals {
     } @else if (data.data(); as r) {
       <div class="grid gap-6 lg:grid-cols-3">
         <section class="card relative overflow-hidden bg-ink-900 p-6 text-white sm:p-8 lg:col-span-2">
-          <p class="eyebrow text-brand-400">Invite friends</p>
-          <h2 class="display-i mt-2 text-3xl text-white sm:text-4xl">Give 14 days, get 14 days</h2>
+          <p class="text-sm font-semibold text-ink-300">Invite friends</p>
+          <h2 class="display mt-2 text-2xl text-white sm:text-3xl">Give 14 days, get 14 days</h2>
           <p class="mt-2 max-w-xl text-ink-300">Share your code. When a friend signs up with it, you both earn 14 free membership days.</p>
 
           <div class="mt-6">
-            <p class="text-xs font-semibold uppercase tracking-wide text-ink-400">Your code</p>
-            <p class="display mt-1 text-4xl tracking-[0.2em] text-white">{{ r.code }}</p>
+            <p class="text-xs font-semibold text-ink-300">Your code</p>
+            <p class="display mt-1 text-3xl tracking-[0.2em] text-white">{{ r.code }}</p>
           </div>
-          <label for="share-link" class="mt-5 block text-xs font-semibold uppercase tracking-wide text-ink-400">Your sign-up link</label>
+          <label for="share-link" class="mt-5 block text-xs font-semibold text-ink-300">Your sign-up link</label>
           <div class="mt-1 flex flex-col gap-2 sm:flex-row">
             <input id="share-link" class="input border-white/20 bg-white/10 text-white" [value]="r.link" readonly (focus)="$any($event.target).select()" />
             <div class="flex gap-2">
@@ -56,11 +56,11 @@ interface MyReferrals {
           <dl class="mt-4 grid grid-cols-2 gap-3">
             <div class="rounded-xl bg-brand-50 p-4">
               <dt class="text-xs font-medium text-brand-800">Ready to use</dt>
-              <dd class="display mt-1 text-3xl text-brand-700">{{ r.rewardDays }}</dd>
+              <dd class="display mt-1 text-2xl text-brand-700">{{ r.rewardDays }}</dd>
             </div>
             <div class="rounded-xl bg-ink-50 p-4">
               <dt class="text-xs font-medium text-ink-600">Earned in total</dt>
-              <dd class="display mt-1 text-3xl">{{ r.totalEarned }}</dd>
+              <dd class="display mt-1 text-2xl">{{ r.totalEarned }}</dd>
             </div>
           </dl>
           <p class="mt-4 text-sm text-ink-600">

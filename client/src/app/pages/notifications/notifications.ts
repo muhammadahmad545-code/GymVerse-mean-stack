@@ -12,7 +12,7 @@ import { AgoPipe, Empty, ErrorBox, Loader, PageHead, Pager, Spinner } from '../.
   imports: [RouterLink, Icon, AgoPipe, Empty, ErrorBox, PageHead, Pager, Spinner],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-page-head eyebrow="Your account" title="Notifications" text="Replies, reviews, membership news and everything else that happened while you were away.">
+    <app-page-head color="blue" mark="News" title="Notifications" text="Replies, reviews, membership news and everything else that happened while you were away.">
       @if (unread()) {
         <button type="button" class="btn-light" [disabled]="markingAll()" (click)="markAll()">
           @if (markingAll()) { <app-spinner [size]="14" /> } @else { <app-icon name="check" [size]="16" /> }
@@ -45,7 +45,7 @@ import { AgoPipe, Empty, ErrorBox, Loader, PageHead, Pager, Spinner } from '../.
                   <span class="min-w-0 flex-1">
                     <span class="flex items-start justify-between gap-3">
                       <span class="text-sm" [class.font-semibold]="!n.read">{{ n.title }}</span>
-                      <span class="shrink-0 text-xs text-ink-400">{{ n.createdAt | ago }}</span>
+                      <span class="shrink-0 text-xs text-ink-500">{{ n.createdAt | ago }}</span>
                     </span>
                     @if (n.body) { <span class="mt-0.5 block text-sm text-ink-600">{{ n.body }}</span> }
                     <span class="mt-1 flex items-center gap-2 text-xs">

@@ -6,6 +6,7 @@ import { Auth } from '../../core/auth';
 import { money } from '../../core/labels';
 import { Membership, MembershipPlan } from '../../core/models';
 import { Toasts } from '../../core/toast';
+import { LoadedBar } from '../../shared/plate';
 import { Loader, UI } from '../../shared/ui';
 import { Dialog } from '../../shared/dialog';
 
@@ -14,10 +15,10 @@ type Mine = Membership & { rewardDays: number };
 
 @Component({
   selector: 'app-memberships-page',
-  imports: [RouterLink, DatePipe, ...UI],
+  imports: [RouterLink, DatePipe, LoadedBar, ...UI],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-page-head eyebrow="Memberships" title="Join the gym" text="Choose a plan and join online in a minute. You pay at the front desk on your first visit, so no card details are taken here." />
+    <app-page-head color="green" mark="Join" title="Join the gym" text="Choose a plan and join online in a minute. You pay at the front desk on your first visit, so no card details are taken here." />
 
     <div class="page py-10">
       <!-- Current membership -->
@@ -59,7 +60,7 @@ type Mine = Membership & { rewardDays: number };
               role="radio"
               [attr.aria-checked]="billing() === b"
               class="rounded-full px-5 py-2 text-sm font-semibold transition"
-              [class]="billing() === b ? 'bg-gradient-to-br from-brand-500 to-brand-700 text-white shadow-ember' : 'text-ink-600 hover:text-ink-900'"
+              [class]="billing() === b ? 'bg-ink-900 text-white' : 'text-ink-600 hover:text-ink-900'"
               (click)="billing.set(b)"
             >
               {{ b === 'monthly' ? 'Monthly' : 'Yearly' }}
@@ -79,18 +80,18 @@ type Mine = Membership & { rewardDays: number };
           <app-error [message]="plans.error()!" (retry)="plans.load()" />
         } @else if (plans.data(); as list) {
           <div class="grid items-stretch gap-6 md:grid-cols-2 lg:grid-cols-3">
-            @for (plan of list; track plan._id) {
-              <div class="relative flex flex-col rounded-2xl p-7 transition duration-300 hover:-translate-y-1"
-                [class]="plan.highlighted ? 'bg-ink-950 bg-[radial-gradient(30rem_18rem_at_85%_-10%,rgba(220,38,38,0.35),transparent_60%)] text-white shadow-ember ring-1 ring-brand-500/60 lg:-my-4 lg:py-11' : 'card hover:shadow-lift'">
-                @if (plan.highlighted) {
-                  <span class="absolute -top-3 left-7 -skew-x-6 rounded-md bg-gradient-to-r from-brand-600 to-orange-500 px-3 py-1 text-xs font-bold uppercase tracking-wider text-white shadow-ember">Most popular</span>
-                }
-                <h2 class="display-i text-3xl" [class.text-white]="plan.highlighted">{{ plan.name }}</h2>
+            @for (plan of list; track plan._id; let i = $index) {
+              <div class="flex flex-col rounded-xl p-7 lg:p-8" [class]="plan.highlighted ? 'bg-ink-900 text-white lg:-my-4 lg:py-12' : 'border border-ink-200 bg-white'">
+                <div class="mb-6 flex items-start justify-between gap-4">
+                  <span class="pt-1 text-sm font-semibold">{{ plan.highlighted ? 'Most popular' : '' }}</span>
+                  <app-loaded-bar class="w-40 shrink-0" [count]="i + 1" />
+                </div>
+                <h2 class="display text-2xl" [class.text-white]="plan.highlighted">{{ plan.name }}</h2>
                 @if (plan.tagline) {
                   <p class="mt-1 text-sm" [class]="plan.highlighted ? 'text-ink-300' : 'text-ink-500'">{{ plan.tagline }}</p>
                 }
                 <p class="mt-6">
-                  <span class="display text-5xl" [class.text-white]="plan.highlighted">{{ price(plan) | money: plan.currency }}</span>
+                  <span class="narrow text-6xl leading-none" [class.text-white]="plan.highlighted">{{ price(plan) | money: plan.currency }}</span>
                   <span class="text-sm" [class]="plan.highlighted ? 'text-ink-400' : 'text-ink-500'"> / {{ billing() === 'yearly' ? 'year' : 'month' }}</span>
                 </p>
                 <p class="mt-1 h-5 text-sm">
@@ -100,9 +101,9 @@ type Mine = Membership & { rewardDays: number };
                     <span [class]="plan.highlighted ? 'text-ink-400' : 'text-ink-500'">or {{ plan.yearlyPrice | money: plan.currency }} a year</span>
                   }
                 </p>
-                <ul class="mt-6 flex-1 space-y-3 text-sm" [class]="plan.highlighted ? 'text-ink-200' : 'text-ink-700'">
+                <ul class="mt-6 flex-1 space-y-2.5 border-t pt-6" [class]="plan.highlighted ? 'border-white/20 text-ink-100' : 'border-ink-200 text-ink-700'">
                   @for (f of plan.features; track f) {
-                    <li class="flex gap-2.5"><span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full" [class]="plan.highlighted ? 'bg-brand-600 text-white' : 'bg-emerald-50 text-emerald-600'"><app-icon name="check" [size]="13" /></span> {{ f }}</li>
+                    <li class="flex gap-2.5"><app-icon name="check" [size]="16" class="mt-0.5" /> {{ f }}</li>
                   }
                 </ul>
                 @if (isCurrent(plan)) {
@@ -128,7 +129,7 @@ type Mine = Membership & { rewardDays: number };
 
       <!-- FAQ -->
       <section class="mx-auto mt-16 max-w-3xl">
-        <h2 class="display-i text-center text-4xl">Questions</h2>
+        <h2 class="display text-center text-3xl">Questions</h2>
         <div class="mt-6 space-y-3">
           @for (item of faq; track item.q) {
             <details class="card group px-5 py-4">

@@ -8,7 +8,8 @@ import { Auth } from '../../core/auth';
 import { Comment, Post } from '../../core/models';
 import { setTitle } from '../../core/titles';
 import { Toasts } from '../../core/toast';
-import { PostCard, coverTone } from '../../shared/cards';
+import { PostCard } from '../../shared/cards';
+import { coverTone } from '../../shared/plate';
 import { Loader, UI } from '../../shared/ui';
 import { Dialog } from '../../shared/dialog';
 
@@ -32,17 +33,17 @@ import { Dialog } from '../../shared/dialog';
       </div>
     } @else if (post.data(); as p) {
       <article class="pb-16">
-        <header class="mx-auto max-w-3xl px-4 pt-10 sm:px-6">
-          <a routerLink="/blog" class="inline-flex items-center gap-1 text-sm text-ink-500 hover:text-ink-800"><app-icon name="arrow-left" [size]="16" /> All articles</a>
+        <header [class]="tone()"><div class="mx-auto max-w-3xl px-4 pb-12 pt-10 sm:px-6 sm:pb-16">
+          <a routerLink="/blog" class="inline-flex items-center gap-1 text-sm font-medium hover:underline"><app-icon name="arrow-left" [size]="16" /> All articles</a>
           @if (p.status !== 'published') {
             <p class="badge-amber mt-4">Preview: this post is {{ p.status }} and not public yet</p>
           }
-          <a [routerLink]="['/blog']" [queryParams]="{ category: p.category }" class="eyebrow mt-6 block hover:underline">{{ p.category | label }}</a>
-          <h1 class="display-i mt-3 text-4xl leading-tight sm:text-5xl">{{ p.title }}</h1>
-          <p class="mt-4 text-lg text-ink-600">{{ p.excerpt }}</p>
-          <div class="mt-6 flex flex-wrap items-center gap-3 text-sm text-ink-500">
+          <a [routerLink]="['/blog']" [queryParams]="{ category: p.category }" class="mt-8 block font-semibold hover:underline">{{ p.category | label }}</a>
+          <h1 class="display mt-3 text-4xl text-current sm:text-6xl">{{ p.title }}</h1>
+          <p class="mt-5 text-lg">{{ p.excerpt }}</p>
+          <div class="mt-6 flex flex-wrap items-center gap-3 text-sm">
             <app-avatar [name]="p.author.name" [image]="p.author.avatar" [size]="36" />
-            <span class="font-medium text-ink-800">{{ p.author.name }}</span>
+            <span class="font-semibold">{{ p.author.name }}</span>
             <span aria-hidden="true">·</span>
             <time [attr.datetime]="p.publishedAt || p.createdAt">{{ p.publishedAt || p.createdAt | date: 'd MMM y' }}</time>
             <span aria-hidden="true">·</span>
@@ -50,7 +51,7 @@ import { Dialog } from '../../shared/dialog';
             <span aria-hidden="true">·</span>
             <span>{{ p.views }} {{ p.views === 1 ? 'view' : 'views' }}</span>
           </div>
-        </header>
+        </div></header>
 
         @if (p.cover) {
           <div class="mx-auto mt-8 max-w-4xl px-4 sm:px-6">
@@ -58,8 +59,6 @@ import { Dialog } from '../../shared/dialog';
               <img [src]="p.cover | img" alt="" class="h-full w-full object-cover" />
             </div>
           </div>
-        } @else {
-          <div class="mx-auto mt-8 max-w-3xl px-4 sm:px-6"><div class="h-1 w-16 rounded-full" [class]="tone()"></div></div>
         }
 
         <div class="mx-auto mt-10 max-w-3xl px-4 sm:px-6">
@@ -89,7 +88,7 @@ import { Dialog } from '../../shared/dialog';
 
           <!-- Comments -->
           <section id="comments" class="mt-10 scroll-mt-24" aria-labelledby="comments-title">
-            <h2 id="comments-title" class="display text-3xl">Comments</h2>
+            <h2 id="comments-title" class="display text-2xl">Comments</h2>
 
             @if (!auth.signedIn()) {
               <p class="card-pad mt-4 text-sm text-ink-600">
@@ -143,7 +142,7 @@ import { Dialog } from '../../shared/dialog';
                       <div class="flex items-center gap-2">
                         <time class="text-xs text-ink-500" [attr.datetime]="c.at">{{ c.at | ago }}</time>
                         @if (canDelete(c)) {
-                          <button type="button" class="rounded p-1 text-ink-400 hover:bg-red-50 hover:text-red-600" [disabled]="deleting() === c._id" (click)="removeComment(c)" aria-label="Delete comment">
+                          <button type="button" class="rounded p-1 text-ink-500 hover:bg-red-50 hover:text-red-600" [disabled]="deleting() === c._id" (click)="removeComment(c)" aria-label="Delete comment">
                             <app-icon name="trash" [size]="14" />
                           </button>
                         }
@@ -161,7 +160,7 @@ import { Dialog } from '../../shared/dialog';
 
         @if (related().length) {
           <section class="page mt-16">
-            <h2 class="display-i text-3xl">More on {{ p.category | label }}</h2>
+            <h2 class="display text-2xl">More on {{ p.category | label }}</h2>
             <div class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               @for (r of related(); track r._id) {
                 <app-post-card [post]="r" />

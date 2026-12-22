@@ -43,7 +43,7 @@ let nextKey = 1;
       <form (ngSubmit)="save(false)" novalidate>
         <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-3">
-            <h2 class="display-i text-3xl">{{ id() ? 'Edit program' : 'New program' }}</h2>
+            <h2 class="display text-2xl">{{ id() ? 'Edit program' : 'New program' }}</h2>
             @if (status()) { <app-status [status]="status()!" /> }
           </div>
         </div>
@@ -160,7 +160,7 @@ let nextKey = 1;
                     <input [id]="'s-title-' + s.key" [name]="'s-title-' + s.key" class="input" maxlength="80" [(ngModel)]="s.title" placeholder="Squat, bench, row" />
                   </div>
                   <div class="sm:col-span-4">
-                    <label class="text-xs font-medium text-ink-600" [for]="'s-focus-' + s.key">Focus <span class="text-ink-400">(optional)</span></label>
+                    <label class="text-xs font-medium text-ink-600" [for]="'s-focus-' + s.key">Focus <span class="text-ink-500">(optional)</span></label>
                     <input [id]="'s-focus-' + s.key" [name]="'s-focus-' + s.key" class="input" maxlength="200" [(ngModel)]="s.focus" />
                   </div>
                   <div class="sm:col-span-2">

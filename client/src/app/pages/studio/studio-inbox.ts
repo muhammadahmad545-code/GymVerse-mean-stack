@@ -76,7 +76,7 @@ const FILTERS = [
                     >
                       <div class="flex items-center justify-between gap-2">
                         <span class="truncate text-sm" [class.font-semibold]="m.status === 'new'">{{ m.name }}</span>
-                        <span class="shrink-0 text-xs text-ink-400">{{ m.createdAt | ago }}</span>
+                        <span class="shrink-0 text-xs text-ink-500">{{ m.createdAt | ago }}</span>
                       </div>
                       <p class="mt-1 truncate text-sm" [class.font-semibold]="m.status === 'new'">{{ m.subject }}</p>
                       <div class="mt-1 flex items-center justify-between gap-2">

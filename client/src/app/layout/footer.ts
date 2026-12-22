@@ -3,27 +3,23 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Api, errorMessage, fieldErrors } from '../core/api';
 import { Gym } from '../core/gym';
-import { Icon } from '../shared/icon';
+import { Logo } from './logo';
 import { Spinner } from '../shared/ui';
 
 @Component({
   selector: 'app-footer',
-  imports: [RouterLink, FormsModule, Icon, Spinner],
+  imports: [RouterLink, FormsModule, Logo, Spinner],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <footer class="bg-iron mt-auto text-ink-300">
-      <div class="h-1 bg-gradient-to-r from-transparent via-brand-600 to-transparent"></div>
-      <div class="page grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-4">
+    <footer class="bg-rubber mt-auto text-ink-300">
+      <div class="page grid gap-12 pb-14 pt-16 md:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1.5fr]">
         <div>
-          <a routerLink="/" class="flex items-center gap-2">
-            <span class="flex h-9 w-9 -skew-x-6 items-center justify-center rounded-lg bg-gradient-to-br from-brand-500 to-brand-700 text-white shadow-ember"><app-icon name="dumbbell" [size]="20" /></span>
-            <span class="display-i text-2xl text-white">Gym<span class="text-ember pr-1">Verse</span></span>
-          </a>
-          <p class="mt-4 text-sm leading-6 text-ink-400">{{ gym.tagline() }}</p>
-          <p class="mt-4 flex items-center gap-2 text-sm"><app-icon name="map-pin" [size]="16" /> {{ gym.area() }}</p>
+          <a routerLink="/" class="text-white" aria-label="GymVerse home"><app-logo /></a>
+          <p class="mt-5 max-w-[16rem] text-lg leading-snug text-ink-200">{{ gym.tagline() }}</p>
+          <p class="mt-4 text-sm text-ink-400">{{ gym.area() }}</p>
         </div>
         <div>
-          <h2 class="text-sm font-semibold uppercase tracking-wider text-white">Train</h2>
+          <h2 class="font-semibold text-white">Train</h2>
           <ul class="mt-4 space-y-2 text-sm">
             <li><a routerLink="/programs" class="hover:text-white">Programs</a></li>
             <li><a routerLink="/trainers" class="hover:text-white">Trainers</a></li>
@@ -33,7 +29,7 @@ import { Spinner } from '../shared/ui';
           </ul>
         </div>
         <div>
-          <h2 class="text-sm font-semibold uppercase tracking-wider text-white">Gym</h2>
+          <h2 class="font-semibold text-white">Gym</h2>
           <ul class="mt-4 space-y-2 text-sm">
             <li><a routerLink="/about" class="hover:text-white">About</a></li>
             <li><a routerLink="/blog" class="hover:text-white">Blog</a></li>
@@ -50,12 +46,12 @@ import { Spinner } from '../shared/ui';
           </ul>
         </div>
         <div>
-          <h2 class="text-sm font-semibold uppercase tracking-wider text-white">Newsletter</h2>
+          <h2 class="font-semibold text-white">Newsletter</h2>
           <p class="mt-4 text-sm text-ink-400">One email a month: new programs, classes and training tips. Unsubscribe any time.</p>
           <form class="mt-4" (ngSubmit)="subscribe()" novalidate>
             <label for="footer-email" class="sr-only">Email address</label>
             <div class="flex gap-2 lg:flex-col xl:flex-row">
-              <input id="footer-email" type="email" name="email" [(ngModel)]="email" class="input min-w-0 flex-1 border-ink-700 bg-ink-900 text-white placeholder:text-ink-500" placeholder="you@example.com" autocomplete="email" required />
+              <input id="footer-email" type="email" name="email" [(ngModel)]="email" class="input !rounded-full px-4 min-w-0 flex-1 border-ink-700 bg-ink-900 text-white placeholder:text-ink-400" placeholder="you@example.com" autocomplete="email" required />
               <button type="submit" class="btn-primary shrink-0" [disabled]="busy()">
                 @if (busy()) { <app-spinner [size]="14" /> } @else { Subscribe }
               </button>
@@ -66,8 +62,8 @@ import { Spinner } from '../shared/ui';
           </form>
         </div>
       </div>
-      <div class="border-t border-ink-800">
-        <div class="page flex flex-wrap items-center justify-between gap-2 py-6 text-xs text-ink-500">
+      <div class="border-t border-white/10">
+        <div class="page flex flex-wrap items-center justify-between gap-2 py-6 text-xs text-ink-400">
           <p>&copy; {{ year }} GymVerse. Built by Muhammad Ahmad.</p>
           <p>Members pay at the front desk. No card details are ever collected online.</p>
         </div>

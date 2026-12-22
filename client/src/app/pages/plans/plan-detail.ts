@@ -50,17 +50,16 @@ const DAY_NAMES = ['Day 1', 'Day 2', 'Day 3', 'Day 4', 'Day 5', 'Day 6', 'Day 7'
     } @else if (plan.data(); as p) {
       <div class="plan-print">
         <section class="border-b border-ink-200 bg-white">
-          <div class="page py-10">
+          <div class="page py-10 sm:py-14">
             <a [routerLink]="listLink()" class="inline-flex items-center gap-1 text-sm text-ink-500 hover:text-ink-800 print:hidden">
               <app-icon name="arrow-left" [size]="16" /> All {{ kind() === 'diet' ? 'diet' : 'exercise' }} plans
             </a>
             <div class="mt-5 flex flex-wrap items-start justify-between gap-6">
               <div class="max-w-2xl">
-                <p class="eyebrow">{{ kind() === 'diet' ? 'Diet plan' : 'Exercise plan' }}</p>
-                <h1 class="display-i mt-2 text-4xl sm:text-5xl">{{ p.title }}</h1>
-                <p class="mt-3 text-ink-600">{{ p.summary }}</p>
+                <h1 class="display mt-2 text-4xl sm:text-6xl">{{ p.title }}</h1>
+                <p class="mt-5 max-w-xl text-lg text-ink-600">{{ p.summary }}</p>
                 <div class="mt-4 flex flex-wrap gap-1.5">
-                  <span class="badge-brand">{{ p.goal | label }}</span>
+                  <span class="badge">{{ p.goal | label }}</span>
                   <span class="badge">{{ p.level | label }}</span>
                   @if (exercise(); as e) {
                     <span class="badge">{{ e.daysPerWeek }} days a week</span>
@@ -101,7 +100,7 @@ const DAY_NAMES = ['Day 1', 'Day 2', 'Day 3', 'Day 4', 'Day 5', 'Day 6', 'Day 7'
           <div class="min-w-0">
             <!-- Exercise plan: one table per day -->
             @if (exercise()) {
-              <h2 class="display-i text-3xl">The week</h2>
+              <h2 class="display text-2xl">The week</h2>
               <div class="mt-4 space-y-6">
                 @for (d of days(); track d.day) {
                   <div class="table-wrap">
@@ -138,7 +137,7 @@ const DAY_NAMES = ['Day 1', 'Day 2', 'Day 3', 'Day 4', 'Day 5', 'Day 6', 'Day 7'
 
             <!-- Diet plan: meals in time order -->
             @if (diet(); as d) {
-              <h2 class="display-i text-3xl">A day of meals</h2>
+              <h2 class="display text-2xl">A day of meals</h2>
               <ol class="mt-4 space-y-4">
                 @for (m of meals(); track $index) {
                   <li class="card-pad">
@@ -149,7 +148,7 @@ const DAY_NAMES = ['Day 1', 'Day 2', 'Day 3', 'Day 4', 'Day 5', 'Day 6', 'Day 7'
                         }
                         <h3 class="text-lg font-semibold">{{ m.name }}</h3>
                       </div>
-                      <p class="display text-2xl">{{ m.calories }} <span class="text-sm text-ink-500">kcal</span></p>
+                      <p class="display text-xl">{{ m.calories }} <span class="text-sm text-ink-500">kcal</span></p>
                     </div>
                     @if (m.foods.length) {
                       <ul class="mt-3 list-disc space-y-1 pl-5 text-sm text-ink-700">
@@ -173,11 +172,11 @@ const DAY_NAMES = ['Day 1', 'Day 2', 'Day 3', 'Day 4', 'Day 5', 'Day 6', 'Day 7'
             @if (totals(); as t) {
               <div class="card-pad">
                 <h2 class="font-semibold">Daily totals</h2>
-                <p class="display mt-2 text-4xl">{{ t.calories }} <span class="text-base text-ink-500">kcal</span></p>
+                <p class="display mt-2 text-3xl">{{ t.calories }} <span class="text-base text-ink-500">kcal</span></p>
                 <dl class="mt-4 space-y-3 text-sm">
                   @for (m of macros(); track m.label) {
                     <div>
-                      <div class="flex justify-between"><dt class="text-ink-600">{{ m.label }}</dt><dd class="font-semibold">{{ m.grams }} g <span class="font-normal text-ink-400">({{ m.share }}%)</span></dd></div>
+                      <div class="flex justify-between"><dt class="text-ink-600">{{ m.label }}</dt><dd class="font-semibold">{{ m.grams }} g <span class="font-normal text-ink-500">({{ m.share }}%)</span></dd></div>
                       <div class="mt-1 h-1.5 overflow-hidden rounded-full bg-ink-100" aria-hidden="true"><div class="h-full rounded-full" [class]="m.tone" [style.width.%]="m.share"></div></div>
                     </div>
                   }

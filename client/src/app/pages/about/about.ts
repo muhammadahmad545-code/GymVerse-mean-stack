@@ -14,11 +14,10 @@ import { Loader, UI } from '../../shared/ui';
   template: `
     <!-- Intro -->
     <section class="relative isolate overflow-hidden bg-ink-950 text-white">
-      <picture><source type="image/webp" srcset="assets/images/cta-800.webp 800w, assets/images/cta.webp 1600w" sizes="100vw" /><img src="assets/images/cta.jpg" alt="" class="absolute inset-0 -z-10 h-full w-full object-cover opacity-25" /></picture>
-      <div class="absolute inset-0 -z-10 bg-gradient-to-r from-ink-950 via-ink-950/85 to-ink-950/40"></div>
-      <div class="page py-20 sm:py-28">
-        <p class="eyebrow text-brand-400">About {{ gym.name }}</p>
-        <h1 class="display-i mt-4 max-w-3xl text-5xl leading-[0.95] text-white sm:text-6xl">{{ gym.tagline() }}</h1>
+      <picture><source type="image/webp" srcset="assets/images/cta-800.webp 800w, assets/images/cta.webp 1600w" sizes="100vw" /><img src="assets/images/cta.jpg" alt="" class="absolute inset-0 -z-10 h-full w-full object-cover opacity-50" /></picture>
+      <div class="absolute inset-0 -z-10 bg-gradient-to-r from-ink-950 via-ink-950/70 to-transparent"></div>
+      <div class="page py-24 sm:py-40">
+        <h1 class="display max-w-4xl text-4xl text-white sm:text-7xl">{{ gym.tagline() }}</h1>
         <p class="mt-6 max-w-2xl text-lg text-ink-300">
           {{ gym.name }} is a gym in {{ gym.area() }} with a website that does real work: it connects members with the trainers on our floor,
           keeps every program and plan in one place, and lets you see your progress session by session.
@@ -28,54 +27,51 @@ import { Loader, UI } from '../../shared/ui';
 
     <!-- Live numbers -->
     <section class="border-b border-ink-200 bg-white">
-      <div class="page py-8">
+      <div class="page py-12">
         @if (stats.error()) {
           <app-error [message]="stats.error()!" (retry)="stats.load()" />
         } @else {
           <dl class="grid grid-cols-2 gap-6 md:grid-cols-4">
             @for (n of numbers(); track n.label) {
               <div class="flex flex-col-reverse">
-                <dt class="text-sm text-ink-500">{{ n.label }}</dt>
-                <dd class="display text-4xl text-ink-900">
+                <dt class="mt-2 text-sm text-ink-600">{{ n.label }}</dt>
+                <dd class="narrow text-6xl leading-none text-ink-900 sm:text-8xl">
                   @if (stats.data()) {
                     {{ n.value | number: n.format }}
                   } @else {
-                    <span class="skeleton inline-block h-8 w-16 align-middle"></span>
+                    <span class="skeleton inline-block h-16 w-20 align-middle"></span>
                   }
                 </dd>
               </div>
             }
           </dl>
-          <p class="mt-4 text-xs text-ink-400">Counted live from the site's records.</p>
+          <p class="mt-4 text-xs text-ink-500">Counted live from the site's records.</p>
         }
       </div>
     </section>
 
     <!-- Values -->
     <section class="page py-16 sm:py-20">
-      <p class="eyebrow">What we care about</p>
-      <h2 class="display-i mt-2 text-4xl">How we run the place</h2>
-      <div class="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+      <h2 class="display text-4xl sm:text-6xl">How we run the place</h2>
+      <dl class="mt-12 border-b border-ink-300">
         @for (v of values; track v.title) {
-          <div class="card-pad">
-            <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-700"><app-icon [name]="v.icon" /></span>
-            <h3 class="mt-4 font-semibold">{{ v.title }}</h3>
-            <p class="mt-2 text-sm text-ink-600">{{ v.text }}</p>
+          <div class="grid gap-2 border-t border-ink-300 py-6 md:grid-cols-2 md:gap-10 md:py-8">
+            <dt class="text-2xl font-bold tracking-tight sm:text-3xl">{{ v.title }}</dt>
+            <dd class="max-w-md text-lg text-ink-600">{{ v.text }}</dd>
           </div>
         }
-      </div>
+      </dl>
     </section>
 
     <!-- How the site works -->
     <section class="bg-white py-16 sm:py-20">
       <div class="page grid gap-10 lg:grid-cols-2">
         <div>
-          <p class="eyebrow">For members</p>
-          <h2 class="display-i mt-2 text-3xl">Everything for your training, in one account</h2>
+          <h2 class="display text-3xl sm:text-4xl">Everything for your training, in one account</h2>
           <ul class="mt-6 space-y-4">
             @for (f of memberFeatures; track f.title) {
               <li class="flex gap-3">
-                <span class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-ink-100 text-ink-700"><app-icon [name]="f.icon" [size]="16" /></span>
+                <span class="mt-0.5 shrink-0 text-ink-900"><app-icon [name]="f.icon" [size]="16" /></span>
                 <div>
                   <p class="font-semibold">{{ f.title }}</p>
                   <p class="text-sm text-ink-600">{{ f.text }}</p>
@@ -91,12 +87,11 @@ import { Loader, UI } from '../../shared/ui';
           </div>
         </div>
         <div>
-          <p class="eyebrow">For trainers</p>
-          <h2 class="display-i mt-2 text-3xl">A studio for coaches</h2>
+          <h2 class="display text-3xl sm:text-4xl">A studio for coaches</h2>
           <ul class="mt-6 space-y-4">
             @for (f of trainerFeatures; track f.title) {
               <li class="flex gap-3">
-                <span class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-ink-100 text-ink-700"><app-icon [name]="f.icon" [size]="16" /></span>
+                <span class="mt-0.5 shrink-0 text-ink-900"><app-icon [name]="f.icon" [size]="16" /></span>
                 <div>
                   <p class="font-semibold">{{ f.title }}</p>
                   <p class="text-sm text-ink-600">{{ f.text }}</p>

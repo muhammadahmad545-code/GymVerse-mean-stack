@@ -21,17 +21,17 @@ interface NavLink {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="lg:flex lg:min-h-[calc(100vh-4rem)]">
-      <aside class="bg-ink-950 text-ink-300 lg:w-64 lg:shrink-0">
+      <aside class="bg-rubber text-ink-300 lg:w-64 lg:shrink-0">
         <div class="lg:sticky lg:top-16">
           <div class="hidden border-b border-white/10 px-5 py-5 lg:block">
-            <p class="eyebrow text-brand-400">Admin</p>
+            <p class="font-semibold text-white">Admin</p>
             <p class="mt-1 truncate text-sm text-ink-400">{{ auth.user()?.name }}</p>
           </div>
           <nav aria-label="Admin sections" class="flex gap-1 overflow-x-auto px-3 py-2 lg:flex-col lg:overflow-visible lg:px-3 lg:py-4">
             @for (link of links; track link.path) {
               <a
                 [routerLink]="link.path"
-                routerLinkActive="!bg-gradient-to-r !from-brand-600 !to-brand-700 !text-white shadow-ember"
+                routerLinkActive="!bg-white !text-ink-900"
                 [routerLinkActiveOptions]="{ exact: !!link.exact }"
                 class="flex shrink-0 items-center gap-3 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition hover:bg-white/5 hover:text-white"
               >

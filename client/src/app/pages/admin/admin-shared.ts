@@ -50,7 +50,7 @@ export class AdminCounts {
   template: `<div class="mb-6 flex flex-wrap items-end justify-between gap-4">
     <div class="max-w-2xl">
       <p class="eyebrow mb-1">Admin</p>
-      <h1 class="display-i text-3xl sm:text-4xl">{{ title() }}</h1>
+      <h1 class="display text-2xl sm:text-3xl">{{ title() }}</h1>
       @if (text()) {
         <p class="mt-2 text-sm text-ink-600">{{ text() }}</p>
       }

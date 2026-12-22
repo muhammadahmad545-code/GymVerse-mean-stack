@@ -34,7 +34,7 @@ const STATUSES = [
       </div>
       <div class="relative md:w-72">
         <label for="program-search" class="sr-only">Search programs by title</label>
-        <app-icon name="search" [size]="16" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-400" />
+        <app-icon name="search" [size]="16" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-500" />
         <input id="program-search" type="search" class="input pl-9" placeholder="Search by title" [ngModel]="search()" (ngModelChange)="typed($event)" />
       </div>
     </div>

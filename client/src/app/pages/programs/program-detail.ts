@@ -6,14 +6,14 @@ import { Auth } from '../../core/auth';
 import { Enrollment, Program, ProgramSession, Rating } from '../../core/models';
 import { setTitle } from '../../core/titles';
 import { Toasts } from '../../core/toast';
-import { coverTone } from '../../shared/cards';
+import { Plate, coverTone, plateColor } from '../../shared/plate';
 import { Loader, UI } from '../../shared/ui';
 import { Reviews } from './reviews';
 import { Dialog } from '../../shared/dialog';
 
 @Component({
   selector: 'app-program-detail-page',
-  imports: [RouterLink, Reviews, ...UI],
+  imports: [RouterLink, Plate, Reviews, ...UI],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (program.loading() && !program.data()) {
@@ -29,24 +29,24 @@ import { Dialog } from '../../shared/dialog';
       </div>
     } @else if (program.data(); as p) {
       <!-- Header -->
-      <section class="bg-iron">
+      <section class="bg-rubber overflow-hidden">
         @if (p.cover) {
           <img [src]="p.cover | img" alt="" class="absolute inset-0 -z-10 h-full w-full object-cover opacity-35" />
+          <div class="absolute inset-0 -z-10 bg-gradient-to-r from-ink-950 via-ink-950/80 to-ink-950/30"></div>
         } @else {
-          <div class="cover-art absolute inset-0 -z-10 opacity-50" [class]="tone()"></div>
+          <app-plate class="roll-off pointer-events-none absolute -bottom-40 -right-28 -z-10 hidden w-[22rem] sm:block lg:-bottom-20 lg:right-[5%] lg:w-[27rem]" [color]="color()" [top]="p.weeks + ' weeks'" />
         }
-        <div class="absolute inset-0 -z-10 bg-gradient-to-r from-ink-950 via-ink-950/80 to-ink-950/30"></div>
         <div class="page py-12 sm:py-16">
           <a routerLink="/programs" class="inline-flex items-center gap-1 text-sm text-ink-300 hover:text-white"><app-icon name="arrow-left" [size]="16" /> All programs</a>
           <div class="mt-5 flex flex-wrap gap-2">
-            <span class="badge bg-brand-600 font-semibold text-white">{{ p.category | label }}</span>
+            <span class="badge font-semibold" [class]="tone()">{{ p.category | label }}</span>
             <span class="badge bg-white/15 text-white">{{ p.level | label }}</span>
             @if (p.status !== 'published') {
               <span class="badge-amber">{{ p.status | label }}</span>
             }
           </div>
-          <h1 class="display-i mt-4 max-w-3xl animate-fade-up text-[2.75rem] leading-[0.9] text-white sm:text-7xl">{{ p.title }}</h1>
-          <p class="mt-4 max-w-2xl text-lg text-ink-300">{{ p.summary }}</p>
+          <h1 class="display mt-4 max-w-3xl animate-fade-up text-4xl text-white sm:text-6xl">{{ p.title }}</h1>
+          <p class="mt-5 max-w-xl text-lg text-ink-300">{{ p.summary }}</p>
           <div class="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-ink-300">
             <span class="inline-flex items-center gap-1.5"><app-icon name="calendar" [size]="16" /> {{ p.weeks }} weeks</span>
             <span class="inline-flex items-center gap-1.5"><app-icon name="activity" [size]="16" /> {{ p.sessionsPerWeek }} sessions a week</span>
@@ -61,7 +61,7 @@ import { Dialog } from '../../shared/dialog';
         <div class="min-w-0 space-y-10">
           @if (p.description) {
             <section>
-              <h2 class="display-i text-3xl">About this program</h2>
+              <h2 class="display text-2xl">About this program</h2>
               <div class="prose-body mt-4">
                 @for (para of paragraphs(); track $index) {
                   <p>{{ para }}</p>
@@ -98,7 +98,7 @@ import { Dialog } from '../../shared/dialog';
           <!-- Schedule -->
           <section>
             <div class="flex flex-wrap items-end justify-between gap-3">
-              <h2 class="display-i text-3xl">Weekly schedule</h2>
+              <h2 class="display text-2xl">Weekly schedule</h2>
               @if (enrollment()) {
                 <p class="text-sm text-ink-500">Tick a session when you finish it.</p>
               }
@@ -118,7 +118,7 @@ import { Dialog } from '../../shared/dialog';
               @for (w of weeks(); track w.week) {
                 <details class="card group overflow-hidden" [open]="w.week === openWeek()">
                   <summary class="flex cursor-pointer list-none items-center gap-4 px-5 py-4 transition hover:bg-ink-50 [&::-webkit-details-marker]:hidden">
-                    <span class="display-i flex h-11 w-11 shrink-0 -skew-x-6 items-center justify-center rounded-lg text-xl"
+                    <span class="display flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-xl"
                       [class]="weekDone(w.sessions) === w.sessions.length && enrollment() ? 'bg-emerald-500 text-white' : 'bg-ink-950 text-white'">{{ w.week }}</span>
                     <span class="min-w-0 flex-1">
                       <span class="block font-bold text-ink-900">Week {{ w.week }}</span>
@@ -127,7 +127,7 @@ import { Dialog } from '../../shared/dialog';
                         @if (enrollment()) { · {{ weekDone(w.sessions) }} done }
                       </span>
                     </span>
-                    <app-icon name="chevron-down" [size]="18" class="text-ink-400 transition group-open:rotate-180" />
+                    <app-icon name="chevron-down" [size]="18" class="text-ink-500 transition group-open:rotate-180" />
                   </summary>
                   <ul class="divide-y divide-ink-100 border-t border-ink-100">
                     @for (s of w.sessions; track s._id) {
@@ -152,7 +152,7 @@ import { Dialog } from '../../shared/dialog';
                           <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-ink-100 text-xs font-semibold text-ink-600">{{ s.day }}</span>
                         }
                         <div class="min-w-0 flex-1">
-                          <p class="font-medium" [class.text-ink-400]="isDone(s)" [class.line-through]="isDone(s)">{{ s.title }}</p>
+                          <p class="font-medium" [class.text-ink-500]="isDone(s)" [class.line-through]="isDone(s)">{{ s.title }}</p>
                           @if (s.focus) {
                             <p class="text-sm text-ink-500">{{ s.focus }}</p>
                           }
@@ -185,7 +185,7 @@ import { Dialog } from '../../shared/dialog';
         <!-- Side column -->
         <aside class="space-y-6 lg:sticky lg:top-24 lg:self-start">
           <div class="card-pad">
-            <p class="display text-4xl">{{ p.price | money }}</p>
+            <p class="display text-3xl">{{ p.price | money }}</p>
             @if (p.price) {
               <p class="mt-1 text-sm text-ink-500">Paid at the gym's front desk. No card details are taken online.</p>
             } @else {
@@ -233,8 +233,8 @@ import { Dialog } from '../../shared/dialog';
           <div class="h-20 lg:hidden" aria-hidden="true"></div>
           <div class="fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t border-white/10 bg-ink-950/95 px-4 py-3 shadow-2xl backdrop-blur lg:hidden" style="padding-bottom: max(0.75rem, env(safe-area-inset-bottom))">
             <div class="min-w-0 flex-1">
-              <p class="display text-2xl leading-none text-white">{{ p.price | money }}</p>
-              <p class="truncate text-xs text-ink-400">{{ p.weeks }} weeks, {{ p.sessionsPerWeek }} a week</p>
+              <p class="display text-xl leading-none text-white">{{ p.price | money }}</p>
+              <p class="truncate text-xs text-ink-500">{{ p.weeks }} weeks, {{ p.sessionsPerWeek }} a week</p>
             </div>
             <button type="button" class="btn-primary shrink-0" [disabled]="busy()" (click)="enroll()">
               @if (busy()) {
@@ -264,6 +264,7 @@ export class ProgramDetailPage {
   readonly busySession = signal<string | null>(null);
 
   readonly enrollment = computed(() => this.program.data()?.enrollment ?? null);
+  readonly color = computed(() => plateColor(this.program.data()?.category || ''));
   readonly tone = computed(() => coverTone(this.program.data()?.category || ''));
   readonly paragraphs = computed(() => (this.program.data()?.description || '').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean));
   readonly favorite = computed(() => !!this.auth.user()?.favoritePrograms.includes(this.id()));

@@ -15,7 +15,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   imports: [FormsModule, RouterLink, ...UI],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-page-head eyebrow="Contact" title="Talk to the gym" text="Questions about memberships, classes or the site? Send us a message and the front desk team will reply by email." />
+    <app-page-head color="black" mark="Say hello" title="Talk to the gym" text="Questions about memberships, classes or the site? Send us a message and the front desk team will reply by email." />
 
     <div class="page grid gap-10 py-10 lg:grid-cols-[1fr_24rem]">
       <div class="card-pad">
@@ -99,7 +99,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
             <p class="mt-2 text-sm text-ink-600">{{ gym.area() }}</p>
           </div>
           <iframe [src]="mapUrl()" [title]="'Map of ' + gym.area()" class="h-64 w-full border-0 border-t border-ink-200" loading="lazy" referrerpolicy="no-referrer"></iframe>
-          <p class="px-5 py-2 text-xs text-ink-400">Map data from OpenStreetMap contributors</p>
+          <p class="px-5 py-2 text-xs text-ink-500">Map data from OpenStreetMap contributors</p>
         </div>
       </aside>
     </div>

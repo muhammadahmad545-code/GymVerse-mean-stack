@@ -20,7 +20,7 @@ const SORTS = [
   imports: [Reveal, FormsModule, ProgramCard, ...UI],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-page-head eyebrow="Programs" title="Training programs" text="Week-by-week programs written by our trainers. Enroll, then tick off each session as you go." />
+    <app-page-head color="red" mark="Programs" title="Training programs" text="Week-by-week programs written by our trainers. Enroll, then tick off each session as you go." />
 
     <div class="page py-10">
       <!-- Filters -->
@@ -28,7 +28,7 @@ const SORTS = [
         <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_auto_auto]">
           <div class="relative">
             <label for="program-search" class="sr-only">Search programs</label>
-            <app-icon name="search" [size]="16" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-400" />
+            <app-icon name="search" [size]="16" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-500" />
             <input id="program-search" type="search" class="input pl-9" placeholder="Search by title or summary" [ngModel]="search()" (ngModelChange)="typed($event)" maxlength="80" />
           </div>
           <div>

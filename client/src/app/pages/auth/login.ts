@@ -6,6 +6,7 @@ import { Auth } from '../../core/auth';
 import { Role } from '../../core/models';
 import { Toasts } from '../../core/toast';
 import { Icon } from '../../shared/icon';
+import { Plate } from '../../shared/plate';
 import { Spinner } from '../../shared/ui';
 
 /** A `next` address is followed only if it is a path on this site. */
@@ -15,14 +16,14 @@ export function safeNext(next: string | null | undefined): string | null {
 
 @Component({
   selector: 'app-login-page',
-  imports: [FormsModule, RouterLink, Icon, Spinner],
+  imports: [Plate, FormsModule, RouterLink, Icon, Spinner],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="auth-stage page flex justify-center py-12 sm:py-16">
+      <app-plate class="auth-plate roll-in-now" color="red" top="Welcome" bottom="GymVerse" />
       <div class="w-full max-w-md space-y-6">
         <form class="card-pad" (ngSubmit)="submit()" novalidate>
-          <p class="eyebrow">Welcome back</p>
-          <h1 class="display-i mt-2 text-4xl">Sign in</h1>
+          <h1 class="display mt-2 text-3xl">Sign in</h1>
           <p class="mt-2 text-sm text-ink-600">Pick up where you left off: your programs, plans and messages.</p>
 
           @if (error()) {

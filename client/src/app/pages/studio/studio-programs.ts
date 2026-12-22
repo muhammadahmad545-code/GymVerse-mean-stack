@@ -6,7 +6,7 @@ import { Api, errorMessage } from '../../core/api';
 import { Auth } from '../../core/auth';
 import { Program } from '../../core/models';
 import { Toasts } from '../../core/toast';
-import { coverTone } from '../../shared/cards';
+import { coverTone } from '../../shared/plate';
 import { Icon } from '../../shared/icon';
 import { Empty, ErrorBox, ImgPipe, LabelPipe, Loader, MoneyPipe, Stars } from '../../shared/ui';
 import { NoTrainerNote, StatusBadge, isForbidden } from './parts';

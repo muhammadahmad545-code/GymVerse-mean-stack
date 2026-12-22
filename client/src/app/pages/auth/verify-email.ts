@@ -20,7 +20,7 @@ import { Spinner } from '../../shared/ui';
           }
           @case ('done') {
             <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50 text-emerald-600"><app-icon name="check-circle" [size]="28" /></span>
-            <h1 class="display-i mt-5 text-3xl">Email confirmed</h1>
+            <h1 class="display mt-5 text-2xl">Email confirmed</h1>
             <p class="mt-2 text-sm text-ink-600">{{ message() }} Thanks for confirming, you will now get replies and reminders by email.</p>
             <a [routerLink]="auth.signedIn() ? auth.home() : '/auth/login'" class="btn-primary mt-6">
               {{ auth.signedIn() ? 'Go to my dashboard' : 'Sign in' }}
@@ -28,7 +28,7 @@ import { Spinner } from '../../shared/ui';
           }
           @case ('failed') {
             <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-amber-50 text-amber-700"><app-icon name="alert" [size]="28" /></span>
-            <h1 class="display-i mt-5 text-3xl">Link expired</h1>
+            <h1 class="display mt-5 text-2xl">Link expired</h1>
             <p class="mt-2 text-sm text-ink-600">{{ message() }}</p>
             @if (auth.user(); as u) {
               @if (u.emailVerified) {

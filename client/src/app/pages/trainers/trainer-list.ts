@@ -19,7 +19,7 @@ const SORTS = [
   imports: [Reveal, FormsModule, RouterLink, TrainerCard, ...UI],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-page-head eyebrow="Coaches" title="Our trainers" text="Every trainer here was reviewed and approved by the gym. Read their profile, see their programs and send them a message.">
+    <app-page-head color="blue" mark="Coaches" title="Our trainers" text="Every trainer here was reviewed and approved by the gym. Read their profile, see their programs and send them a message.">
       <a routerLink="/become-a-trainer" class="btn-light">Become a trainer</a>
     </app-page-head>
 
@@ -28,7 +28,7 @@ const SORTS = [
         <div class="grid gap-3 sm:grid-cols-[1fr_auto]">
           <div class="relative">
             <label for="trainer-search" class="sr-only">Search trainers</label>
-            <app-icon name="search" [size]="16" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-400" />
+            <app-icon name="search" [size]="16" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-500" />
             <input id="trainer-search" type="search" class="input pl-9" placeholder="Search by name, city or headline" [ngModel]="search()" (ngModelChange)="typed($event)" maxlength="80" />
           </div>
           <div>

@@ -5,30 +5,30 @@ import { Api, errorMessage, fieldErrors } from '../../core/api';
 import { Auth } from '../../core/auth';
 import { Trainer } from '../../core/models';
 import { Toasts } from '../../core/toast';
+import { LoadedBar } from '../../shared/plate';
 import { Loader, UI } from '../../shared/ui';
 
 type View = 'signed-out' | 'admin' | 'trainer' | 'pending' | 'suspended' | 'form';
 
 const STEPS = [
-  { icon: 'edit', title: 'Tell us about you', text: 'Your headline, experience, specialties and certifications. This becomes your public profile.' },
-  { icon: 'shield', title: 'The gym reviews it', text: 'An admin checks your application. You get a notification and an email with the decision.' },
-  { icon: 'trophy', title: 'Start coaching', text: 'Once approved you get the trainer studio: publish programs, workout and diet plans, articles and photos, and answer members.' },
+  { title: 'Tell us about you', text: 'Your headline, experience, specialties and certifications. This becomes your public profile.' },
+  { title: 'The gym reviews it', text: 'An admin checks your application. You get a notification and an email with the decision.' },
+  { title: 'Start coaching', text: 'Once approved you get the trainer studio: publish programs, workout and diet plans, articles and photos, and answer members.' },
 ];
 
 @Component({
   selector: 'app-apply-page',
-  imports: [FormsModule, RouterLink, ...UI],
+  imports: [FormsModule, RouterLink, LoadedBar, ...UI],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-page-head eyebrow="For coaches" title="Become a trainer" text="Coach at GymVerse and reach members directly. Apply with your own account; it takes about five minutes." />
+    <app-page-head color="green" mark="Coach" title="Become a trainer" text="Coach at GymVerse and reach members directly. Apply with your own account; it takes about five minutes." />
 
     <div class="page py-10">
-      <ol class="grid gap-4 md:grid-cols-3">
+      <ol class="grid gap-8 md:grid-cols-3">
         @for (s of steps; track s.title; let i = $index) {
-          <li class="card-pad">
-            <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-700"><app-icon [name]="s.icon" /></span>
-            <p class="mt-4 text-xs font-semibold text-ink-400">STEP {{ i + 1 }}</p>
-            <h2 class="mt-1 font-semibold">{{ s.title }}</h2>
+          <li class="border-t-2 border-ink-900 pt-6">
+            <app-loaded-bar class="w-36" [count]="i + 1" />
+            <h2 class="mt-5 text-xl font-bold tracking-tight">{{ s.title }}</h2>
             <p class="mt-1 text-sm text-ink-600">{{ s.text }}</p>
           </li>
         }
@@ -48,7 +48,7 @@ const STEPS = [
           }
           @case ('admin') {
             <div class="card-pad flex items-start gap-3">
-              <app-icon name="info" class="mt-0.5 text-ink-400" />
+              <app-icon name="info" class="mt-0.5 text-ink-500" />
               <div>
                 <p class="font-semibold">Admins do not apply</p>
                 <p class="mt-1 text-sm text-ink-600">You review applications and manage trainers from the admin area.</p>
@@ -126,7 +126,7 @@ const STEPS = [
                 </div>
 
                 <fieldset>
-                  <legend class="label">Specialties <span class="font-normal text-ink-400">(choose 1 to 5)</span></legend>
+                  <legend class="label">Specialties <span class="font-normal text-ink-500">(choose 1 to 5)</span></legend>
                   <div class="flex flex-wrap gap-2">
                     @for (s of specialtyList.data() || []; track s) {
                       <button
@@ -165,14 +165,14 @@ const STEPS = [
                     }
                   </div>
                   <div>
-                    <label class="label" for="ap-city">City <span class="font-normal text-ink-400">(optional)</span></label>
+                    <label class="label" for="ap-city">City <span class="font-normal text-ink-500">(optional)</span></label>
                     <input id="ap-city" name="city" class="input" maxlength="60" [class.invalid]="errors()['city']" [(ngModel)]="city" />
                     @if (errors()['city']) {
                       <p class="field-error">{{ errors()['city'] }}</p>
                     }
                   </div>
                   <div>
-                    <label class="label" for="ap-availability">Availability <span class="font-normal text-ink-400">(optional)</span></label>
+                    <label class="label" for="ap-availability">Availability <span class="font-normal text-ink-500">(optional)</span></label>
                     <input id="ap-availability" name="availability" class="input" maxlength="200" placeholder="For example: weekday evenings" [class.invalid]="errors()['availability']" [(ngModel)]="availability" />
                     @if (errors()['availability']) {
                       <p class="field-error">{{ errors()['availability'] }}</p>
@@ -181,7 +181,7 @@ const STEPS = [
                 </div>
 
                 <div>
-                  <label class="label" for="ap-cert">Certifications <span class="font-normal text-ink-400">(optional, up to 10)</span></label>
+                  <label class="label" for="ap-cert">Certifications <span class="font-normal text-ink-500">(optional, up to 10)</span></label>
                   <div class="flex gap-2">
                     <input id="ap-cert" name="newCert" class="input" maxlength="100" placeholder="For example: Level 3 Personal Trainer" [(ngModel)]="newCert" (keydown.enter)="$event.preventDefault(); addCert()" [disabled]="certifications().length >= 10" />
                     <button type="button" class="btn-outline shrink-0" (click)="addCert()" [disabled]="certifications().length >= 10"><app-icon name="plus" [size]="16" /> Add</button>
@@ -197,7 +197,7 @@ const STEPS = [
                       @for (c of certifications(); track $index) {
                         <li class="flex items-center justify-between gap-2 rounded-lg bg-ink-50 px-3 py-2 text-sm">
                           <span class="flex items-center gap-2"><app-icon name="shield" [size]="14" class="text-emerald-600" /> {{ c }}</span>
-                          <button type="button" class="rounded p-1 text-ink-400 hover:text-red-600" (click)="removeCert($index)" [attr.aria-label]="'Remove ' + c"><app-icon name="x" [size]="14" /></button>
+                          <button type="button" class="rounded p-1 text-ink-500 hover:text-red-600" (click)="removeCert($index)" [attr.aria-label]="'Remove ' + c"><app-icon name="x" [size]="14" /></button>
                         </li>
                       }
                     </ul>
@@ -205,7 +205,7 @@ const STEPS = [
                 </div>
 
                 <div>
-                  <p class="label">Profile photo <span class="font-normal text-ink-400">(optional)</span></p>
+                  <p class="label">Profile photo <span class="font-normal text-ink-500">(optional)</span></p>
                   <app-image-picker [(value)]="photo" />
                   @if (errors()['photo']) {
                     <p class="field-error">{{ errors()['photo'] }}</p>

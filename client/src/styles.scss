@@ -29,72 +29,54 @@
   .page {
     @apply mx-auto w-full max-w-page px-4 sm:px-6 lg:px-8;
   }
+  /* Wide, heavy lettering, like the raised text on a bumper plate. */
   .display {
-    @apply font-display font-extrabold uppercase tracking-[0.01em];
+    @apply font-display;
+    font-weight: 800;
+    font-stretch: 116%;
+    letter-spacing: -0.035em;
+    line-height: 1.04;
+    text-wrap: balance;
   }
-  /* Sporty slanted headings for heroes and section titles. */
-  .display-i {
-    @apply display italic;
+  /* Narrow, heavy numerals and labels: the other end of the same typeface. */
+  .narrow {
+    font-weight: 700;
+    font-stretch: 72%;
+    letter-spacing: -0.005em;
   }
-  /* Small label above headings, led by a short red bar. */
+  .plate-text {
+    font-family: 'Archivo', sans-serif;
+    font-weight: 850;
+    font-stretch: 112%;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
   .eyebrow {
-    @apply inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-brand-600;
+    @apply text-sm font-semibold text-brand-700;
   }
-  .eyebrow::before {
-    content: '';
-    @apply h-[3px] w-6 shrink-0 -skew-x-[20deg] bg-current;
-  }
-  .text-ember {
-    @apply bg-gradient-to-r from-brand-500 via-orange-500 to-amber-400 bg-clip-text text-transparent;
-  }
-  /* Dark "iron" band: near-black with a red glow and a fine grain. */
-  .bg-iron {
-    @apply relative isolate overflow-hidden bg-ink-950 text-white;
-    background-image:
-      radial-gradient(60rem 30rem at 85% -10%, rgba(220, 38, 38, 0.28), transparent 60%),
-      radial-gradient(40rem 24rem at -10% 110%, rgba(249, 115, 22, 0.14), transparent 60%);
-  }
-  .bg-iron::before {
-    content: '';
-    @apply pointer-events-none absolute inset-0 -z-10 opacity-[0.07];
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  }
-  /* Faint training-floor grid lines, used behind light sections. */
-  .bg-gridlines {
-    background-image: linear-gradient(to right, rgba(15, 23, 42, 0.05) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(15, 23, 42, 0.05) 1px, transparent 1px);
-    background-size: 48px 48px;
-  }
-  /* Angled bottom edge for dark bands. */
-  .edge-slant {
-    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 2.5rem), 0 100%);
-  }
-  /* Cover art for programs and posts without a photo: category gradient plus diagonal plate stripes. */
-  .cover-art {
-    @apply relative isolate overflow-hidden;
-  }
-  .cover-art::after {
-    content: '';
-    @apply pointer-events-none absolute inset-0 -z-10 opacity-20;
-    background-image: repeating-linear-gradient(-55deg, rgba(255, 255, 255, 0.35) 0 2px, transparent 2px 14px);
+  /* Rubber gym flooring: black crumb with coloured flecks. The site's dark surface. */
+  .bg-rubber {
+    @apply relative isolate bg-ink-900 text-white;
+    background-image: url('./assets/images/rubber.svg');
+    background-size: 360px;
   }
 
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition duration-200
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition duration-200
       active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-sm {
-    @apply px-3 py-1.5 text-xs;
+    @apply px-3.5 py-1.5 text-xs;
   }
   .btn-lg {
-    @apply px-6 py-3.5 text-base;
+    @apply px-7 py-4 text-base;
   }
   .btn-primary {
-    @apply btn bg-gradient-to-br from-brand-600 to-brand-700 text-white shadow-ember hover:-translate-y-0.5 hover:from-brand-700 hover:to-brand-800;
+    @apply btn bg-brand-600 text-white hover:bg-brand-700;
   }
   /* Outline button for dark bands. */
   .btn-light {
-    @apply btn border border-white/25 bg-white/5 text-white backdrop-blur hover:border-white/50 hover:bg-white/10;
+    @apply btn border border-white/30 text-white hover:border-white hover:bg-white hover:text-ink-900;
   }
   .btn-dark {
     @apply btn bg-ink-900 text-white hover:bg-ink-800;
@@ -110,11 +92,10 @@
   }
 
   .card {
-    @apply rounded-2xl border border-ink-200/80 bg-white shadow-[0_1px_2px_rgba(2,6,23,0.04)];
+    @apply rounded-xl border border-ink-200 bg-white;
   }
-  /* A card that lifts and glows when pointed at. */
   .card-hover {
-    @apply transition duration-300 hover:-translate-y-1 hover:border-brand-200 hover:shadow-lift;
+    @apply transition duration-300 hover:border-ink-400 hover:shadow-lift;
   }
   .card-pad {
     @apply card p-5 sm:p-6;
@@ -157,27 +138,27 @@
     @apply inline-flex cursor-pointer select-none items-center rounded-full border border-ink-200 bg-white px-3 py-1.5 text-sm text-ink-700 transition hover:border-ink-400;
   }
   .chip.active {
-    @apply border-brand-600 bg-brand-600 text-white shadow-ember;
+    @apply border-ink-900 bg-ink-900 text-white;
   }
 
   .tabs {
     @apply flex gap-1 overflow-x-auto border-b border-ink-200;
   }
   .tab {
-    @apply -mb-px whitespace-nowrap border-b-2 border-transparent px-3 py-2.5 text-sm font-medium text-ink-500 hover:text-ink-800;
+    @apply -mb-px whitespace-nowrap border-b-2 border-transparent px-3 py-2.5 text-sm font-medium text-ink-600 hover:text-ink-900;
   }
   .tab.active {
     @apply border-brand-600 text-ink-900;
   }
 
   .table-wrap {
-    @apply overflow-x-auto rounded-2xl border border-ink-200 bg-white;
+    @apply overflow-x-auto rounded-xl border border-ink-200 bg-white;
   }
   .table {
     @apply min-w-full divide-y divide-ink-200 text-sm;
   }
   .table th {
-    @apply bg-ink-50 px-4 py-3 text-left text-xs font-bold uppercase tracking-wider text-ink-500;
+    @apply bg-ink-50 px-4 py-3 text-left text-xs font-semibold text-ink-600;
   }
   .table td {
     @apply px-4 py-3 align-middle text-ink-700;
@@ -207,13 +188,19 @@
   }
 }
 
-/* Dark gym backdrop behind the sign-in and account pages, full width without causing sideways scroll. */
+/* Rubber floor behind the sign-in and account pages, full width without causing sideways scroll. */
 @layer components {
   .auth-stage {
-    /* The glow stays narrower than the page box, so its edge never shows. */
-    background: radial-gradient(ellipse 32rem 24rem at 50% 0%, rgba(220, 38, 38, 0.3), transparent 70%), #070a12;
-    box-shadow: 0 0 0 100vmax #070a12;
-    clip-path: inset(0 -100vmax);
+    position: relative;
+    isolation: isolate;
+    min-height: calc(100vh - 4rem);
+  }
+  .auth-stage::before {
+    content: '';
+    position: absolute;
+    z-index: -2;
+    inset: 0 calc(50% - 50vw);
+    background: #17191a url('./assets/images/rubber.svg') 0 0 / 360px;
   }
   .auth-stage > .eyebrow,
   .auth-stage .text-on-dark {
@@ -225,51 +212,12 @@
   }
 }
 
-/* Motion: 3D tilt, reveal on scroll and the reading progress bar. All of it turns off with reduced motion. */
+/* Motion */
 @layer components {
-  .tilt {
-    --rx: 0deg;
-    --ry: 0deg;
-    --lift: 0px;
-    transform: perspective(900px) translateY(var(--lift)) rotateX(var(--rx)) rotateY(var(--ry));
-    transform-style: preserve-3d;
-    transition: transform 0.25s ease-out, box-shadow 0.3s ease, border-color 0.3s ease;
-    will-change: transform;
-  }
-  .tilt:hover {
-    --lift: -4px;
-    /* Wins over .card-hover's plain lift, so the tilt keeps working on hover. */
-    transform: perspective(900px) translateY(var(--lift)) rotateX(var(--rx)) rotateY(var(--ry));
-    transition: transform 0.08s linear, box-shadow 0.3s ease, border-color 0.3s ease;
-  }
-  /* Soft light that follows the mouse across the card. */
-  .tilt::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.3s ease;
-    background: radial-gradient(22rem circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, 0.16), transparent 45%);
-    z-index: 5;
-  }
-  .tilt:hover::after {
-    opacity: 1;
-  }
-  /* The hero cards float at different depths, so they move apart as the scene tilts. */
-  .hero-scene::after {
-    display: none;
-  }
-  /* Lifts inner layers toward the viewer for depth. */
-  .tilt .depth {
-    transform: translateZ(30px);
-  }
-
   .reveal {
     opacity: 0;
-    transform: translateY(28px) scale(0.98);
-    transition: opacity 0.55s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.55s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transform: translateY(24px);
+    transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
   }
   .reveal.is-visible {
     opacity: 1;
@@ -298,7 +246,7 @@
     height: 3px;
     z-index: 60;
     transform-origin: 0 50%;
-    background: linear-gradient(90deg, #dc2626, #f97316, #f59e0b);
+    background: #cf2318;
     animation: scroll-progress linear both;
     animation-timeline: scroll(root);
   }
@@ -311,9 +259,150 @@
   .scroll-progress { display: none; }
 }
 
+/* Plates roll like the real thing: sideways and round at once. */
+.roll {
+  transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.group:hover .roll,
+.group:focus-visible .roll {
+  transform: translateX(-9%) rotate(-24deg);
+}
+/* Plates slide onto the drawn bar from the right. */
+@keyframes load-plate {
+  from { opacity: 0; transform: translateX(70px); }
+}
+.load-plate {
+  animation: load-plate 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+/* The big plate in a page header rolls away as the page scrolls. */
+@supports (animation-timeline: scroll()) {
+  @keyframes roll-off {
+    to { transform: translateX(55%) rotate(100deg); }
+  }
+  .roll-off {
+    animation: roll-off linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 70vh;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .tilt { transform: none !important; }
-  .tilt::after, .scroll-progress { display: none; }
-  .animate-float, .animate-float-slow { animation: none; }
+  .scroll-progress { display: none; }
+  .roll, .group:hover .roll { transform: none; }
+  .roll-off, .load-plate { animation: none; }
   .reveal { opacity: 1; transform: none; }
 }
+
+/* Full-screen phone menu */
+@keyframes menu-in { from { opacity: 0; } }
+@keyframes menu-item { from { opacity: 0; transform: translateX(-24px); } }
+.menu-in { animation: menu-in 0.2s ease-out both; }
+.menu-item { animation: menu-item 0.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+/* ---------- Home: the barbell story ---------- */
+.lift {
+  --stage: calc(100svh - 4rem);
+  background: radial-gradient(ellipse 70% 60% at 68% 45%, #ffffff, transparent 75%) 0 0 / 100% var(--stage) no-repeat, #f3f4f2;
+}
+.lift-track { display: none; }
+.lift-panel {
+  position: relative;
+  isolation: isolate;
+}
+.lift-panel:first-of-type,
+.lift > .lift-panel:nth-child(2) { height: max(var(--stage), 36rem); }
+.lift-poster { height: max(var(--stage), 36rem); }
+.lift-copy { padding-block: 3.5rem; }
+.lift-weight { margin-top: 2rem; }
+.lift-finale {
+  background: #17191a url('./assets/images/rubber.svg') 0 0 / 360px;
+  padding-bottom: 5rem;
+}
+@media (min-width: 900px) {
+  .lift:not(.is-live) { display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, minmax(0, 28rem)) minmax(0, 1fr); }
+  .lift:not(.is-live) > .lift-panel:nth-child(2), .lift:not(.is-live) > .lift-finale { grid-column: 1 / -1; }
+  .lift:not(.is-live) > h2 + .lift-panel { grid-column-start: 2; }
+  .lift:not(.is-live) h3 { font-size: 2.25rem; min-height: 2.1em; }
+}
+.lift.is-live {
+  background: #f3f4f2;
+}
+.lift.is-live .lift-track { display: block; position: absolute; inset: 0; }
+.lift.is-live .lift-stage {
+  position: sticky;
+  top: 4rem;
+  height: var(--stage);
+  overflow: hidden;
+  background: radial-gradient(ellipse 70% 60% at 68% 45%, #ffffff, #f3f4f2 75%);
+}
+/* Lights down: one lamp over the platform. */
+.lift-night { background: radial-gradient(ellipse 60% 75% at 50% 62%, #3d4447, #1c1f20 58%, #121415); }
+/* The dark layer sits behind the bar, so the steel stays lit when the room goes dark. */
+.lift.is-live .lift-stage canvas { z-index: 1; }
+/* Every part is a bit taller than the screen, and its words hold still while it passes. */
+.lift.is-live .lift-panel { height: calc(var(--stage) * 1.35); overflow: clip; }
+.lift.is-live .lift-hero, .lift.is-live .lift-copy { position: sticky; top: 4rem; height: var(--stage); }
+.lift.is-live .lift-finale { background: none; padding-bottom: 0; height: var(--stage); }
+.lift.is-live .lift-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 1.5rem;
+  padding-block: 0 6vh;
+}
+.lift.is-live .lift-weight { margin-top: 0; order: -1; }
+@media (min-aspect-ratio: 1/1) and (min-width: 768px) {
+  .lift.is-live .lift-copy { justify-content: space-between; padding-block: 11vh 7vh; }
+  .lift.is-live .lift-weight { order: 0; }
+}
+
+/* Headline lines rise from behind their own baseline. */
+.line { display: block; overflow: hidden; padding-block: 0.06em 0.16em; margin-bottom: -0.2em; }
+.line > span { display: block; animation: line-up 0.95s cubic-bezier(0.16, 1, 0.3, 1) both; }
+@keyframes line-up { from { transform: translateY(115%); } }
+
+/* Program plates roll in and come to rest upright. */
+.reveal.roll-in { opacity: 0; transform: translateX(-85%) rotate(-210deg); }
+.reveal.roll-in.is-visible { opacity: 1; transform: none; transition-duration: 0.3s, 1.25s; }
+
+/* Coach names use the width axis of the typeface: narrow at rest, wide when reached for. */
+.name {
+  font-weight: 800;
+  font-stretch: 88%;
+  letter-spacing: -0.035em;
+  transition: font-stretch 0.6s cubic-bezier(0.16, 1, 0.3, 1), color 0.3s;
+}
+.reveal:not(.is-visible) .name { font-stretch: 62%; }
+.name-row:hover .name, .name-row:focus-visible .name { font-stretch: 122%; }
+.name-row:hover .name { color: #fff; }
+
+/* Scroll-linked effects, in browsers that support them without scripts. */
+@supports (animation-timeline: view()) {
+  .ink-fill {
+    background: linear-gradient(#17191a, #17191a) 0 0 / 0% 100% no-repeat, #99a1a3;
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    animation: ink-fill linear both;
+    animation-timeline: view();
+    animation-range: entry 90% cover 55%;
+  }
+  @keyframes ink-fill { to { background-size: 100% 100%, auto; } }
+  .widen { animation: widen linear both; animation-timeline: view(); animation-range: entry 0% entry 95%; }
+  @keyframes widen { from { clip-path: inset(6% 9% 0 9% round 1rem); } to { clip-path: inset(0 0 0 0 round 0); } }
+  .drift { animation: drift linear both; animation-timeline: view(); }
+  @keyframes drift { from { transform: translateY(-7%); } to { transform: translateY(7%); } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .line > span, .widen, .drift, .menu-in, .menu-item { animation: none; }
+  .ink-fill { animation: none; background: none; color: inherit; }
+  .reveal.roll-in { opacity: 1; transform: none; }
+}
+
+/* Rolls in once on page load */
+.roll-in-now { animation: roll-in 1.3s cubic-bezier(0.16, 1, 0.3, 1) both; }
+@keyframes roll-in { from { transform: translateX(-120%) rotate(-300deg); } }
+.auth-plate { display: none; position: absolute; z-index: -1; left: -7rem; top: 4rem; width: 34rem; }
+@media (min-width: 1024px) { .auth-plate { display: block; } .auth-plate ~ * { margin-left: auto; margin-right: 4rem; } }
+@media (prefers-reduced-motion: reduce) { .roll-in-now { animation: none; } }
+@media (max-width: 1279px) { .menu-open { overflow: hidden; } }

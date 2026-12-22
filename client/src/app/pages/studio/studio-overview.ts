@@ -55,7 +55,7 @@ interface StudioDashboard {
               <span class="text-sm">{{ s.label }}</span>
               <app-icon [name]="s.icon" [size]="18" />
             </div>
-            <p class="display mt-2 text-4xl" [class.text-brand-600]="s.highlight">{{ s.value | number }}</p>
+            <p class="display mt-2 text-3xl" [class.text-brand-600]="s.highlight">{{ s.value | number }}</p>
             <p class="text-xs text-ink-500">{{ s.sub }}</p>
           </a>
         }
@@ -89,7 +89,7 @@ interface StudioDashboard {
           <section class="card-pad">
             <h2 class="text-lg font-semibold">Your rating</h2>
             <div class="mt-3 flex items-center gap-3">
-              <span class="display text-5xl">{{ d.trainer.rating.average ? d.trainer.rating.average.toFixed(1) : 'New' }}</span>
+              <span class="display text-4xl">{{ d.trainer.rating.average ? d.trainer.rating.average.toFixed(1) : 'New' }}</span>
               <div>
                 <app-stars [value]="d.trainer.rating.average" [showCount]="false" [size]="16" />
                 <p class="text-xs text-ink-500">{{ d.trainer.rating.count }} {{ d.trainer.rating.count === 1 ? 'review' : 'reviews' }} of you</p>
@@ -101,7 +101,7 @@ interface StudioDashboard {
                 <li class="rounded-xl bg-ink-50 p-3">
                   <div class="flex items-center justify-between gap-2">
                     <app-stars [value]="r.rating" [showCount]="false" [size]="12" />
-                    <span class="text-xs text-ink-400">{{ r.createdAt | ago }}</span>
+                    <span class="text-xs text-ink-500">{{ r.createdAt | ago }}</span>
                   </div>
                   @if (r.comment) { <p class="mt-1 line-clamp-3 text-sm text-ink-700">"{{ r.comment }}"</p> }
                   <p class="mt-1 text-xs text-ink-500">{{ r.user.name }} · on {{ r.targetType === 'Trainer' ? 'your profile' : 'a program' }}</p>

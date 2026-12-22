@@ -34,7 +34,7 @@ interface AdminUser {
       <div class="flex-1">
         <label for="user-search" class="label">Search</label>
         <div class="relative">
-          <app-icon name="search" [size]="16" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-400" />
+          <app-icon name="search" [size]="16" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-500" />
           <input id="user-search" type="search" class="input pl-9" placeholder="Name or email" [ngModel]="search()" (ngModelChange)="typed($event)" />
         </div>
       </div>
@@ -100,9 +100,9 @@ interface AdminUser {
                   <td><span [class]="badge(u.status)">{{ u.status | label }}</span></td>
                   <td class="whitespace-nowrap">
                     @if (u.membership?.status === 'active' && u.membership?.plan) {
-                      {{ u.membership!.plan!.name }} <span class="text-xs text-ink-400">({{ u.membership!.billing }})</span>
+                      {{ u.membership!.plan!.name }} <span class="text-xs text-ink-500">({{ u.membership!.billing }})</span>
                     } @else {
-                      <span class="text-ink-400">None</span>
+                      <span class="text-ink-500">None</span>
                     }
                   </td>
                   <td class="whitespace-nowrap">{{ u.createdAt | date: 'd MMM y' }}</td>
@@ -134,7 +134,7 @@ interface AdminUser {
                       </button>
                     </div>
                     @if (locked) {
-                      <p class="mt-1 text-right text-[11px] text-ink-400">{{ locked }}</p>
+                      <p class="mt-1 text-right text-[11px] text-ink-500">{{ locked }}</p>
                     }
                   </td>
                 </tr>

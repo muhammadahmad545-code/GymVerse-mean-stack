@@ -31,9 +31,9 @@ Chart.register(BarController, BarElement, CategoryScale, LinearScale, Tooltip);
           <div class="card-pad">
             <div class="flex items-center gap-2 text-ink-500">
               <app-icon [name]="tile.icon" [size]="16" />
-              <p class="text-xs font-semibold uppercase tracking-wide">{{ tile.label }}</p>
+              <p class="text-xs font-semibold">{{ tile.label }}</p>
             </div>
-            <p class="display mt-2 text-3xl text-ink-900">{{ tile.value }}</p>
+            <p class="display mt-2 text-2xl text-ink-900">{{ tile.value }}</p>
             @if (tile.note) {
               <p class="mt-0.5 text-xs text-ink-500">{{ tile.note }}</p>
             }
@@ -51,8 +51,8 @@ Chart.register(BarController, BarElement, CategoryScale, LinearScale, Tooltip);
                   <a [routerLink]="item.link" class="flex items-center gap-3 rounded-xl border border-ink-200 px-4 py-3 transition hover:border-brand-300 hover:bg-brand-50/40">
                     <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-700"><app-icon [name]="item.icon" [size]="17" /></span>
                     <span class="flex-1 text-sm text-ink-700">{{ item.text }}</span>
-                    <span class="display text-2xl text-ink-900">{{ item.count }}</span>
-                    <app-icon name="chevron-right" [size]="16" class="text-ink-400" />
+                    <span class="display text-xl text-ink-900">{{ item.count }}</span>
+                    <app-icon name="chevron-right" [size]="16" class="text-ink-500" />
                   </a>
                 </li>
               }
@@ -125,7 +125,7 @@ Chart.register(BarController, BarElement, CategoryScale, LinearScale, Tooltip);
                   </div>
                   <div class="text-right">
                     <span [class]="roleBadge(u.role)">{{ u.role | label }}</span>
-                    <p class="mt-1 text-xs text-ink-400">{{ u.createdAt | ago }}</p>
+                    <p class="mt-1 text-xs text-ink-500">{{ u.createdAt | ago }}</p>
                   </div>
                 </li>
               }

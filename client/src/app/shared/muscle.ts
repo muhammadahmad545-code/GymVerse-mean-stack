@@ -10,7 +10,7 @@ in vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }`;
  */
 const FRAGMENT = `#version 300 es
 precision highp float;
-uniform sampler2D photo; uniform vec2 size, picture, focus, lamp; uniform float time, exposure, detail, murk;
+uniform sampler2D photo; uniform vec2 size, picture, focus, lamp; uniform float time, exposure, detail, murk, depth;
 out vec4 colour;
 float lum(vec3 c){ return dot(c, vec3(.3, .59, .11)); }
 // Measured against a photo 1900 px long, so the small phone version is lit the same way.
@@ -34,14 +34,14 @@ void main(){
   float l = lum(c);
   vec2 e = 6. * grain() / picture;
   vec2 slope = vec2(high(uv + vec2(e.x, 0.)) - high(uv - vec2(e.x, 0.)), high(uv + vec2(0., e.y)) - high(uv - vec2(0., e.y)));
-  vec3 n = normalize(vec3(-slope * 7., 1.));
+  vec3 n = normalize(vec3(-slope * depth, 1.));
   float wide = size.x / size.y;
   vec2 way = (lamp - at) * vec2(wide, 1.);
   float key = max(dot(n, normalize(vec3(way, .42))), 0.) / (1. + dot(way, way) * 1.6);
   vec2 back = (vec2(1.) - lamp - at) * vec2(wide, 1.);
   float rim = pow(max(dot(n, normalize(vec3(back, .1))), 0.), 2.4) / (1. + dot(back, back) * .8);
   c = mix(vec3(l), c, .72);
-  vec3 lit = c * (.34 + 1.5 * key) + vec3(1., .09, .04) * rim * smoothstep(.02, .5, l) * .13;
+  vec3 lit = c * (.34 + 1.5 * key) + vec3(1., .09, .04) * rim * smoothstep(.02, .5, l) * .13 * step(3., depth);
   lit += vec3(1., .93, .86) * pow(key, 7.) * smoothstep(.4, .9, l) * .22;
   // Chalk dust drifting through the light.
   for (float i = 1.; i < 4.; i++) {
@@ -63,13 +63,13 @@ void main(){
       [attr.loading]="eager() ? 'eager' : 'lazy'" [attr.fetchpriority]="eager() ? 'high' : null" decoding="async" /><canvas #canvas></canvas>`,
 })
 export class Muscle {
-  readonly photo = input.required<'back' | 'arm' | 'curl' | 'legs' | 'grip'>();
+  readonly photo = input.required<'lats' | 'front' | 'back' | 'arm' | 'curl' | 'legs' | 'grip'>();
   /** Which part stays in view when the frame crops the photo: 0 to 1 across, 0 to 1 down. */
   readonly focus = input<[number, number]>([0.5, 0.5]);
   /** How wide the photo itself is drawn, which is wider than its frame when the frame is tall. */
   readonly sizes = input('100vw');
   readonly eager = input(false);
-  readonly widths = computed(() => ({ back: [1200, 2000, 3200], curl: [1000, 1700, 2600], arm: [800, 1300, 2000], legs: [800, 1300, 2000], grip: [800, 1300, 2000] })[this.photo()]);
+  readonly widths = computed(() => ({ lats: [1100, 1700, 2500], front: [1100, 1700, 2500], back: [1200, 2000, 3200], curl: [1000, 1700, 2600], arm: [800, 1300, 2000], legs: [800, 1300, 2000], grip: [800, 1300, 2000] })[this.photo()]);
   readonly srcset = computed(() => this.widths().map((w) => `assets/images/muscle-${this.photo()}-${w}.webp ${w}w`).join(', '));
 
   private readonly host = inject(ElementRef<HTMLElement>).nativeElement as HTMLElement;
@@ -140,8 +140,10 @@ export class Muscle {
     const at = (name: string) => gl.getUniformLocation(program, name);
     const where = { size: at('size'), focus: at('focus'), lamp: at('lamp'), time: at('time') };
     // Pale studio light needs turning down to sit in a dark room.
-    gl.uniform1f(at('exposure'), { back: 0.98, arm: 1.12, curl: 0.62, legs: 0.92, grip: 0.74 }[this.photo()]);
-    gl.uniform1f(at('detail'), { back: -0.55, arm: 0.45, curl: 0.3, legs: 0.3, grip: 0.3 }[this.photo()]);
+    gl.uniform1f(at('exposure'), { lats: 0.72, front: 0.88, back: 0.98, arm: 1.12, curl: 0.62, legs: 0.92, grip: 0.74 }[this.photo()]);
+    gl.uniform1f(at('detail'), { lats: -0.15, front: 0, back: -0.55, arm: 0.45, curl: 0.3, legs: 0.3, grip: 0.3 }[this.photo()]);
+    // These two were already lit from the side, so they need far less added relief and no red light.
+    gl.uniform1f(at('depth'), ['lats', 'front'].includes(this.photo()) ? 2.2 : 7);
     gl.uniform1f(at('murk'), this.photo() === 'arm' ? 1 : 0);
     gl.uniform2f(at('picture'), picture.width, picture.height);
 

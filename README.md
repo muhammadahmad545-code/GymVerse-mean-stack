@@ -58,7 +58,7 @@ The numbers, programs and names come from the seed data in `server/scripts/seed-
 
 The site looks like a hard gym with the lights down: black rubber, steel and competition red. Plate colours still mean something, each one stands for a kind of training: red for strength, blue for endurance, yellow for weight loss, green for mobility.
 
-The first screen is a bodybuilder's back under a lamp that follows the mouse. The photos are still pictures; a small WebGL shader (`shared/muscle.ts`) reads their light and dark as height and moves a white and a red light over them. The bodies are never reshaped. The photos come from [Pexels](https://www.pexels.com/license/) (free to use): 38131614, 8874360, 5327571, 29825215 and 36085106.
+The first screen is a bodybuilder's back under a lamp that follows the mouse. The photos are still pictures; a small WebGL shader (`shared/muscle.ts`) reads their light and dark as height and moves a white and a red light over them. The bodies are never reshaped. The photos come from [Pexels](https://www.pexels.com/license/) (free to use): 2092479, 1547248, 38131614, 8874360, 5327571, 29825215 and 36085106.
 
 Below it stands a barbell modelled in code with Three.js, at real size. As you scroll, a plate slides on for each step of joining (70, 110, 140 kg, counted with a 20 kg bar), then the bar is lifted. The plates turn when you move the mouse or scroll.
 
@@ -145,6 +145,6 @@ client/
 
 Not online yet. It will be hosted on free plans only (MongoDB Atlas M0 for the database and free tiers for the API and website).
 
-The two background photos in `client/src/assets/images` came with the first version of the project; replace them with the gym's own photos before going live.
+The background photo `hero.jpg` in `client/src/assets/images` came with the first version of the project; replace it with one of the gym's own photos before going live.
 
 The photo gallery starts empty on purpose: there are no stock photos in the project. Trainers and admins upload the gym's own photos from the trainer studio (`/studio/gallery`), and an admin approves them before they appear.

@@ -18,7 +18,7 @@ type CodeCheck = { state: 'idle' | 'checking' | 'valid' | 'invalid'; firstName?:
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="auth-stage page flex justify-center py-12 sm:py-16">
-      <app-muscle class="auth-photo" photo="back" [focus]="[0.35, 0.4]" sizes="max(52vw, 210vh)" />
+      <app-muscle class="auth-photo" photo="lats" [focus]="[0.48, 0]" sizes="max(52vw, 157vh)" />
       <form class="card-pad w-full max-w-lg" (ngSubmit)="submit()" novalidate>
         <h1 class="display mt-2 text-3xl">Create your account</h1>
         <p class="mt-2 text-sm text-ink-600">Follow programs, save plans and message trainers. Choose a membership whenever you are ready.</p>

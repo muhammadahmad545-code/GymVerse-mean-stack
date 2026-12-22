@@ -26,7 +26,7 @@ interface StudioDashboard {
         <section class="grid gap-4 sm:grid-cols-3" aria-label="Quick actions">
           @for (a of adminActions; track a.path) {
             <a [routerLink]="a.path" class="card group p-5 transition hover:-translate-y-0.5 hover:shadow-md">
-              <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-700"><app-icon [name]="a.icon" /></span>
+              <span class="flex h-10 w-10 items-center justify-center rounded-full bg-ink-900 text-white"><app-icon [name]="a.icon" /></span>
               <p class="mt-3 font-semibold group-hover:text-brand-700">{{ a.label }}</p>
               <p class="mt-1 text-sm text-ink-500">{{ a.text }}</p>
             </a>

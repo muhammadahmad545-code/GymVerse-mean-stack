@@ -49,6 +49,6 @@ test('the main public pages show seeded content from the API', async ({ page }) 
     await expect(page.getByText(text).first()).toBeVisible();
   }
   await page.goto('/this-page-does-not-exist');
-  await expect(page.getByText('404')).toBeVisible();
+  await expect(page.getByText('404', { exact: true })).toBeVisible();
   await expect(page).toHaveTitle(/Page not found/);
 });

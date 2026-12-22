@@ -6,6 +6,8 @@ import { Auth } from '../../core/auth';
 import { Enrollment, Program, ProgramSession, Rating } from '../../core/models';
 import { setTitle } from '../../core/titles';
 import { Toasts } from '../../core/toast';
+import { WeightStack } from '../../shared/equipment';
+import { chalkBurst } from '../../shared/motion';
 import { Plate, coverTone, plateColor } from '../../shared/plate';
 import { Loader, UI } from '../../shared/ui';
 import { Reviews } from './reviews';
@@ -13,7 +15,7 @@ import { Dialog } from '../../shared/dialog';
 
 @Component({
   selector: 'app-program-detail-page',
-  imports: [RouterLink, Plate, Reviews, ...UI],
+  imports: [RouterLink, Plate, WeightStack, Reviews, ...UI],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (program.loading() && !program.data()) {
@@ -104,13 +106,15 @@ import { Dialog } from '../../shared/dialog';
               }
             </div>
             @if (enrollment(); as e) {
-              <div class="card-pad mt-4">
-                <div class="flex items-center justify-between text-sm">
-                  <span class="font-semibold">{{ e.status === 'completed' ? 'Program completed' : 'Your progress' }}</span>
-                  <span class="text-ink-500">{{ doneCount() }} of {{ sessionCount() }} sessions</span>
-                </div>
-                <div class="mt-2 h-2.5 overflow-hidden rounded-full bg-ink-100" role="progressbar" [attr.aria-valuenow]="percent()" aria-valuemin="0" aria-valuemax="100" aria-label="Program progress">
-                  <div class="h-full rounded-full transition-all" [class]="e.status === 'completed' ? 'bg-emerald-500' : 'bg-brand-600'" [style.width.%]="percent()"></div>
+              <div class="card-pad mt-4 flex items-center gap-6 sm:gap-10">
+                <app-weight-stack class="w-24 shrink-0 sm:w-32" [total]="weeks().length" [done]="weeksDone()" />
+                <div class="min-w-0 flex-1">
+                  <p class="narrow text-6xl leading-none sm:text-8xl">{{ percent() }}%</p>
+                  <p class="mt-2 text-lg font-bold tracking-tight">{{ e.status === 'completed' ? 'Program completed' : 'Your progress' }}</p>
+                  <p class="text-ink-600">{{ doneCount() }} of {{ sessionCount() }} sessions, {{ weeksDone() }} of {{ weeks().length }} full weeks</p>
+                  <div class="mt-4 h-2 overflow-hidden rounded-full bg-ink-200" role="progressbar" [attr.aria-valuenow]="percent()" aria-valuemin="0" aria-valuemax="100" aria-label="Program progress">
+                    <div class="h-full rounded-full transition-all duration-700" [class]="e.status === 'completed' ? 'bg-plate-green' : 'bg-plate-red'" [style.width.%]="percent()"></div>
+                  </div>
                 </div>
               </div>
             }
@@ -119,7 +123,7 @@ import { Dialog } from '../../shared/dialog';
                 <details class="card group overflow-hidden" [open]="w.week === openWeek()">
                   <summary class="flex cursor-pointer list-none items-center gap-4 px-5 py-4 transition hover:bg-ink-50 [&::-webkit-details-marker]:hidden">
                     <span class="display flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-xl"
-                      [class]="weekDone(w.sessions) === w.sessions.length && enrollment() ? 'bg-emerald-500 text-white' : 'bg-ink-950 text-white'">{{ w.week }}</span>
+                      [class]="weekDone(w.sessions) === w.sessions.length && enrollment() ? 'bg-plate-green text-white' : 'bg-ink-950 text-white'">{{ w.week }}</span>
                     <span class="min-w-0 flex-1">
                       <span class="block font-bold text-ink-900">Week {{ w.week }}</span>
                       <span class="block text-xs text-ink-500">
@@ -135,12 +139,12 @@ import { Dialog } from '../../shared/dialog';
                         @if (enrollment()) {
                           <button
                             type="button"
-                            class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 transition disabled:opacity-50"
-                            [class]="isDone(s) ? 'border-emerald-500 bg-emerald-500 text-white' : 'border-ink-300 text-transparent hover:border-emerald-500'"
+                            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 transition disabled:opacity-50"
+                            [class]="isDone(s) ? 'border-plate-green bg-plate-green text-white' : 'border-ink-300 text-transparent hover:border-plate-green'"
                             [attr.aria-pressed]="isDone(s)"
                             [attr.aria-label]="(isDone(s) ? 'Mark as not done: ' : 'Mark as done: ') + s.title"
                             [disabled]="busySession() === s._id"
-                            (click)="toggle(s)"
+                            (click)="toggle(s, $event)"
                           >
                             @if (busySession() === s._id) {
                               <app-spinner [size]="12" class="text-ink-500" />
@@ -217,7 +221,7 @@ import { Dialog } from '../../shared/dialog';
             <a [routerLink]="['/trainers', t._id]" class="card-pad group flex items-center gap-4 transition hover:shadow-md">
               <app-avatar [name]="t.user.name" [image]="t.photo || t.user.avatar" [size]="56" />
               <div class="min-w-0">
-                <p class="eyebrow">Your trainer</p>
+                <p class="text-sm text-ink-600">Your trainer</p>
                 <p class="mt-1 font-semibold group-hover:text-brand-700">{{ t.user.name }}</p>
                 <p class="line-clamp-2 text-sm text-ink-500">{{ t.headline }}</p>
                 @if (t.rating) {
@@ -234,7 +238,7 @@ import { Dialog } from '../../shared/dialog';
           <div class="fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t border-white/10 bg-ink-950/95 px-4 py-3 shadow-2xl backdrop-blur lg:hidden" style="padding-bottom: max(0.75rem, env(safe-area-inset-bottom))">
             <div class="min-w-0 flex-1">
               <p class="display text-xl leading-none text-white">{{ p.price | money }}</p>
-              <p class="truncate text-xs text-ink-500">{{ p.weeks }} weeks, {{ p.sessionsPerWeek }} a week</p>
+              <p class="truncate text-xs text-ink-300">{{ p.weeks }} weeks, {{ p.sessionsPerWeek }} a week</p>
             </div>
             <button type="button" class="btn-primary shrink-0" [disabled]="busy()" (click)="enroll()">
               @if (busy()) {
@@ -273,6 +277,7 @@ export class ProgramDetailPage {
     const ids = new Set(this.program.data()?.sessions?.map((s) => s._id));
     return (this.enrollment()?.completedSessions || []).filter((id) => ids.has(id)).length;
   });
+  readonly weeksDone = computed(() => this.weeks().filter((w) => w.sessions.length && this.weekDone(w.sessions) === w.sessions.length).length);
   readonly percent = computed(() => (this.sessionCount() ? Math.round((this.doneCount() / this.sessionCount()) * 100) : 0));
   readonly weeks = computed(() => {
     const groups = new Map<number, ProgramSession[]>();
@@ -355,7 +360,8 @@ export class ProgramDetailPage {
     });
   }
 
-  toggle(s: ProgramSession): void {
+  toggle(s: ProgramSession, event: Event): void {
+    const button = event.currentTarget as HTMLElement;
     const done = !this.isDone(s);
     this.busySession.set(s._id);
     this.api.put<Enrollment>(`/programs/${this.id()}/sessions/${s._id}`, { done }).subscribe({
@@ -363,6 +369,7 @@ export class ProgramDetailPage {
         this.busySession.set(null);
         const finished = enrollment.status === 'completed' && this.enrollment()?.status !== 'completed';
         this.patch({ enrollment });
+        if (done) chalkBurst(button, finished ? 60 : 18);
         if (finished) this.toasts.success('Program complete. Well done!');
       },
       error: (err) => {

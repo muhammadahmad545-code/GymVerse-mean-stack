@@ -50,7 +50,7 @@ export class Dialog {
     >
       @if (dialog.current(); as c) {
         <div class="flex gap-4 p-6">
-          <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl" [class]="c.danger ? 'bg-red-50 text-red-600' : 'bg-brand-50 text-brand-600'">
+          <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white" [class]="c.danger ? 'bg-plate-red' : 'bg-ink-900'">
             <app-icon [name]="c.danger ? 'alert' : 'info'" [size]="22" />
           </span>
           <p id="dialog-text" class="whitespace-pre-line pt-1 text-[15px] leading-relaxed text-ink-800">{{ c.text }}</p>

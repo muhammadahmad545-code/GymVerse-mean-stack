@@ -101,3 +101,29 @@ export class Reveal implements OnInit {
     this.destroy.onDestroy(() => observer?.unobserve(this.el));
   }
 }
+
+/** A puff of lifting chalk from a button, for a finished session. Draws nothing when reduced motion is on. */
+export function chalkBurst(from: HTMLElement, count = 18): void {
+  if (reducedMotion() || !from.isConnected || typeof from.animate !== 'function') return;
+  const box = from.getBoundingClientRect();
+  const layer = document.createElement('div');
+  layer.setAttribute('aria-hidden', 'true');
+  layer.style.cssText = `position:fixed;left:${box.left + box.width / 2}px;top:${box.top + box.height / 2}px;z-index:60;pointer-events:none`;
+  document.body.append(layer);
+  for (let i = 0; i < count; i++) {
+    const size = 4 + Math.random() * 14;
+    const angle = Math.random() * Math.PI * 2;
+    const far = 24 + Math.random() * (count > 30 ? 170 : 58);
+    const bit = document.createElement('span');
+    bit.style.cssText = `position:absolute;width:${size}px;height:${size}px;margin:${-size / 2}px;border-radius:50%;background:radial-gradient(#c4c9c8,rgb(196 201 200 / 0))`;
+    layer.append(bit);
+    bit.animate(
+      [
+        { transform: 'scale(0.4)', opacity: 0.95 },
+        { transform: `translate(${Math.cos(angle) * far}px, ${Math.sin(angle) * far - 16}px) scale(1.7)`, opacity: 0 },
+      ],
+      { duration: 650 + Math.random() * 600, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'forwards' },
+    );
+  }
+  setTimeout(() => layer.remove(), 1400);
+}

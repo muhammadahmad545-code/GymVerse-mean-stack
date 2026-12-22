@@ -4,13 +4,14 @@ import { Api } from '../../core/api';
 import { MembershipPlan, PublicStats } from '../../core/models';
 import { Icon } from '../../shared/icon';
 import { Reveal } from '../../shared/motion';
+import { PlateCalculator } from '../../shared/plate-calculator';
 import { LoadedBar, Plate, plateColor } from '../../shared/plate';
 import { ErrorBox, LabelPipe, Loader, MoneyPipe, SkeletonGrid, Stars } from '../../shared/ui';
 import { LiftStory } from './lift-story';
 
 @Component({
   selector: 'app-home-page',
-  imports: [LiftStory, Reveal, RouterLink, Icon, Plate, LoadedBar, Stars, SkeletonGrid, ErrorBox, LabelPipe, MoneyPipe],
+  imports: [LiftStory, PlateCalculator, Reveal, RouterLink, Icon, Plate, LoadedBar, Stars, SkeletonGrid, ErrorBox, LabelPipe, MoneyPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-lift-story [stats]="stats.data()" />
@@ -76,6 +77,15 @@ import { LiftStory } from './lift-story';
           </ul>
         }
       </div>
+    </section>
+
+    <!-- Plate calculator -->
+    <section class="overflow-hidden py-20 sm:py-32" aria-labelledby="calc-title">
+      <div class="page mb-12 sm:mb-16">
+        <h2 id="calc-title" class="display max-w-3xl text-4xl sm:text-6xl">What goes on the bar?</h2>
+        <p class="mt-5 max-w-lg text-lg text-ink-600">Pick a weight. We load the plates and work out your warm-up, so you can stop doing maths between sets.</p>
+      </div>
+      <app-plate-calculator />
     </section>
 
     <!-- Reviews -->

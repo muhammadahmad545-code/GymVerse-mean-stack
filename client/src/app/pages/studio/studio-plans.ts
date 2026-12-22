@@ -27,7 +27,7 @@ type AnyPlan = ExercisePlan | DietPlan;
           <section [attr.aria-labelledby]="s.kind + '-title'">
             <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
               <div class="flex items-center gap-3">
-                <span class="flex h-10 w-10 items-center justify-center rounded-xl" [class]="s.kind === 'diet' ? 'bg-emerald-50 text-emerald-700' : 'bg-brand-50 text-brand-700'"><app-icon [name]="s.icon" /></span>
+                <span class="flex h-10 w-10 items-center justify-center rounded-full text-white" [class]="s.kind === 'diet' ? 'bg-plate-green' : 'bg-plate-red'"><app-icon [name]="s.icon" /></span>
                 <div>
                   <h2 [id]="s.kind + '-title'" class="text-lg font-semibold">{{ s.title }}</h2>
                   <p class="text-sm text-ink-500">{{ s.text }}</p>

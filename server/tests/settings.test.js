@@ -49,4 +49,15 @@ describe('site settings', () => {
     expect(row.status).toBe(400);
     expect(row.body.errors['hours[0].time']).toBeDefined();
   });
+
+  test('the time zone is saved, kept when left out, and must be a real one', async () => {
+    const { auth } = await makeAdmin();
+    const put = (body) => api().put('/api/settings').set(auth).send(body);
+    expect((await api().get('/api/settings')).body.data.timezone).toBe('Asia/Karachi');
+    expect((await put({ ...valid, timezone: 'Asia/Dubai' })).body.data.timezone).toBe('Asia/Dubai');
+    expect((await put(valid)).body.data.timezone).toBe('Asia/Dubai');
+    const bad = await put({ ...valid, timezone: 'Moon/Crater' });
+    expect(bad.status).toBe(400);
+    expect(bad.body.errors.timezone).toBeDefined();
+  });
 });

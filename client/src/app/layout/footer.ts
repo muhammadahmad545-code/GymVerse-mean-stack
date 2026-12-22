@@ -4,19 +4,23 @@ import { RouterLink } from '@angular/router';
 import { Api, errorMessage, fieldErrors } from '../core/api';
 import { Gym } from '../core/gym';
 import { Logo } from './logo';
+import { DumbbellRack } from '../shared/equipment';
+import { OpenNow } from '../shared/open-now';
 import { Spinner } from '../shared/ui';
 
 @Component({
   selector: 'app-footer',
-  imports: [RouterLink, FormsModule, Logo, Spinner],
+  imports: [RouterLink, FormsModule, DumbbellRack, Logo, OpenNow, Spinner],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <footer class="bg-rubber mt-auto text-ink-300">
+      <app-dumbbell-rack class="pt-10" />
       <div class="page grid gap-12 pb-14 pt-16 md:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1.5fr]">
         <div>
           <a routerLink="/" class="text-white" aria-label="GymVerse home"><app-logo /></a>
           <p class="mt-5 max-w-[16rem] text-lg leading-snug text-ink-200">{{ gym.tagline() }}</p>
           <p class="mt-4 text-sm text-ink-400">{{ gym.area() }}</p>
+          <p class="mt-2 text-sm text-ink-200"><app-open-now /></p>
         </div>
         <div>
           <h2 class="font-semibold text-white">Train</h2>
@@ -25,6 +29,7 @@ import { Spinner } from '../shared/ui';
             <li><a routerLink="/trainers" class="hover:text-white">Trainers</a></li>
             <li><a routerLink="/exercise-plans" class="hover:text-white">Workout plans</a></li>
             <li><a routerLink="/diet-plans" class="hover:text-white">Diet plans</a></li>
+            <li><a routerLink="/plate-calculator" class="hover:text-white">Plate calculator</a></li>
             <li><a routerLink="/memberships" class="hover:text-white">Memberships</a></li>
           </ul>
         </div>

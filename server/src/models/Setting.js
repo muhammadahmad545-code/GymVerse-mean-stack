@@ -13,6 +13,7 @@ const DEFAULTS = {
     { days: 'Sunday', time: '8:00 am to 2:00 pm' },
   ],
   map: { lat: 31.515, lng: 74.35 },
+  timezone: 'Asia/Karachi',
 };
 
 const schema = new mongoose.Schema(
@@ -29,6 +30,7 @@ const schema = new mongoose.Schema(
       lat: { type: Number, min: -90, max: 90, default: DEFAULTS.map.lat },
       lng: { type: Number, min: -180, max: 180, default: DEFAULTS.map.lng },
     },
+    timezone: { type: String, trim: true, maxlength: 60, default: DEFAULTS.timezone },
     updatedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
   },
   { timestamps: true },

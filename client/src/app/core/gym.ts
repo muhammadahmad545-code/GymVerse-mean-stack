@@ -14,6 +14,8 @@ export interface SiteSettings {
   area: string;
   hours: OpeningHours[];
   map: { lat: number; lng: number };
+  /** The gym's own time zone, for the open or closed sign. */
+  timezone?: string;
   updatedAt?: string | null;
   /** False while no gallery photo is approved; the menu then hides the Gallery link. */
   hasGallery?: boolean;
@@ -29,6 +31,7 @@ const FALLBACK: SiteSettings = {
     { days: 'Sunday', time: '8:00 am to 2:00 pm' },
   ],
   map: { lat: 31.515, lng: 74.35 },
+  timezone: 'Asia/Karachi',
 };
 
 /** The OpenStreetMap embed for a map pin (free, no key needed). */

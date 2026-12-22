@@ -14,6 +14,10 @@ Every page reads and writes real data through the API. There is no hard-coded co
 | **Trainer studio** | **Admin overview** |
 | ![Trainer studio](docs/screenshots/studio.png) | ![Admin overview](docs/screenshots/admin.png) |
 
+| Plate calculator | A workout, with the rest timer |
+|---|---|
+| ![Plate calculator](docs/screenshots/plate-calculator.png) | ![Workout board](docs/screenshots/workout.png) |
+
 | Programs list | Phone: home | Phone: member dashboard |
 |---|---|---|
 | ![Programs list](docs/screenshots/programs.png) | ![Home page on a phone](docs/screenshots/phone-home.png) | ![Member dashboard on a phone](docs/screenshots/phone-dashboard.png) |
@@ -24,6 +28,9 @@ The numbers, programs and names come from the seed data in `server/scripts/seed-
 
 **Visitors**
 - Browse programs, trainers, workout plans, diet plans, the blog and the photo gallery, with search, filters and pages.
+- Work out which plates go on the bar, and the warm-up sets, with the plate calculator.
+- Tick off sets on a workout plan with a rest timer that starts by itself, or print the plan. The ticks stay on the device and clear the next day.
+- See whether the gym is open right now.
 - See membership plans, send a message to the gym, and subscribe to the newsletter.
 
 **Members**
@@ -45,13 +52,15 @@ The numbers, programs and names come from the seed data in `server/scripts/seed-
 - Overview with real counts, expected monthly income and sign-ups per month.
 - Manage users, trainer applications, programs, blog review, gallery review and membership plans.
 - Read and answer the gym inbox, send the newsletter, and see every email the site sent.
-- Edit the gym's own details from Site settings: tagline, address, city, opening hours and the map pin. The footer, About and Contact pages update straight away.
+- Edit the gym's own details from Site settings: tagline, address, city, opening hours, time zone and the map pin. The footer, About and Contact pages update straight away.
 
 ## Design
 
 The look comes from the gym floor. Colours are those of competition weight plates, and each one stands for a kind of training: red for strength, blue for endurance, yellow for weight loss, green for mobility.
 
 The home page opens with a barbell modelled in code with Three.js, at real size. As you scroll, a plate slides on for each step of joining (70, 110, 140 kg, counted with a 20 kg bar), then the bar is lifted. The plates turn when you move the mouse or scroll.
+
+The same equipment carries the rest of the site: a dumbbell rack above the footer, whiteboards for workouts, a cable machine weight stack for program progress, and a membership card with your plan's plates on the bar.
 
 - The 3D code loads separately, after the page is already readable.
 - It stops drawing when it is off screen or nothing moves, and lowers its resolution on slow devices.

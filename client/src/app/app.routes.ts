@@ -4,6 +4,7 @@ import { roles, signedIn, signedOut } from './core/guards';
 
 export const routes: Routes = [
   { path: '', title: '', loadComponent: () => import('./pages/home/home').then((m) => m.HomePage) },
+  { path: 'plate-calculator', title: 'Plate calculator', loadComponent: () => import('./pages/calculator').then((m) => m.CalculatorPage) },
   { path: 'about', title: 'About', loadComponent: () => import('./pages/about/about').then((m) => m.AboutPage) },
 
   { path: 'programs', title: 'Programs', loadComponent: () => import('./pages/programs/program-list').then((m) => m.ProgramListPage) },

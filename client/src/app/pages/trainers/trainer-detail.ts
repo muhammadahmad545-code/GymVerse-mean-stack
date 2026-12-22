@@ -158,7 +158,7 @@ import { Reviews } from '../programs/reviews';
               <div class="mt-4 grid gap-4 sm:grid-cols-2">
                 @for (p of t.exercisePlans; track p._id) {
                   <a [routerLink]="['/exercise-plans', p._id]" class="card group flex gap-4 p-4 transition hover:-translate-y-0.5 hover:shadow-md">
-                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700"><app-icon name="dumbbell" /></span>
+                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ink-900 text-white"><app-icon name="dumbbell" /></span>
                     <div class="min-w-0">
                       <h3 class="font-semibold leading-snug group-hover:text-brand-700">{{ p.title }}</h3>
                       <p class="mt-1 line-clamp-2 text-sm text-ink-600">{{ p.summary }}</p>
@@ -168,7 +168,7 @@ import { Reviews } from '../programs/reviews';
                 }
                 @for (p of t.dietPlans; track p._id) {
                   <a [routerLink]="['/diet-plans', p._id]" class="card group flex gap-4 p-4 transition hover:-translate-y-0.5 hover:shadow-md">
-                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700"><app-icon name="apple" /></span>
+                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-plate-green text-white"><app-icon name="apple" /></span>
                     <div class="min-w-0">
                       <h3 class="font-semibold leading-snug group-hover:text-brand-700">{{ p.title }}</h3>
                       <p class="mt-1 line-clamp-2 text-sm text-ink-600">{{ p.summary }}</p>

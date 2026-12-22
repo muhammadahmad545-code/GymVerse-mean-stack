@@ -6,13 +6,14 @@ import { Api, errorMessage, fieldErrors } from '../../core/api';
 import { Auth } from '../../core/auth';
 import { Gym } from '../../core/gym';
 import { Toasts } from '../../core/toast';
+import { OpenNow } from '../../shared/open-now';
 import { UI } from '../../shared/ui';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 @Component({
   selector: 'app-contact-page',
-  imports: [FormsModule, RouterLink, ...UI],
+  imports: [FormsModule, RouterLink, OpenNow, ...UI],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-page-head color="black" mark="Say hello" title="Talk to the gym" text="Questions about memberships, classes or the site? Send us a message and the front desk team will reply by email." />
@@ -87,6 +88,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       <aside class="space-y-6">
         <div class="card-pad">
           <h2 class="flex items-center gap-2 font-semibold"><app-icon name="clock" [size]="18" class="text-brand-600" /> Opening hours</h2>
+          <p class="mt-3 font-semibold"><app-open-now /></p>
           <dl class="mt-4 space-y-2 text-sm">
             @for (h of gym.hours(); track h.days) {
               <div class="flex justify-between gap-4"><dt class="text-ink-600">{{ h.days }}</dt><dd class="text-right font-medium">{{ h.time }}</dd></div>

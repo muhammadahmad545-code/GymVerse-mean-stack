@@ -60,7 +60,7 @@ import { UNSAVED_HOST } from '../../shared/unsaved';
               @if (preview()) {
                 <article class="min-h-72 py-5">
                   @if (f.cover) { <img [src]="f.cover | img" alt="" class="mb-5 h-56 w-full rounded-xl object-cover" /> }
-                  <p class="eyebrow">{{ f.category ? (f.category | label) : 'No category yet' }}</p>
+                  <p class="text-sm text-ink-600">{{ f.category ? (f.category | label) : 'No category yet' }}</p>
                   <h1 class="mt-2 text-3xl font-bold">{{ f.title || 'Your title' }}</h1>
                   @if (f.excerpt) { <p class="mt-3 text-lg text-ink-600">{{ f.excerpt }}</p> }
                   <div class="prose-body mt-6">

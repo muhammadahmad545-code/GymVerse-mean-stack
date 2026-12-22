@@ -86,7 +86,7 @@ export function safeNext(next: string | null | undefined): string | null {
           <ul class="mt-4 space-y-3">
             @for (d of demos; track d.role) {
               <li class="flex items-center gap-3 rounded-xl border border-ink-200 p-3">
-                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-700"><app-icon [name]="d.icon" /></span>
+                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ink-900 text-white"><app-icon [name]="d.icon" /></span>
                 <div class="min-w-0 flex-1">
                   <p class="text-sm font-semibold">{{ d.name }}</p>
                   <p class="text-xs text-ink-500">{{ d.text }}</p>

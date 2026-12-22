@@ -5,6 +5,8 @@ import { Api, errorMessage } from '../../core/api';
 import { Auth } from '../../core/auth';
 import { Membership, MembershipPlan } from '../../core/models';
 import { Toasts } from '../../core/toast';
+import { Logo } from '../../layout/logo';
+import { LoadedBar } from '../../shared/plate';
 import { Icon } from '../../shared/icon';
 import { ErrorBox, Loader, MoneyPipe, SkeletonGrid, Spinner } from '../../shared/ui';
 import { MyMembership, planOf } from './overview';
@@ -12,7 +14,7 @@ import { Dialog } from '../../shared/dialog';
 
 @Component({
   selector: 'app-my-membership-page',
-  imports: [RouterLink, DatePipe, Icon, ErrorBox, SkeletonGrid, Spinner, MoneyPipe],
+  imports: [RouterLink, DatePipe, Icon, Logo, LoadedBar, ErrorBox, SkeletonGrid, Spinner, MoneyPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (mine.loading()) {
@@ -22,32 +24,31 @@ import { Dialog } from '../../shared/dialog';
     } @else if (mine.data(); as m) {
       @if (m.status === 'active' && plan(); as p) {
         <section class="card-pad">
-          <div class="flex flex-wrap items-start justify-between gap-4">
+          <div class="grid items-center gap-8 lg:grid-cols-[25rem_1fr] lg:gap-12">
+            <div class="bg-rubber flex aspect-[1.586] max-w-md flex-col justify-between overflow-hidden rounded-2xl p-5 shadow-lift sm:p-6">
+              <div class="flex items-start justify-between gap-4 text-white">
+                <app-logo />
+                <span class="badge bg-plate-green font-semibold text-white">Active</span>
+              </div>
+              <div class="flex items-center justify-between gap-4">
+                <h2 class="display min-w-0 text-3xl text-white sm:text-4xl">{{ p.name }}</h2>
+                <app-loaded-bar class="w-20 shrink-0 sm:w-32" [count]="level()" />
+              </div>
+              <div class="flex items-end justify-between gap-4 text-sm">
+                <p class="min-w-0"><span class="block text-ink-300">Member</span><span class="block truncate font-semibold text-white">{{ auth.user()?.name }}</span></p>
+                <p class="shrink-0 text-right"><span class="block text-ink-300">Valid until</span><span class="block font-semibold text-white">{{ m.renewsAt | date: 'd MMM y' }}</span></p>
+              </div>
+            </div>
             <div>
-              <p class="eyebrow">Current plan</p>
-              <h2 class="display mt-1 text-3xl">{{ p.name }}</h2>
-              @if (p.tagline) { <p class="mt-1 text-sm text-ink-600">{{ p.tagline }}</p> }
+              @if (p.tagline) { <p class="mb-5 text-lg font-bold tracking-tight">{{ p.tagline }}</p> }
+              <dl class="divide-y divide-ink-200 border-y border-ink-200">
+                <div class="flex justify-between gap-4 py-3"><dt class="text-ink-600">Billing</dt><dd class="font-semibold">{{ m.billing === 'yearly' ? 'Yearly' : 'Monthly' }}</dd></div>
+                <div class="flex justify-between gap-4 py-3"><dt class="text-ink-600">Price</dt><dd class="font-semibold">{{ (m.billing === 'yearly' ? p.yearlyPrice : p.monthlyPrice) | money: p.currency }}</dd></div>
+                <div class="flex justify-between gap-4 py-3"><dt class="text-ink-600">Started</dt><dd class="font-semibold">{{ m.startedAt | date: 'd MMM y' }}</dd></div>
+                <div class="flex justify-between gap-4 py-3"><dt class="text-ink-600">Renews</dt><dd class="font-semibold">{{ m.renewsAt | date: 'd MMM y' }}</dd></div>
+              </dl>
             </div>
-            <span class="badge-green text-sm">Active</span>
           </div>
-          <dl class="mt-6 grid gap-4 sm:grid-cols-4">
-            <div class="rounded-xl bg-ink-50 p-4">
-              <dt class="text-xs font-medium text-ink-500">Billing</dt>
-              <dd class="mt-1 font-semibold">{{ m.billing === 'yearly' ? 'Yearly' : 'Monthly' }}</dd>
-            </div>
-            <div class="rounded-xl bg-ink-50 p-4">
-              <dt class="text-xs font-medium text-ink-500">Price</dt>
-              <dd class="mt-1 font-semibold">{{ (m.billing === 'yearly' ? p.yearlyPrice : p.monthlyPrice) | money: p.currency }}</dd>
-            </div>
-            <div class="rounded-xl bg-ink-50 p-4">
-              <dt class="text-xs font-medium text-ink-500">Started</dt>
-              <dd class="mt-1 font-semibold">{{ m.startedAt | date: 'd MMM y' }}</dd>
-            </div>
-            <div class="rounded-xl bg-ink-50 p-4">
-              <dt class="text-xs font-medium text-ink-500">Renews</dt>
-              <dd class="mt-1 font-semibold">{{ m.renewsAt | date: 'd MMM y' }}</dd>
-            </div>
-          </dl>
           <ul class="mt-6 grid gap-2 text-sm text-ink-700 sm:grid-cols-2">
             @for (f of p.features; track f) {
               <li class="flex gap-2"><app-icon name="check" [size]="16" class="mt-0.5 text-emerald-600" /> {{ f }}</li>
@@ -129,7 +130,7 @@ import { Dialog } from '../../shared/dialog';
 export class MyMembershipPage implements OnInit {
   private dialog = inject(Dialog);
   private api = inject(Api);
-  private auth = inject(Auth);
+  readonly auth = inject(Auth);
   private toasts = inject(Toasts);
   readonly mine = new Loader(() => this.api.get<MyMembership>('/memberships/mine'));
   readonly plans = new Loader(() => this.api.get<MembershipPlan[]>('/memberships'));
@@ -142,6 +143,11 @@ export class MyMembershipPage implements OnInit {
 
   plan(): MembershipPlan | null {
     return planOf(this.mine.data());
+  }
+
+  /** Plates on the card: one for the first plan in the list, two for the next, and so on. */
+  level(): number {
+    return Math.max(0, (this.plans.data() ?? []).findIndex((p) => p._id === this.plan()?._id)) + 1;
   }
 
   ngOnInit(): void {

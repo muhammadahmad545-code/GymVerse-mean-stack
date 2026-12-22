@@ -84,7 +84,7 @@ export function planOf(m: Membership | null | undefined): MembershipPlan | null 
         <section class="grid gap-4 sm:grid-cols-3" aria-label="Quick links">
           @for (q of quick; track q.label) {
             <a [routerLink]="q.path" [queryParams]="q.query" class="card group flex items-center gap-3 p-4 transition hover:-translate-y-0.5 hover:shadow-md">
-              <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-700"><app-icon [name]="q.icon" /></span>
+              <span class="flex h-10 w-10 items-center justify-center rounded-full bg-ink-900 text-white"><app-icon [name]="q.icon" /></span>
               <span class="min-w-0">
                 <span class="block text-sm font-semibold group-hover:text-brand-700">{{ q.label }}</span>
                 <span class="block text-xs text-ink-500">{{ q.count() }}</span>

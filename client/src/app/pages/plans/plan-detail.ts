@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ViewEncapsulation, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ViewEncapsulation, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { Router, RouterLink } from '@angular/router';
 import { Api, errorMessage } from '../../core/api';
@@ -6,6 +6,8 @@ import { Auth } from '../../core/auth';
 import { DietPlan, Exercise, ExercisePlan, Meal } from '../../core/models';
 import { setTitle } from '../../core/titles';
 import { Toasts } from '../../core/toast';
+import { LoadedBar } from '../../shared/plate';
+import { RestTimer } from '../../shared/rest-timer';
 import { Loader, UI } from '../../shared/ui';
 
 type Kind = 'exercise' | 'diet';
@@ -13,7 +15,7 @@ const DAY_NAMES = ['Day 1', 'Day 2', 'Day 3', 'Day 4', 'Day 5', 'Day 6', 'Day 7'
 
 @Component({
   selector: 'app-plan-detail-page',
-  imports: [RouterLink, ...UI],
+  imports: [RouterLink, LoadedBar, RestTimer, ...UI],
   changeDetection: ChangeDetectionStrategy.OnPush,
   // Printing a plan should show only the plan, not the site's header, footer or toasts.
   encapsulation: ViewEncapsulation.None,
@@ -56,6 +58,7 @@ const DAY_NAMES = ['Day 1', 'Day 2', 'Day 3', 'Day 4', 'Day 5', 'Day 6', 'Day 7'
             </a>
             <div class="mt-5 flex flex-wrap items-start justify-between gap-6">
               <div class="max-w-2xl">
+                <app-loaded-bar class="mb-6 w-40 print:hidden" [count]="load()" />
                 <h1 class="display mt-2 text-4xl sm:text-6xl">{{ p.title }}</h1>
                 <p class="mt-5 max-w-xl text-lg text-ink-600">{{ p.summary }}</p>
                 <div class="mt-4 flex flex-wrap gap-1.5">
@@ -98,41 +101,49 @@ const DAY_NAMES = ['Day 1', 'Day 2', 'Day 3', 'Day 4', 'Day 5', 'Day 6', 'Day 7'
 
         <div class="page grid gap-10 py-10 lg:grid-cols-[1fr_20rem] print:block">
           <div class="min-w-0">
-            <!-- Exercise plan: one table per day -->
+            <!-- Exercise plan: one whiteboard per day -->
             @if (exercise()) {
-              <h2 class="display text-2xl">The week</h2>
-              <div class="mt-4 space-y-6">
+              <div class="flex flex-wrap items-end justify-between gap-3">
+                <h2 class="display text-3xl">The week</h2>
+                <p class="text-sm text-ink-600 print:hidden">Tap a circle after each set. The rest timer starts by itself.</p>
+              </div>
+              <div class="mt-5 space-y-8">
                 @for (d of days(); track d.day) {
-                  <div class="table-wrap">
-                    <table class="table">
-                      <caption class="border-b border-ink-100 bg-white px-4 py-3 text-left font-semibold text-ink-900">{{ dayName(d.day) }}</caption>
-                      <thead>
-                        <tr>
-                          <th scope="col">Exercise</th>
-                          <th scope="col" class="w-16 text-center">Sets</th>
-                          <th scope="col" class="w-24 text-center">Reps</th>
-                          <th scope="col" class="w-20 text-center">Rest</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        @for (x of d.exercises; track $index) {
-                          <tr>
-                            <td>
-                              <p class="font-medium text-ink-900">{{ x.name }}</p>
-                              @if (x.notes) {
-                                <p class="mt-0.5 text-xs text-ink-500">{{ x.notes }}</p>
-                              }
-                            </td>
-                            <td class="text-center">{{ x.sets }}</td>
-                            <td class="text-center">{{ x.reps }}</td>
-                            <td class="text-center">{{ rest(x) }}</td>
-                          </tr>
-                        }
-                      </tbody>
-                    </table>
-                  </div>
+                  <section class="whiteboard" [attr.aria-labelledby]="'day-' + d.day">
+                    <div class="flex items-baseline justify-between gap-4 border-b-2 border-ink-900 pb-3">
+                      <h3 [id]="'day-' + d.day" class="display text-2xl">{{ dayName(d.day) }}</h3>
+                      <p class="text-sm text-ink-600 print:hidden">
+                        @if (dayDone(d)) { {{ dayDone(d) }} of {{ daySets(d) }} sets done } @else { {{ daySets(d) }} sets }
+                      </p>
+                    </div>
+                    <ul class="divide-y divide-ink-200">
+                      @for (x of d.exercises; track $index; let i = $index) {
+                        <li class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-4">
+                          <div class="min-w-[11rem] flex-1">
+                            <p class="text-lg font-bold leading-snug tracking-tight">{{ x.name }}</p>
+                            <p class="mt-0.5 text-sm text-ink-600">{{ x.sets }} {{ x.sets === 1 ? 'set' : 'sets' }} of {{ x.reps }}@if (x.restSeconds) {, rest {{ rest(x) }}}</p>
+                            @if (x.notes) {
+                              <p class="mt-0.5 text-sm text-ink-500">{{ x.notes }}</p>
+                            }
+                          </div>
+                          <div class="flex flex-wrap gap-1.5">
+                            @for (n of setList(x); track n) {
+                              <button type="button" class="set-dot" [class.done]="n <= setsDone(d.day, i)" [attr.aria-pressed]="n <= setsDone(d.day, i)" [attr.aria-label]="'Set ' + n + ' of ' + x.name" (click)="tapSet(d.day, i, n, x)">
+                                @if (n <= setsDone(d.day, i)) { <app-icon name="check" [size]="18" [stroke]="3" /> } @else { {{ n }} }
+                              </button>
+                            }
+                          </div>
+                        </li>
+                      }
+                    </ul>
+                    <div class="tray" aria-hidden="true"><i class="bg-plate-red"></i><i class="bg-plate-blue"></i><i class="bg-plate-green"></i><b></b></div>
+                  </section>
                 }
               </div>
+              @if (anySets()) {
+                <button type="button" class="btn-outline btn-sm mt-5 print:hidden" (click)="clearSets()">Clear my ticks</button>
+              }
+              <app-rest-timer />
             }
 
             <!-- Diet plan: meals in time order -->
@@ -189,7 +200,7 @@ const DAY_NAMES = ['Day 1', 'Day 2', 'Day 3', 'Day 4', 'Day 5', 'Day 6', 'Day 7'
               <a [routerLink]="['/trainers', t._id]" class="card-pad group flex items-center gap-4 transition hover:shadow-md print:hidden">
                 <app-avatar [name]="t.user.name" [image]="t.photo || t.user.avatar" [size]="52" />
                 <div class="min-w-0">
-                  <p class="eyebrow">Written by</p>
+                  <p class="text-sm text-ink-600">Written by</p>
                   <p class="mt-1 font-semibold group-hover:text-brand-700">{{ t.user.name }}</p>
                   <p class="line-clamp-2 text-sm text-ink-500">{{ t.headline }}</p>
                 </div>
@@ -226,11 +237,70 @@ export class PlanDetailPage {
   readonly exercise = computed(() => (this.kind() === 'exercise' ? (this.plan.data() as ExercisePlan | null) : null));
   readonly diet = computed(() => (this.kind() === 'diet' ? (this.plan.data() as DietPlan | null) : null));
 
+  /** Harder plans have more on the bar. */
+  readonly load = computed(() => ({ beginner: 1, intermediate: 2, advanced: 3 })[this.plan.data()?.level ?? 'beginner'] ?? 1);
   readonly days = computed(() => {
     const groups = new Map<number, Exercise[]>();
     for (const x of this.exercise()?.exercises || []) groups.set(x.day, [...(groups.get(x.day) || []), x]);
     return [...groups.entries()].sort((a, b) => a[0] - b[0]).map(([day, exercises]) => ({ day, exercises }));
   });
+
+  /** Sets ticked today, kept on this device only. A new day starts clean. */
+  private readonly timer = viewChild(RestTimer);
+  private readonly ticks = signal<Record<string, number>>({});
+  readonly anySets = computed(() => Object.values(this.ticks()).some((n) => n > 0));
+
+  setList(x: Exercise): number[] {
+    return Array.from({ length: Math.max(0, Math.min(12, x.sets)) }, (_, i) => i + 1);
+  }
+
+  setsDone(day: number, i: number): number {
+    return this.ticks()[`${day}.${i}`] ?? 0;
+  }
+
+  daySets(d: { exercises: Exercise[] }): number {
+    return d.exercises.reduce((n, x) => n + this.setList(x).length, 0);
+  }
+
+  dayDone(d: { day: number; exercises: Exercise[] }): number {
+    return d.exercises.reduce((n, _, i) => n + this.setsDone(d.day, i), 0);
+  }
+
+  tapSet(day: number, i: number, n: number, x: Exercise): void {
+    const undo = n <= this.setsDone(day, i);
+    this.ticks.update((t) => ({ ...t, [`${day}.${i}`]: undo ? n - 1 : n }));
+    this.saveSets();
+    if (undo) return;
+    const more = n < this.setList(x).length;
+    const after = this.days().find((d) => d.day === day)?.exercises[i + 1];
+    const next = more ? `${x.name}, set ${n + 1} of ${x.sets}` : after ? `Next: ${after.name}` : '';
+    if (next && x.restSeconds) this.timer()?.start(x.restSeconds, next);
+    else this.timer()?.stop();
+  }
+
+  clearSets(): void {
+    this.ticks.set({});
+    this.timer()?.stop();
+    this.saveSets();
+  }
+
+  private saveSets(): void {
+    try {
+      localStorage.setItem(`gymverse.sets.${this.id()}`, JSON.stringify({ on: new Date().toDateString(), ticks: this.ticks() }));
+    } catch {
+      /* storage blocked: the ticks last until the page closes */
+    }
+  }
+
+  private loadSets(): void {
+    this.ticks.set({});
+    try {
+      const saved = JSON.parse(localStorage.getItem(`gymverse.sets.${this.id()}`) || 'null');
+      if (saved?.on === new Date().toDateString() && saved.ticks) this.ticks.set(saved.ticks);
+    } catch {
+      /* nothing saved */
+    }
+  }
 
   readonly meals = computed<Meal[]>(() => {
     const meals = [...(this.diet()?.meals || [])];
@@ -267,7 +337,10 @@ export class PlanDetailPage {
     effect(() => {
       this.path();
       this.id();
-      untracked(() => this.plan.load());
+      untracked(() => {
+        this.loadSets();
+        this.plan.load();
+      });
     });
     effect(() => {
       const p = this.plan.data();

@@ -5,6 +5,7 @@ import { Gym } from '../../core/gym';
 import { PublicStats } from '../../core/models';
 import { Icon } from '../../shared/icon';
 import { Magnetic, reducedMotion } from '../../shared/motion';
+import { OpenNow } from '../../shared/open-now';
 import { LoadedBar } from '../../shared/plate';
 
 /** Whether this visitor gets the live scene. Decided before the first paint, so the layout never jumps. */
@@ -20,7 +21,7 @@ function wants3d(): boolean {
  */
 @Component({
   selector: 'app-lift-story',
-  imports: [RouterLink, Icon, LoadedBar, Magnetic],
+  imports: [RouterLink, Icon, OpenNow, LoadedBar, Magnetic],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section #root class="lift relative" [class.is-live]="live()">
@@ -53,6 +54,7 @@ function wants3d(): boolean {
             <a routerLink="/programs" class="btn btn-lg text-ink-900 underline decoration-ink-400 underline-offset-8 hover:decoration-ink-900 max-sm:px-3">See programs</a>
           </div>
           <p class="mt-auto hidden items-center gap-6 text-sm text-ink-600 lg:absolute lg:bottom-9 lg:flex">
+            <app-open-now />
             <span>{{ gym.area() }}</span>
             @if (stats()?.reviews) {
               <span class="inline-flex items-center gap-1.5"><app-icon name="star" [size]="15" [filled]="true" class="text-plate-yellow" /> {{ stats()!.averageRating }} from {{ stats()!.reviews }} member reviews</span>

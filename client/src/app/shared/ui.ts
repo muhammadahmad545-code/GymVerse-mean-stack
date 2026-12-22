@@ -89,13 +89,12 @@ export class Loader<T> {
 @Component({
   selector: 'app-spinner',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<span
-    class="inline-block animate-spin rounded-full border-2 border-current border-t-transparent"
-    [style.width.px]="size()"
-    [style.height.px]="size()"
-    role="status"
-    aria-label="Loading"
-  ></span>`,
+  template: `<span class="inline-block animate-spin align-[-0.15em]" [style.width.px]="size()" [style.height.px]="size()" role="status" aria-label="Loading">
+    <svg viewBox="0 0 24 24" class="h-full w-full" aria-hidden="true">
+      <circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="4" stroke-dasharray="15.9 4" />
+      <circle cx="12" cy="12" r="3" fill="currentColor" />
+    </svg>
+  </span>`,
 })
 export class Spinner {
   readonly size = input(18);
@@ -128,12 +127,15 @@ export class SkeletonGrid {
   imports: [Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<div class="card-pad flex flex-col items-center px-6 py-12 text-center">
-    <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-ink-100 text-ink-500">
-      <app-icon [name]="icon()" [size]="22" />
+    <!-- An empty bar with one plate, which carries the icon -->
+    <div class="mb-6 flex items-center" aria-hidden="true">
+      <span class="h-1.5 w-14 bg-ink-300"></span><span class="h-3.5 w-1.5 rounded-sm bg-ink-400"></span>
+      <span class="flex h-16 w-16 items-center justify-center rounded-full border-[5px] border-ink-300 bg-ink-100 text-ink-700"><app-icon [name]="icon()" [size]="24" /></span>
+      <span class="h-3.5 w-1.5 rounded-sm bg-ink-400"></span><span class="h-1.5 w-14 bg-ink-300"></span>
     </div>
-    <h3 class="text-base font-semibold">{{ title() }}</h3>
+    <h3 class="text-xl font-bold tracking-tight">{{ title() }}</h3>
     @if (text()) {
-      <p class="mt-1 max-w-md text-sm text-ink-500">{{ text() }}</p>
+      <p class="mt-1.5 max-w-md text-ink-600">{{ text() }}</p>
     }
     <div class="mt-5 flex flex-wrap justify-center gap-2"><ng-content /></div>
   </div>`,

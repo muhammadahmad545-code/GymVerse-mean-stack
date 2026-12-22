@@ -49,7 +49,7 @@ Chart.register(BarController, BarElement, CategoryScale, LinearScale, Tooltip);
               @for (item of attention(); track item.link) {
                 <li>
                   <a [routerLink]="item.link" class="flex items-center gap-3 rounded-xl border border-ink-200 px-4 py-3 transition hover:border-brand-300 hover:bg-brand-50/40">
-                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-700"><app-icon [name]="item.icon" [size]="17" /></span>
+                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ink-900 text-white"><app-icon [name]="item.icon" [size]="17" /></span>
                     <span class="flex-1 text-sm text-ink-700">{{ item.text }}</span>
                     <span class="display text-xl text-ink-900">{{ item.count }}</span>
                     <app-icon name="chevron-right" [size]="16" class="text-ink-500" />

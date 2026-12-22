@@ -66,6 +66,13 @@ const MAX_ROWS = 7;
             </div>
             <button type="button" class="btn-dark btn-sm" [disabled]="hours().length >= maxRows" (click)="addRow()"><app-icon name="plus" [size]="14" /> Add row</button>
           </div>
+          <div class="mt-4 max-w-xs">
+            <label class="label" for="set-zone">Time zone</label>
+            <select id="set-zone" name="timezone" class="input" [ngModel]="timezone()" (ngModelChange)="timezone.set($event)">
+              @for (z of zones(); track z) { <option [value]="z">{{ z.replaceAll('_', ' ') }}</option> }
+            </select>
+            @if (errors()['timezone']) { <p class="field-error">{{ errors()['timezone'] }}</p> } @else { <p class="hint">Used for the "Open now" sign.</p> }
+          </div>
           @if (errors()['hours']) { <p class="field-error mt-3">{{ errors()['hours'] }}</p> }
           <div class="mt-4 space-y-5 sm:space-y-3">
             @for (h of hours(); track $index; let i = $index) {
@@ -144,6 +151,8 @@ export class AdminSettingsPage {
   readonly city = signal(this.start.city);
   readonly area = signal(this.start.area);
   readonly hours = signal<OpeningHours[]>(this.start.hours.map((h) => ({ ...h })));
+  readonly timezone = signal(this.start.timezone || 'Asia/Karachi');
+  readonly zones = computed(() => [...new Set([...(Intl.supportedValuesOf?.('timeZone') ?? []), this.timezone()])].sort());
   readonly lat = signal<number | string>(this.start.map.lat);
   readonly lng = signal<number | string>(this.start.map.lng);
   /** The form only shows once the saved values arrive, so built-in defaults can never be saved over them. */
@@ -171,6 +180,7 @@ export class AdminSettingsPage {
     this.city.set(s.city);
     this.area.set(s.area);
     this.hours.set(s.hours.map((h) => ({ ...h })));
+    this.timezone.set(s.timezone || 'Asia/Karachi');
     this.lat.set(s.map.lat);
     this.lng.set(s.map.lng);
   }
@@ -226,6 +236,7 @@ export class AdminSettingsPage {
       area: this.area().trim(),
       hours: this.hours().map((h) => ({ days: h.days.trim(), time: h.time.trim() })),
       map: { lat: Number(this.lat()), lng: Number(this.lng()) },
+      timezone: this.timezone(),
     };
     this.saving.set(true);
     this.api.put<SiteSettings>('/settings', body).subscribe({

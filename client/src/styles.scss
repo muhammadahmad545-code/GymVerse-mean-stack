@@ -406,3 +406,79 @@
 @media (min-width: 1024px) { .auth-plate { display: block; } .auth-plate ~ * { margin-left: auto; margin-right: 4rem; } }
 @media (prefers-reduced-motion: reduce) { .roll-in-now { animation: none; } }
 @media (max-width: 1279px) { .menu-open { overflow: hidden; } }
+
+/* ---------- Gym equipment ---------- */
+.rack-bell > :not(:first-child) { transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1); }
+.rack-bell:hover > :not(:first-child) { transform: translateY(-9px); }
+.stack-move { transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1); }
+
+.round-btn {
+  @apply inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-ink-300 bg-white text-ink-900 transition;
+  @apply hover:border-ink-900 active:scale-95 disabled:opacity-40;
+}
+/* The slider is a bar; its handle is a plate seen edge-on. */
+.weight-slider {
+  appearance: none;
+  min-width: 0;
+  flex: 1;
+  height: 48px;
+  background: linear-gradient(#17191a, #17191a) left / var(--fill, 0%) 6px no-repeat, linear-gradient(#c4c9c8, #c4c9c8) center / 100% 6px no-repeat;
+  cursor: grab;
+}
+.weight-slider:active { cursor: grabbing; }
+.weight-slider::-webkit-slider-thumb { appearance: none; width: 18px; height: 46px; border: 0; border-radius: 5px; background: linear-gradient(90deg, #cf2318 70%, #b51c12 70%); }
+.weight-slider::-moz-range-thumb { width: 18px; height: 46px; border: 0; border-radius: 5px; background: linear-gradient(90deg, #cf2318 70%, #b51c12 70%); }
+
+.platform-stage { position: relative; overflow: hidden; padding: 0 0 4.5rem; }
+.platform { position: absolute; inset: auto 0 0; height: 8.5rem; perspective: 520px; perspective-origin: 50% -60%; overflow: hidden; }
+.platform::before { content: ''; position: absolute; inset: 0; background: #1d2022 url('./assets/images/rubber.svg') 0 0 / 360px; }
+/* Oak boards between two rubber mats, laid flat in perspective. */
+.platform > span {
+  position: absolute;
+  inset: 0 26% -10%;
+  transform: rotateX(38deg);
+  transform-origin: 50% 0;
+  background:
+    repeating-linear-gradient(90deg, rgb(74 44 16 / 0.55) 0 1.5px, transparent 1.5px 58px),
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.07) 0 58px, rgb(90 50 15 / 0.08) 58px 116px, transparent 116px 174px),
+    linear-gradient(#b98650, #cf9d66);
+}
+.platform-bar { position: relative; display: block; width: min(100% - 2rem, 78rem); height: auto; margin-inline: auto; filter: drop-shadow(0 14px 7px rgb(15 17 18 / 0.28)); }
+@media (max-width: 767px) {
+  /* Phones: one end of the bar, large enough to read the plates. */
+  .platform-bar { width: 200%; margin-left: -107%; }
+  .platform > span { inset-inline: -30% 34%; }
+}
+.plate-on { animation: plate-on 0.55s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+@keyframes plate-on { from { opacity: 0; transform: translateX(var(--from)); } }
+.collar { transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1); }
+@media (prefers-reduced-motion: reduce) {
+  .plate-on { animation: none; }
+  .collar, .stack-move, .rack-bell > * { transition: none !important; }
+}
+
+/* A gym whiteboard: aluminium frame, and a tray with markers and an eraser. */
+.whiteboard {
+  position: relative;
+  padding: 1.25rem 1.25rem 2.25rem;
+  border: 7px solid #c9cdcf;
+  border-radius: 6px;
+  background: linear-gradient(115deg, #fff 40%, #f7f8f8 47%, #fff 54%);
+  box-shadow: inset 0 0 0 1px #99a1a3, 0 0 0 1px #99a1a3;
+  break-inside: avoid;
+}
+@media (min-width: 640px) { .whiteboard { padding: 1.5rem 1.75rem 2.25rem; } }
+.tray { position: absolute; right: 1.5rem; bottom: 0; display: flex; align-items: flex-end; gap: 7px; }
+.tray i { width: 46px; height: 8px; border-radius: 2px 4px 4px 2px; box-shadow: inset 14px 0 0 rgb(15 17 18 / 0.75); }
+.tray b { width: 40px; height: 15px; border-radius: 2px; background: linear-gradient(#25292b 65%, #99a1a3 65%); }
+.set-dot {
+  @apply inline-flex h-11 w-11 items-center justify-center rounded-full border-2 border-ink-400 text-sm font-bold text-ink-600 transition;
+  @apply hover:border-ink-900 hover:text-ink-900 active:scale-90;
+}
+.set-dot.done { @apply border-plate-green bg-plate-green text-white; }
+.rest-timer {
+  @apply fixed inset-x-3 bottom-3 z-40 flex items-center gap-4 rounded-xl bg-ink-900 p-3 pr-5 shadow-2xl sm:inset-x-auto sm:right-6 sm:bottom-6 sm:w-80;
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  animation: toast-in 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@media print { .tray { display: none; } }

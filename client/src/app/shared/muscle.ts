@@ -10,7 +10,7 @@ in vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }`;
  */
 const FRAGMENT = `#version 300 es
 precision highp float;
-uniform sampler2D photo; uniform vec2 size, picture, focus, lamp; uniform float time, exposure;
+uniform sampler2D photo; uniform vec2 size, picture, focus, lamp; uniform float time, exposure, detail, murk;
 out vec4 colour;
 float lum(vec3 c){ return dot(c, vec3(.3, .59, .11)); }
 // Measured against a photo 1900 px long, so the small phone version is lit the same way.
@@ -22,7 +22,15 @@ void main(){
   float fit = max(size.x / picture.x, size.y / picture.y) * (1.02 + .012 * sin(time * .55));
   vec2 shown = size / (picture * fit);
   vec2 uv = (1. - shown) * focus + at * shown;
-  vec3 c = texture(photo, uv).rgb * exposure;
+  // The photo minus a softer copy of itself brings the fine skin detail forward.
+  // A photo with camera grain has negative detail, which smooths the grain instead.
+  float near = max(0., log2(1. / fit));
+  vec3 soft = textureLod(photo, uv, near + 1.4).rgb;
+  vec3 c = clamp(soft + (textureLod(photo, uv, near).rgb - soft) * (1. + detail), 0., 1.);
+  // One photo turns blocky in deep shadow, so its shadows use a much softer copy.
+  // Only where everything around is dark too, or the edge of the body would glow.
+  vec3 wash = textureLod(photo, uv, near + 4.5).rgb;
+  c = mix(c, wash, murk * (1. - max(smoothstep(.05, .14, lum(soft)), smoothstep(.045, .085, lum(wash))))) * exposure;
   float l = lum(c);
   vec2 e = 6. * grain() / picture;
   vec2 slope = vec2(high(uv + vec2(e.x, 0.)) - high(uv - vec2(e.x, 0.)), high(uv + vec2(0., e.y)) - high(uv - vec2(0., e.y)));
@@ -33,7 +41,7 @@ void main(){
   vec2 back = (vec2(1.) - lamp - at) * vec2(wide, 1.);
   float rim = pow(max(dot(n, normalize(vec3(back, .1))), 0.), 2.4) / (1. + dot(back, back) * .8);
   c = mix(vec3(l), c, .72);
-  vec3 lit = c * (.34 + 1.5 * key) + vec3(1., .09, .04) * rim * smoothstep(.02, .5, l) * .34;
+  vec3 lit = c * (.34 + 1.5 * key) + vec3(1., .09, .04) * rim * smoothstep(.02, .5, l) * .13;
   lit += vec3(1., .93, .86) * pow(key, 7.) * smoothstep(.4, .9, l) * .22;
   // Chalk dust drifting through the light.
   for (float i = 1.; i < 4.; i++) {
@@ -42,7 +50,8 @@ void main(){
     vec2 q = fract(g) - .5 - (vec2(hash(id + 3.1), hash(id + 7.7)) - .5) * .7;
     lit += step(.8, h) * smoothstep(.05, .0, length(q)) * (.05 + .3 * key) * (.6 + .4 * sin(time + h * 40.));
   }
-  colour = vec4(lit, 1.);
+  // Never darker than the page, so the edges of the photo disappear into it.
+  colour = vec4(max(lit, vec3(.043, .047, .051)), 1.);
 }`;
 
 /** A photo of real muscle under a lamp that follows the mouse, and wanders by itself on touch screens. */
@@ -50,20 +59,18 @@ void main(){
   selector: 'app-muscle',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { 'aria-hidden': 'true' },
-  template: `<img #img [src]="'assets/images/muscle-' + photo() + '.webp'" [srcset]="srcset()" [sizes]="sizes()" alt="" [style.object-position]="focus()[0] * 100 + '% ' + focus()[1] * 100 + '%'"
+  template: `<img #img [src]="'assets/images/muscle-' + photo() + '-' + widths()[1] + '.webp'" [srcset]="srcset()" [sizes]="sizes()" alt="" [style.object-position]="focus()[0] * 100 + '% ' + focus()[1] * 100 + '%'"
       [attr.loading]="eager() ? 'eager' : 'lazy'" [attr.fetchpriority]="eager() ? 'high' : null" decoding="async" /><canvas #canvas></canvas>`,
 })
 export class Muscle {
   readonly photo = input.required<'back' | 'arm' | 'curl' | 'legs' | 'grip'>();
   /** Which part stays in view when the frame crops the photo: 0 to 1 across, 0 to 1 down. */
   readonly focus = input<[number, number]>([0.5, 0.5]);
+  /** How wide the photo itself is drawn, which is wider than its frame when the frame is tall. */
   readonly sizes = input('100vw');
   readonly eager = input(false);
-  readonly srcset = computed(() => {
-    const [small, large] = { back: [1100, 1920], arm: [640, 1100], curl: [900, 1600], legs: [640, 1100], grip: [700, 1300] }[this.photo()];
-    const file = `assets/images/muscle-${this.photo()}`;
-    return `${file}-900.webp ${small}w, ${file}.webp ${large}w`;
-  });
+  readonly widths = computed(() => ({ back: [1200, 2000, 3200], curl: [1000, 1700, 2600], arm: [800, 1300, 2000], legs: [800, 1300, 2000], grip: [800, 1300, 2000] })[this.photo()]);
+  readonly srcset = computed(() => this.widths().map((w) => `assets/images/muscle-${this.photo()}-${w}.webp ${w}w`).join(', '));
 
   private readonly host = inject(ElementRef<HTMLElement>).nativeElement as HTMLElement;
   private readonly img = viewChild.required<ElementRef<HTMLImageElement>>('img');
@@ -87,8 +94,12 @@ export class Muscle {
             if (!entry.isIntersecting) return;
             near.disconnect();
             try {
+              // Unpacked away from the main thread, so a large photo never freezes the page.
               await this.img().nativeElement.decode();
-              if (!gone) stop = this.light();
+              const file = await (await fetch(this.img().nativeElement.currentSrc)).blob();
+              const picture = await createImageBitmap(file);
+              if (!gone) stop = this.light(picture);
+              picture.close();
             } catch {
               /* the plain photo stays */
             }
@@ -101,9 +112,8 @@ export class Muscle {
     });
   }
 
-  private light(): () => void {
+  private light(picture: ImageBitmap): () => void {
     const canvas = this.canvas().nativeElement;
-    const img = this.img().nativeElement;
     const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'low-power', failIfMajorPerformanceCaveat: true });
     if (!gl) return () => undefined;
     const program = gl.createProgram()!;
@@ -122,7 +132,7 @@ export class Muscle {
     gl.bindAttribLocation(program, 0, 'p');
     gl.vertexAttribPointer(gl.getAttribLocation(program, 'p'), 2, gl.FLOAT, false, 0, 0);
     gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, picture);
     gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
@@ -131,7 +141,9 @@ export class Muscle {
     const where = { size: at('size'), focus: at('focus'), lamp: at('lamp'), time: at('time') };
     // Pale studio light needs turning down to sit in a dark room.
     gl.uniform1f(at('exposure'), { back: 0.98, arm: 1.12, curl: 0.62, legs: 0.92, grip: 0.74 }[this.photo()]);
-    gl.uniform2f(at('picture'), img.naturalWidth, img.naturalHeight);
+    gl.uniform1f(at('detail'), { back: -0.55, arm: 0.45, curl: 0.3, legs: 0.3, grip: 0.3 }[this.photo()]);
+    gl.uniform1f(at('murk'), this.photo() === 'arm' ? 1 : 0);
+    gl.uniform2f(at('picture'), picture.width, picture.height);
 
     let frame = 0;
     let last = 0;
@@ -139,7 +151,7 @@ export class Muscle {
     let mouse: [number, number] | null = null;
     const lamp: [number, number] = [0.8, 0.1];
     const resize = () => {
-      const scale = Math.min(devicePixelRatio || 1, 1.5);
+      const scale = Math.min(devicePixelRatio || 1, 2);
       canvas.width = Math.max(1, Math.round(this.host.clientWidth * scale));
       canvas.height = Math.max(1, Math.round(this.host.clientHeight * scale));
       gl.viewport(0, 0, canvas.width, canvas.height);

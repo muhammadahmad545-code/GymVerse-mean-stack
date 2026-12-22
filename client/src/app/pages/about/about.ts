@@ -14,7 +14,7 @@ import { Loader, UI } from '../../shared/ui';
   template: `
     <!-- Intro -->
     <section class="relative isolate overflow-hidden bg-ink-950 text-white">
-      <picture><source type="image/webp" srcset="assets/images/cta-800.webp 800w, assets/images/cta.webp 1600w" sizes="100vw" /><img src="assets/images/cta.jpg" alt="" class="absolute inset-0 -z-10 h-full w-full object-cover opacity-50" /></picture>
+      <picture><source type="image/webp" srcset="assets/images/cta-1000.webp 1000w, assets/images/cta.webp 1600w" sizes="100vw" /><img src="assets/images/cta.jpg" alt="" class="absolute inset-0 -z-10 h-full w-full object-cover opacity-50" /></picture>
       <div class="absolute inset-0 -z-10 bg-gradient-to-r from-ink-950 via-ink-950/70 to-transparent"></div>
       <div class="page py-24 sm:py-40">
         <h1 class="display max-w-4xl text-4xl text-white sm:text-7xl">{{ gym.tagline() }}</h1>

@@ -7,6 +7,8 @@ test('the plate calculator loads the right plates', async ({ page }) => {
   await slider.fill('142.5');
   await expect(page.getByRole('img', { name: 'A 20 kg bar loaded to 142.5 kg. Each side: 25, 25, 10, 1.25 kg' })).toBeVisible();
   await page.getByRole('radio', { name: '15 kg bar' }).click();
+  // The slider refuses 15 until its lower limit has moved down from the 20 kg bar.
+  await expect(slider).toHaveAttribute('min', '15');
   await slider.fill('15');
   await expect(page.getByText('Just the bar')).toBeVisible();
   await expect(page.getByRole('button', { name: '2.5 kg less' })).toBeDisabled();

@@ -15,7 +15,7 @@ import { OpenNow } from '../../shared/open-now';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="flex-hero relative isolate flex overflow-hidden bg-ink-50">
-      <div class="flex-photo"><app-muscle class="h-full w-full" photo="back" [focus]="[0.32, 0.3]" [eager]="true" /></div>
+      <div class="flex-photo"><app-muscle class="h-full w-full" photo="back" [focus]="[0.32, 0.3]" [eager]="true" sizes="(min-width: 1024px) max(69vw, 210vh), max(67vw, 78vh)" /></div>
       <div class="page relative flex flex-col justify-end pb-10 pt-[46svh] lg:justify-center lg:pb-24 lg:pt-10">
           <h1 class="display text-[clamp(2.7rem,12.5vw,4.5rem)] leading-[0.95] text-white lg:text-[clamp(4rem,7.6vw,8.5rem)]">
             <span class="line"><span>Lift more</span></span>

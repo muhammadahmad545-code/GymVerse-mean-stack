@@ -24,7 +24,7 @@ import { LiftStory } from './lift-story';
       <div class="goals">
         @for (g of goals; track g.category) {
           <a class="goal" routerLink="/programs" [queryParams]="{ category: g.category }">
-            <app-muscle [photo]="g.photo" [focus]="g.focus" sizes="(min-width: 768px) 50vw, 100vw" />
+            <app-muscle [photo]="g.photo" [focus]="g.focus" [sizes]="g.photo === 'curl' ? '(min-width: 768px) max(40vw, 125vh), 130vw' : '(min-width: 768px) 42vw, 105vw'" />
             <span class="block w-full p-6 sm:p-8">
               <span class="display block text-4xl lg:text-5xl">{{ g.title }}</span>
               <span class="mt-3 flex items-center gap-2 text-ink-300">{{ g.text }} <app-icon name="arrow-right" [size]="18" class="shrink-0 text-brand-400" /></span>
@@ -170,7 +170,7 @@ import { LiftStory } from './lift-story';
     <!-- For coaches -->
     <section class="bg-white" aria-labelledby="coach-title">
       <div class="widen relative isolate flex min-h-[85vh] items-end overflow-hidden bg-ink-950 text-white">
-        <picture><source type="image/webp" srcset="assets/images/hero-800.webp 800w, assets/images/hero.webp 1920w" sizes="100vw" /><img src="assets/images/hero.jpg" alt="" class="drift absolute inset-x-0 -top-[10%] -z-10 h-[120%] w-full object-cover object-[60%_center]" loading="lazy" /></picture>
+        <picture><source type="image/webp" srcset="assets/images/hero-1000.webp 1000w, assets/images/hero.webp 1920w" sizes="100vw" /><img src="assets/images/hero.jpg" alt="" class="drift absolute inset-x-0 -top-[10%] -z-10 h-[120%] w-full object-cover object-[60%_center]" loading="lazy" /></picture>
         <div class="absolute inset-0 -z-10 bg-gradient-to-t from-ink-950/90 via-ink-950/30 to-transparent"></div>
         <div class="page flex flex-wrap items-end justify-between gap-8 pb-14 sm:pb-20">
           <div class="max-w-2xl">

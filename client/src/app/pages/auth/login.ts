@@ -20,7 +20,7 @@ export function safeNext(next: string | null | undefined): string | null {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="auth-stage page flex justify-center py-12 sm:py-16">
-      <app-muscle class="auth-photo" photo="arm" [focus]="[0.7, 0.6]" sizes="52vw" />
+      <app-muscle class="auth-photo" photo="arm" [focus]="[0.7, 0.6]" sizes="max(52vw, 70vh)" />
       <div class="w-full max-w-md space-y-6">
         <form class="card-pad" (ngSubmit)="submit()" novalidate>
           <h1 class="display mt-2 text-3xl">Sign in</h1>

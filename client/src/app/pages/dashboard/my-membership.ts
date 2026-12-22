@@ -27,7 +27,7 @@ import { Dialog } from '../../shared/dialog';
         <section class="card-pad">
           <div class="grid items-center gap-8 lg:grid-cols-[25rem_1fr] lg:gap-12">
             <div class="bg-rubber flex aspect-[1.586] max-w-md flex-col justify-between overflow-hidden rounded-2xl p-5 shadow-lift ring-1 ring-inset ring-white/15 sm:p-6">
-              <app-muscle class="fade-left !absolute inset-y-0 right-0 -z-10 w-3/4 opacity-50" photo="back" [focus]="[0.4, 0.5]" sizes="20rem" />
+              <app-muscle class="fade-left !absolute inset-y-0 right-0 -z-10 w-3/4 opacity-50" photo="back" [focus]="[0.4, 0.5]" sizes="30rem" />
               <div class="flex items-start justify-between gap-4 text-white">
                 <app-logo />
                 <span class="badge bg-plate-green font-semibold text-white">Active</span>

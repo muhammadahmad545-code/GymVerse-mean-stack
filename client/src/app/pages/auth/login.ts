@@ -6,7 +6,7 @@ import { Auth } from '../../core/auth';
 import { Role } from '../../core/models';
 import { Toasts } from '../../core/toast';
 import { Icon } from '../../shared/icon';
-import { Muscle } from '../../shared/muscle';
+import { Shot, Sparks } from '../../shared/scenery';
 import { Spinner } from '../../shared/ui';
 
 /** A `next` address is followed only if it is a path on this site. */
@@ -16,11 +16,11 @@ export function safeNext(next: string | null | undefined): string | null {
 
 @Component({
   selector: 'app-login-page',
-  imports: [Muscle, FormsModule, RouterLink, Icon, Spinner],
+  imports: [Shot, Sparks, FormsModule, RouterLink, Icon, Spinner],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="auth-stage page flex justify-center py-12 sm:py-16">
-      <app-muscle class="auth-photo" photo="arm" [focus]="[0.7, 0.6]" sizes="max(52vw, 70vh)" />
+      <div class="auth-photo"><app-shot class="h-full w-full" name="bar" at="50% 45%" sizes="max(52vw, 90vh)" /><app-sparks /></div>
       <div class="w-full max-w-md space-y-6">
         <form class="card-pad" (ngSubmit)="submit()" novalidate>
           <h1 class="display mt-2 text-3xl">Sign in</h1>

@@ -6,7 +6,7 @@ import { Auth } from '../../core/auth';
 import { GOALS } from '../../core/labels';
 import { Toasts } from '../../core/toast';
 import { Icon } from '../../shared/icon';
-import { Muscle } from '../../shared/muscle';
+import { Shot, Sparks } from '../../shared/scenery';
 import { LabelPipe, Spinner } from '../../shared/ui';
 import { safeNext } from './login';
 
@@ -14,11 +14,11 @@ type CodeCheck = { state: 'idle' | 'checking' | 'valid' | 'invalid'; firstName?:
 
 @Component({
   selector: 'app-register-page',
-  imports: [Muscle, FormsModule, RouterLink, Icon, Spinner, LabelPipe],
+  imports: [Shot, Sparks, FormsModule, RouterLink, Icon, Spinner, LabelPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="auth-stage page flex justify-center py-12 sm:py-16">
-      <app-muscle class="auth-photo" photo="lats" [focus]="[0.48, 0]" sizes="max(52vw, 157vh)" />
+      <div class="auth-photo"><app-shot class="h-full w-full" name="arm" at="20% 40%" sizes="max(52vw, 90vh)" /><app-sparks /></div>
       <form class="card-pad w-full max-w-lg" (ngSubmit)="submit()" novalidate>
         <h1 class="display mt-2 text-3xl">Create your account</h1>
         <p class="mt-2 text-sm text-ink-600">Follow programs, save plans and message trainers. Choose a membership whenever you are ready.</p>

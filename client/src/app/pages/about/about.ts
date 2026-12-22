@@ -5,17 +5,17 @@ import { Api } from '../../core/api';
 import { Auth } from '../../core/auth';
 import { Gym } from '../../core/gym';
 import { PublicStats } from '../../core/models';
-import { Muscle } from '../../shared/muscle';
+import { Shot } from '../../shared/scenery';
 import { Loader, UI } from '../../shared/ui';
 
 @Component({
   selector: 'app-about-page',
-  imports: [RouterLink, DecimalPipe, Muscle, ...UI],
+  imports: [RouterLink, DecimalPipe, Shot, ...UI],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <!-- Intro -->
     <section class="relative isolate overflow-hidden bg-ink-950 text-white">
-      <app-muscle class="fade-left !absolute inset-y-0 right-0 -z-10 w-full opacity-40 lg:w-3/5 lg:opacity-100" photo="front" [focus]="[0.32, 0.3]" [eager]="true" sizes="(min-width: 1024px) max(60vw, 60rem), 60rem" />
+      <app-shot class="fade-left !absolute inset-y-0 right-0 -z-10 w-full opacity-40 lg:w-1/2 lg:opacity-100" name="arm" at="0% 35%" [eager]="true" sizes="(min-width: 1024px) 60vw, 100vw" />
       <div class="page py-24 sm:py-40">
         <h1 class="display max-w-4xl text-4xl text-white sm:text-7xl">{{ gym.tagline() }}</h1>
         <p class="mt-6 max-w-2xl text-lg text-ink-300">

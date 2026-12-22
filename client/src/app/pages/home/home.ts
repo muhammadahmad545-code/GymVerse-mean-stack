@@ -4,30 +4,30 @@ import { Api } from '../../core/api';
 import { MembershipPlan, PublicStats } from '../../core/models';
 import { Icon } from '../../shared/icon';
 import { Reveal } from '../../shared/motion';
-import { Muscle } from '../../shared/muscle';
-import { PlateCalculator } from '../../shared/plate-calculator';
 import { LoadedBar, Plate, plateColor } from '../../shared/plate';
+import { Shot, ShotName, Sparks } from '../../shared/scenery';
 import { ErrorBox, LabelPipe, Loader, MoneyPipe, SkeletonGrid, Stars } from '../../shared/ui';
 import { FlexHero } from './flex-hero';
 import { LiftStory } from './lift-story';
 
 @Component({
   selector: 'app-home-page',
-  imports: [FlexHero, LiftStory, Muscle, PlateCalculator, Reveal, RouterLink, Icon, Plate, LoadedBar, Stars, SkeletonGrid, ErrorBox, LabelPipe, MoneyPipe],
+  imports: [FlexHero, LiftStory, Reveal, Shot, Sparks, RouterLink, Icon, Plate, LoadedBar, Stars, SkeletonGrid, ErrorBox, LabelPipe, MoneyPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-flex-hero [stats]="stats.data()" />
 
-    <!-- Goals: three bodies, three kinds of training -->
+    <!-- Goals: pick a kind of training, land on its programs -->
     <section aria-labelledby="goals-title">
       <h2 id="goals-title" class="display page pb-10 pt-16 text-4xl sm:pb-14 sm:pt-24 sm:text-6xl">What are you training for?</h2>
       <div class="goals">
         @for (g of goals; track g.category) {
-          <a class="goal" routerLink="/programs" [queryParams]="{ category: g.category }">
-            <app-muscle [photo]="g.photo" [focus]="g.focus" [sizes]="g.photo === 'curl' ? '(min-width: 768px) max(40vw, 125vh), 130vw' : '(min-width: 768px) 42vw, 105vw'" />
-            <span class="block w-full p-6 sm:p-8">
-              <span class="display block text-4xl lg:text-5xl">{{ g.title }}</span>
-              <span class="mt-3 flex items-center gap-2 text-ink-300">{{ g.text }} <app-icon name="arrow-right" [size]="18" class="shrink-0 text-brand-400" /></span>
+          <a class="goal" [class]="'goal-' + g.sparks" routerLink="/programs" [queryParams]="{ category: g.category }">
+            <app-shot [name]="g.shot" [at]="g.at" sizes="(min-width: 768px) max(36vw, 76vh), 104vw" />
+            <app-sparks [kind]="g.sparks" [amount]="10" />
+            <span class="goal-words block w-full p-6 sm:p-8">
+              <span class="display block text-5xl lg:text-6xl">{{ g.title }}</span>
+              <span class="mt-3 flex items-center gap-2 text-ink-200">{{ g.text }} <app-icon name="arrow-right" [size]="18" class="goal-arrow shrink-0" /></span>
             </span>
           </a>
         }
@@ -99,19 +99,11 @@ import { LiftStory } from './lift-story';
       </div>
     </section>
 
-    <!-- Plate calculator -->
-    <section class="overflow-hidden py-20 sm:py-32" aria-labelledby="calc-title">
-      <div class="page mb-12 sm:mb-16">
-        <h2 id="calc-title" class="display max-w-3xl text-4xl sm:text-6xl">What goes on the bar?</h2>
-        <p class="mt-5 max-w-lg text-lg text-ink-600">Pick a weight. We load the plates and work out your warm-up, so you can stop doing maths between sets.</p>
-      </div>
-      <app-plate-calculator />
-    </section>
-
     <!-- Reviews -->
     @if (stats.data(); as s) {
       @if (s.testimonials.length) {
-        <section class="page py-20 sm:py-32" aria-labelledby="reviews-title">
+        <section class="page relative isolate py-20 sm:py-32" aria-labelledby="reviews-title">
+          <app-sparks class="-z-[1]" kind="chalk" [amount]="4" />
           <h2 id="reviews-title" class="sr-only">What members say</h2>
           <div class="grid gap-12 lg:grid-cols-[1fr_2.1fr] lg:gap-16">
             <div>
@@ -140,7 +132,8 @@ import { LiftStory } from './lift-story';
     }
 
     <!-- Memberships: more on the bar with each plan -->
-    <section class="bg-white py-20 sm:py-32" aria-labelledby="plans-title">
+    <section class="relative isolate overflow-hidden bg-white py-20 sm:py-32" aria-labelledby="plans-title">
+      <app-sparks class="-z-[1]" [amount]="3" />
       <div class="page">
         <h2 id="plans-title" class="display max-w-3xl text-4xl sm:text-6xl">Join online, pay at the front desk</h2>
         <p class="mt-5 max-w-lg text-lg text-ink-600">You pay in person on your first visit, so no card details are ever taken here.</p>
@@ -188,10 +181,10 @@ export class HomePage implements OnInit {
   readonly stats = new Loader(() => this.api.get<PublicStats>('/stats'));
   readonly plans = new Loader(() => this.api.get<MembershipPlan[]>('/memberships'));
   readonly color = plateColor;
-  readonly goals: { title: string; text: string; category: string; photo: 'arm' | 'curl' | 'legs'; focus: [number, number] }[] = [
-    { title: 'Strength', text: 'Lift heavier, week by week', category: 'strength', photo: 'arm', focus: [0.75, 0.6] },
-    { title: 'Muscle', text: 'Add size where you want it', category: 'muscle-gain', photo: 'curl', focus: [0.5, 0.5] },
-    { title: 'Lean', text: 'Drop fat, keep the muscle', category: 'weight-loss', photo: 'legs', focus: [0.8, 0.4] },
+  readonly goals: { title: string; text: string; category: string; shot: ShotName; at: string; sparks: 'fire' | 'gold' | 'parrot' }[] = [
+    { title: 'Strength', text: 'Lift heavier, week by week', category: 'strength', shot: 'bar', at: '50% 45%', sparks: 'fire' },
+    { title: 'Muscle', text: 'Add size where you want it', category: 'muscle-gain', shot: 'arm', at: '0% 25%', sparks: 'gold' },
+    { title: 'Lean', text: 'Drop fat, keep the muscle', category: 'weight-loss', shot: 'bells', at: '50% 55%', sparks: 'parrot' },
   ];
 
   ngOnInit(): void {

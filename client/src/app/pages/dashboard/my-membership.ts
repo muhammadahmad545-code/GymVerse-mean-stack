@@ -6,7 +6,7 @@ import { Auth } from '../../core/auth';
 import { Membership, MembershipPlan } from '../../core/models';
 import { Toasts } from '../../core/toast';
 import { Logo } from '../../layout/logo';
-import { Muscle } from '../../shared/muscle';
+import { Shot } from '../../shared/scenery';
 import { LoadedBar } from '../../shared/plate';
 import { Icon } from '../../shared/icon';
 import { ErrorBox, Loader, MoneyPipe, SkeletonGrid, Spinner } from '../../shared/ui';
@@ -15,7 +15,7 @@ import { Dialog } from '../../shared/dialog';
 
 @Component({
   selector: 'app-my-membership-page',
-  imports: [RouterLink, DatePipe, Icon, Logo, LoadedBar, Muscle, ErrorBox, SkeletonGrid, Spinner, MoneyPipe],
+  imports: [RouterLink, DatePipe, Icon, Logo, LoadedBar, Shot, ErrorBox, SkeletonGrid, Spinner, MoneyPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (mine.loading()) {
@@ -27,7 +27,7 @@ import { Dialog } from '../../shared/dialog';
         <section class="card-pad">
           <div class="grid items-center gap-8 lg:grid-cols-[25rem_1fr] lg:gap-12">
             <div class="bg-rubber flex aspect-[1.586] max-w-md flex-col justify-between overflow-hidden rounded-2xl p-5 shadow-lift ring-1 ring-inset ring-white/15 sm:p-6">
-              <app-muscle class="fade-left !absolute inset-y-0 right-0 -z-10 w-3/4 opacity-50" photo="back" [focus]="[0.4, 0.5]" sizes="30rem" />
+              <app-shot class="fade-left !absolute inset-y-0 right-0 -z-10 w-3/4 opacity-60" name="bar" at="50% 45%" sizes="20rem" />
               <div class="flex items-start justify-between gap-4 text-white">
                 <app-logo />
                 <span class="badge bg-plate-green font-semibold text-white">Active</span>

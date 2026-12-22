@@ -482,7 +482,7 @@ export class BarbellScene {
       c.fillStyle = spec.ink;
       c.textAlign = 'center';
       c.textBaseline = 'middle';
-      c.font = '800 expanded 158px Archivo, Arial, sans-serif';
+      c.font = '800 expanded 158px Saira, Arial, sans-serif';
       const arc = (text: string, middle: number, flip: boolean) => {
         const r = size * 0.371;
         const widths = [...text].map((ch) => c.measureText(ch).width + 7);

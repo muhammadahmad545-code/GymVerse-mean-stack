@@ -5,22 +5,26 @@ import { Gym } from '../../core/gym';
 import { PublicStats } from '../../core/models';
 import { Icon } from '../../shared/icon';
 import { Magnetic } from '../../shared/motion';
-import { Muscle } from '../../shared/muscle';
 import { OpenNow } from '../../shared/open-now';
+import { Shot, Sparks } from '../../shared/scenery';
 
-/** The first screen: a bodybuilder's back under a lamp that follows the mouse. */
+/** The first screen: the gym floor as its lights flicker on, with sparks in the air. */
 @Component({
   selector: 'app-flex-hero',
-  imports: [RouterLink, Icon, Magnetic, Muscle, OpenNow],
+  imports: [RouterLink, Icon, Magnetic, OpenNow, Shot, Sparks],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="flex-hero relative isolate flex overflow-hidden bg-ink-50">
-      <div class="flex-photo"><app-muscle class="h-full w-full" photo="lats" [focus]="[0.5, 0]" [eager]="true" sizes="(min-width: 1024px) max(69vw, 157vh), max(70vw, 62vh)" /></div>
+      <div class="flex-photo">
+        <img class="lights-off" src="assets/images/gym-floor-off.webp" alt="" />
+        <app-shot class="lights-on" name="floor" [eager]="true" sizes="(min-width: 1024px) max(69vw, 149vh), max(100vw, 86vh)" />
+      </div>
+      <app-sparks class="-z-[1]" [amount]="7" />
       <div class="page relative flex flex-col justify-end pb-10 pt-[46svh] lg:justify-center lg:pb-24 lg:pt-10">
-          <h1 class="display text-[clamp(2.7rem,12.5vw,4.5rem)] leading-[0.95] text-white lg:text-[clamp(4rem,7.6vw,8.5rem)]">
+          <h1 class="display text-[clamp(2.7rem,12.5vw,4.5rem)] leading-[0.95] text-white lg:text-[clamp(4.5rem,8.6vw,10rem)]">
             <span class="line"><span>Lift more</span></span>
             <span class="line"><span style="animation-delay: 90ms">than last</span></span>
-            <span class="line"><span style="animation-delay: 180ms"class="text-brand-500">week.</span></span>
+            <span class="line"><span style="animation-delay: 180ms" class="text-brand-500">week.</span></span>
           </h1>
           <p class="mt-5 max-w-md animate-fade-up text-base text-ink-700 sm:mt-7 sm:text-lg" style="animation-delay: 260ms">
             Programs written by our trainers, every session ticked off, and a coach you can message.

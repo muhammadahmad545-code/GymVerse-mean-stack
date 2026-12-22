@@ -48,37 +48,56 @@
   .page {
     @apply mx-auto w-full max-w-page px-4 sm:px-6 lg:px-8;
   }
-  /* Wide, heavy lettering, like the raised text on a bumper plate. */
+  /* Tight, heavy capitals, like a competition scoreboard. */
   .display {
     @apply font-display;
     font-weight: 800;
-    font-stretch: 116%;
-    letter-spacing: -0.035em;
-    line-height: 1.04;
+    font-stretch: 75%;
+    letter-spacing: -0.012em;
+    line-height: 0.98;
+    text-transform: uppercase;
     text-wrap: balance;
   }
   /* Narrow, heavy numerals and labels: the other end of the same typeface. */
   .narrow {
-    font-weight: 700;
-    font-stretch: 72%;
+    @apply font-display;
+    font-weight: 800;
+    font-stretch: 62%;
     letter-spacing: -0.005em;
   }
   .plate-text {
-    font-family: 'Archivo', sans-serif;
+    font-family: 'Saira', sans-serif;
     font-weight: 850;
-    font-stretch: 112%;
+    font-stretch: 100%;
     letter-spacing: 0.02em;
     text-transform: uppercase;
   }
   .eyebrow {
     @apply text-sm font-semibold text-brand-700;
   }
-  /* Rubber gym flooring: black crumb with coloured flecks. The site's dark surface. */
+  /* The site's dark surface: chalk and sparks float up through it, in two layers at two speeds. */
   .bg-rubber {
     @apply relative isolate text-white;
-    background-color: #121415;
-    background-image: url('./assets/images/rubber.svg');
-    background-size: 360px;
+    overflow: clip;
+    background-color: #101213;
+  }
+  .bg-rubber:not(.menu-in)::before,
+  .bg-rubber:not(.menu-in)::after,
+  .auth-stage::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 -640px;
+    pointer-events: none;
+    background: url('./assets/images/specks.svg') 0 0 / 640px;
+    animation: float-up 56s linear infinite;
+  }
+  .bg-rubber:not(.menu-in)::after {
+    inset: 0 0 -910px;
+    background-position: 210px 90px;
+    background-size: 910px;
+    opacity: 0.6;
+    animation: float-far 120s linear infinite;
   }
 
   .btn {
@@ -223,8 +242,9 @@
     position: absolute;
     z-index: -2;
     inset: 0 calc(50% - 50vw);
-    background: #0f1112 url('./assets/images/rubber.svg') 0 0 / 360px;
+    background: #0c0e0f;
   }
+  .auth-stage::after { inset: 0 calc(50% - 50vw) -640px; }
   .auth-stage > .eyebrow,
   .auth-stage .text-on-dark {
     @apply text-white;
@@ -236,6 +256,9 @@
 }
 
 /* Motion */
+@keyframes float-up { to { transform: translateY(-640px); } }
+@keyframes float-far { to { transform: translateY(-910px); } }
+@media (prefers-reduced-motion: reduce) { .bg-rubber::before, .bg-rubber::after, .auth-stage::after { animation: none !important; } }
 @layer components {
   .reveal {
     opacity: 0;
@@ -363,7 +386,7 @@
 /* The dark layer sits behind the bar, so the steel stays lit when the room goes dark. */
 .lift.is-live .lift-stage canvas { z-index: 1; }
 /* Every part is a bit taller than the screen, and its words hold still while it passes. */
-.lift.is-live .lift-panel { height: calc(var(--stage) * 1.35); overflow: clip; }
+.lift.is-live .lift-panel { height: calc(var(--stage) * 1.08); overflow: clip; }
 .lift.is-live .lift-hero, .lift.is-live .lift-copy { position: sticky; top: 4rem; height: var(--stage); }
 .lift.is-live .lift-finale { background: none; padding-bottom: 0; height: var(--stage); }
 .lift.is-live .lift-copy {
@@ -388,16 +411,16 @@
 .reveal.roll-in { opacity: 0; transform: translateX(-85%) rotate(-210deg); }
 .reveal.roll-in.is-visible { opacity: 1; transform: none; transition-duration: 0.3s, 1.25s; }
 
-/* Coach names use the width axis of the typeface: narrow at rest, wide when reached for. */
-.name {
-  font-weight: 800;
-  font-stretch: 88%;
-  letter-spacing: -0.035em;
-  transition: font-stretch 0.6s cubic-bezier(0.16, 1, 0.3, 1), color 0.3s;
+.name { @apply font-display; font-weight: 800; font-stretch: 75%; letter-spacing: -0.015em; text-transform: uppercase; }
+/* Coach rows: the name slides over as a red light runs along the row. Transforms only, so it stays smooth. */
+.name-row { position: relative; }
+.name-row::before { content: ''; position: absolute; z-index: -1; inset: 0 -12vw; background: linear-gradient(90deg, transparent, rgb(212 23 13 / 0.4) 22%, transparent 75%); opacity: 0; transform: translateX(-12%); transition: opacity 0.5s, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+.name-row .name { transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+@media (hover: hover) {
+  .name-row:hover::before { opacity: 1; transform: none; }
+  .name-row:hover .name { transform: translateX(1.5rem); }
 }
-.reveal:not(.is-visible) .name { font-stretch: 62%; }
-.name-row:hover .name, .name-row:focus-visible .name { font-stretch: 122%; }
-.name-row:hover .name { color: #fff; }
+.name-row:focus-visible::before { opacity: 1; transform: none; }
 
 /* Scroll-linked effects, in browsers that support them without scripts. */
 @supports (animation-timeline: view()) {
@@ -506,29 +529,43 @@
 }
 @media print { .tray { display: none; } }
 
-/* ---------- Muscle photos, lit by a moving lamp ---------- */
-app-muscle { display: block; position: relative; overflow: hidden; background: #0b0c0d; }
-app-muscle img, app-muscle canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-app-muscle img { object-fit: cover; filter: saturate(0.75) contrast(1.06); }
-app-muscle canvas { opacity: 0; transition: opacity 0.9s; }
-app-muscle canvas.is-lit { opacity: 1; }
+/* ---------- Gym pictures ---------- */
+app-shot { display: block; position: relative; overflow: hidden; background: #0b0c0d; }
+app-shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .fade-left { mask-image: linear-gradient(90deg, transparent, #000 45%); }
 .flex-hero { min-height: max(calc(100svh - 4rem), 38rem); }
-.flex-photo { position: absolute; inset: 0; z-index: -1; mask-image: linear-gradient(#000 72%, transparent); }
+.flex-photo { position: absolute; inset: 0; z-index: -2; mask-image: linear-gradient(#000 72%, transparent); }
+.flex-photo > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 @media (max-width: 1023px) { .flex-photo { inset: 0 0 auto; height: 58%; } }
 @media (min-width: 1024px) {
-  .flex-photo { left: 31vw; mask-image: linear-gradient(#000 72%, transparent), linear-gradient(90deg, transparent, #000 22%); mask-composite: intersect; }
+  .flex-photo { left: 31vw; mask-image: linear-gradient(#000 78%, transparent), linear-gradient(90deg, transparent, #000 26%); mask-composite: intersect; }
 }
-.goal { position: relative; isolation: isolate; display: flex; overflow: hidden; min-height: 21rem; align-items: flex-end; color: #fff; }
-.goal app-muscle { position: absolute; inset: 0; z-index: -1; transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1); }
-.goal:hover app-muscle, .goal:focus-visible app-muscle { transform: scale(1.05); }
-.goal::before { content: ''; position: absolute; inset: 35% 0 0; z-index: -1; background: linear-gradient(transparent, rgb(8 9 10 / 0.92)); }
-.goal::after { content: ''; position: absolute; inset: auto 0 0; height: 5px; background: #d4170d; transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
-.goal:hover::after, .goal:focus-visible::after { transform: scaleX(1); }
+/* The gym's tubes catch, stutter once and stay on. */
+.lights-on { background: none; animation: lights-on 1.5s linear 0.25s both; }
+@keyframes lights-on {
+  0%, 14% { opacity: 0; } 16%, 20% { opacity: 0.75; } 23%, 42% { opacity: 0.08; } 45%, 49% { opacity: 0.9; } 53%, 60% { opacity: 0.35; } 72%, 100% { opacity: 1; }
+}
+
+/* Goal tiles. Hovering only moves and fades finished layers, never the layout, so it stays smooth. */
+.goal { --glow: 255 72 40; position: relative; isolation: isolate; display: flex; overflow: hidden; min-height: 28rem; align-items: flex-end; color: #fff; }
+.goal-gold { --glow: 255 190 40; }
+.goal-parrot { --glow: 120 235 70; }
+.goal app-shot { position: absolute; inset: 0; z-index: -3; transform: scale(1.02); transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1); will-change: transform; }
+.goal app-sparks { z-index: -1; }
+.goal::before { content: ''; position: absolute; inset: 35% 0 0; z-index: -2; background: linear-gradient(transparent, rgb(8 9 10 / 0.94)); }
+.goal::after { content: ''; position: absolute; inset: 0; z-index: -2; background: radial-gradient(ellipse 62% 58% at 50% 106%, rgb(var(--glow) / 0.5), transparent 72%); opacity: 0; transition: opacity 0.7s ease-out; will-change: opacity; }
+.goal-words { transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1); }
+.goal-arrow { color: rgb(var(--glow)); transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1); }
+.goal:focus-visible::after { opacity: 1; }
+@media (hover: hover) {
+  .goal:hover app-shot { transform: scale(1.08); }
+  .goal:hover::after { opacity: 1; }
+  .goal:hover .goal-words { transform: translateY(-0.75rem); }
+  .goal:hover .goal-arrow { transform: translateX(0.5rem); }
+}
 @media (min-width: 768px) {
-  .goals { display: flex; }
-  .goal { flex: 1; min-height: min(44rem, 82vh); transition: flex-grow 0.9s cubic-bezier(0.16, 1, 0.3, 1); }
-  .goal:hover, .goal:focus-visible { flex-grow: 1.55; }
+  .goals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .goal { min-height: min(46rem, 84vh); }
 }
 .auth-photo { display: none; }
 @media (min-width: 1024px) {
@@ -538,4 +575,4 @@ app-muscle canvas.is-lit { opacity: 1; }
 /* A red plate on a red card needs an edge. */
 .on-red rect { stroke: #fff; stroke-width: 1.5; }
 .dark-map { filter: invert(0.92) hue-rotate(180deg) saturate(0.6); }
-@media (prefers-reduced-motion: reduce) { .goal, .goal app-muscle, .goal::after { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .lights-on { animation: none; } .goal *, .goal::after, .name-row * { transition: none; } }

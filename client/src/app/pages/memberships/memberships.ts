@@ -18,7 +18,7 @@ type Mine = Membership & { rewardDays: number };
   imports: [RouterLink, DatePipe, LoadedBar, ...UI],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-page-head photo="arm" [focus]="[0.5, 0.55]" title="Join the gym" text="Choose a plan and join online in a minute. You pay at the front desk on your first visit, so no card details are taken here." />
+    <app-page-head shot="rack" at="50% 60%" title="Join the gym" text="Choose a plan and join online in a minute. You pay at the front desk on your first visit, so no card details are taken here." />
 
     <div class="page py-10">
       <!-- Current membership -->

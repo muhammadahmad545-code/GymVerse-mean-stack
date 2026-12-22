@@ -36,7 +36,7 @@ export interface LiftParts {
 export async function startLift(parts: LiftParts): Promise<() => void> {
   const { root, stage, canvas, night, finale, copy } = parts;
   // The plates carry lettering, so the typeface has to be there before they are painted.
-  await Promise.race([document.fonts.load('800 expanded 100px Archivo', 'GYMVERSE 0123456789KG'), new Promise((r) => setTimeout(r, 2500))]);
+  await Promise.race([document.fonts.load('800 expanded 100px Saira', 'GYMVERSE 0123456789KG'), new Promise((r) => setTimeout(r, 2500))]);
 
   const state = { ...(WIDE[0] as BarState), blue: 0, yellow: 0, collar: 0, lift: 0, dark: 0 };
   const scene = new BarbellScene(canvas, state);
@@ -82,9 +82,18 @@ export async function startLift(parts: LiftParts): Promise<() => void> {
   resized.observe(stage);
   size();
 
-  const seen = new IntersectionObserver(([e]) => (e.isIntersecting && !document.hidden ? scene.start() : scene.stop()));
+  // It holds still until it fills a good part of the screen, so the section above keeps the graphics card to itself.
+  let near = false;
+  const seen = new IntersectionObserver(
+    ([e]) => {
+      near = e.isIntersecting;
+      if (near && !document.hidden) scene.start();
+      else scene.stop();
+    },
+    { rootMargin: '0px 0px -40% 0px' },
+  );
   seen.observe(root);
-  const hidden = () => (document.hidden ? scene.stop() : root.getBoundingClientRect().bottom > 0 && scene.start());
+  const hidden = () => (document.hidden ? scene.stop() : near && scene.start());
   document.addEventListener('visibilitychange', hidden);
 
   const move = (e: PointerEvent) => {

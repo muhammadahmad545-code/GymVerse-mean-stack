@@ -20,7 +20,7 @@ const SORTS = [
   imports: [Reveal, FormsModule, ProgramCard, ...UI],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-page-head photo="curl" [focus]="[0.5, 0.45]" title="Training programs" text="Week-by-week programs written by our trainers. Enroll, then tick off each session as you go." />
+    <app-page-head shot="bar" at="50% 42%" title="Training programs" text="Week-by-week programs written by our trainers. Enroll, then tick off each session as you go." />
 
     <div class="page py-10">
       <!-- Filters -->

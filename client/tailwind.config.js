@@ -42,8 +42,8 @@ module.exports = {
         emerald: tint('line-green', [100, 200]), amber: tint('line-amber', [100, 200, 300]),
       },
       fontFamily: {
-        sans: ['Archivo', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        display: ['Archivo', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        sans: ['Barlow', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        display: ['Saira', 'ui-sans-serif', 'system-ui', 'sans-serif'],
       },
       maxWidth: { page: '84rem' },
       keyframes: {

@@ -33,8 +33,8 @@ function wants3d(): boolean {
           <img src="assets/images/bar-wide.webp" alt="" class="h-full w-full object-cover" loading="lazy" />
         </picture>
         <div #copy class="lift-hero page flex h-full flex-col pb-10 pt-10 sm:pt-16 lg:justify-center lg:pb-24 lg:pt-10">
-          <p class="display text-[clamp(2.7rem,12.5vw,4.5rem)] leading-[0.95] text-ink-900 lg:text-[clamp(4rem,7.1vw,7.75rem)]">Now load<br />the bar.</p>
-          <p class="mt-5 max-w-sm text-base text-ink-700 sm:mt-7 sm:text-lg">Joining takes three steps. Each adds a plate.</p>
+          <p class="display text-[clamp(2.7rem,12.5vw,4.5rem)] leading-[0.95] text-ink-900 lg:text-[clamp(4rem,7.1vw,7.75rem)]">Join in<br />three steps.</p>
+          <p class="mt-5 max-w-sm text-base text-ink-700 sm:mt-7 sm:text-lg">It is free to start. Every step puts more on the bar.</p>
         </div>
       </div>
 

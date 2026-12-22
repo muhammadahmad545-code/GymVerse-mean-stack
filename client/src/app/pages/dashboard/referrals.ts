@@ -39,9 +39,9 @@ interface MyReferrals {
           </div>
           <label for="share-link" class="mt-5 block text-xs font-semibold text-ink-300">Your sign-up link</label>
           <div class="mt-1 flex flex-col gap-2 sm:flex-row">
-            <input id="share-link" class="input border-white/20 bg-white/10 text-white" [value]="r.link" readonly (focus)="$any($event.target).select()" />
+            <input id="share-link" class="input border-white/20 bg-paper/10 text-white" [value]="r.link" readonly (focus)="$any($event.target).select()" />
             <div class="flex gap-2">
-              <button type="button" class="btn shrink-0 bg-white text-ink-900 hover:bg-ink-100" (click)="copy(r.link)">
+              <button type="button" class="btn shrink-0 bg-paper text-coal hover:bg-paper/85" (click)="copy(r.link)">
                 <app-icon [name]="copied() ? 'check' : 'copy'" [size]="16" /> {{ copied() ? 'Copied' : 'Copy' }}
               </button>
               @if (canShare) {

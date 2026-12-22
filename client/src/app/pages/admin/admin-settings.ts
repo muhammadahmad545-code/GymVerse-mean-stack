@@ -119,7 +119,7 @@ const MAX_ROWS = 7;
           </div>
         </div>
         @if (preview(); as url) {
-          <iframe [src]="url" title="Map preview" class="h-72 w-full border-0 border-t border-ink-200" loading="lazy" referrerpolicy="no-referrer"></iframe>
+          <iframe [src]="url" title="Map preview" class="dark-map h-72 w-full border-0 border-t border-ink-200" loading="lazy" referrerpolicy="no-referrer"></iframe>
         } @else {
           <p class="border-t border-ink-200 p-6 text-center text-sm text-ink-500">Enter a valid latitude and longitude to see the map.</p>
         }

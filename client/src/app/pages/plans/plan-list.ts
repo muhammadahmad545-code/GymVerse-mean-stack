@@ -34,7 +34,7 @@ const TEXT: Record<Kind, { eyebrow: string; title: string; text: string; noun: s
   imports: [Reveal, FormsModule, RouterLink, PlanCard, ...UI],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-page-head [color]="kind() === 'diet' ? 'green' : 'red'" [mark]="kind() === 'diet' ? 'Diet' : 'Workouts'" [title]="copy().title" [text]="copy().text">
+    <app-page-head [photo]="kind() === 'diet' ? null : 'grip'" [focus]="[0.5, 0.75]" [color]="kind() === 'diet' ? 'green' : 'red'" [mark]="kind() === 'diet' ? 'Diet' : 'Workouts'" [title]="copy().title" [text]="copy().text">
       <a [routerLink]="copy().otherLink" class="btn-light">{{ copy().other }} <app-icon name="arrow-right" [size]="16" /></a>
     </app-page-head>
 

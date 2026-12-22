@@ -42,7 +42,7 @@ import { Dialog } from '../../shared/dialog';
           <a routerLink="/programs" class="inline-flex items-center gap-1 text-sm text-ink-300 hover:text-white"><app-icon name="arrow-left" [size]="16" /> All programs</a>
           <div class="mt-5 flex flex-wrap gap-2">
             <span class="badge font-semibold" [class]="tone()">{{ p.category | label }}</span>
-            <span class="badge bg-white/15 text-white">{{ p.level | label }}</span>
+            <span class="badge bg-paper/15 text-white">{{ p.level | label }}</span>
             @if (p.status !== 'published') {
               <span class="badge-amber">{{ p.status | label }}</span>
             }

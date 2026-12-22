@@ -17,9 +17,9 @@ import { Icon } from '../../shared/icon';
             <p class="mt-1 text-sm text-ink-400">Write programs, plans and posts, and answer your members.</p>
           </div>
           <div class="flex flex-wrap gap-2">
-            <a routerLink="/dashboard" class="btn btn-sm border border-white/20 text-white hover:bg-white/10"><app-icon name="home" [size]="14" /> My dashboard</a>
+            <a routerLink="/dashboard" class="btn btn-sm border border-white/20 text-white hover:bg-paper/10"><app-icon name="home" [size]="14" /> My dashboard</a>
             @if (auth.has('admin')) {
-              <a routerLink="/admin" class="btn btn-sm bg-white text-ink-900 hover:bg-ink-100"><app-icon name="shield" [size]="14" /> Admin</a>
+              <a routerLink="/admin" class="btn btn-sm bg-paper text-coal hover:bg-paper/85"><app-icon name="shield" [size]="14" /> Admin</a>
             }
           </div>
         </div>

@@ -17,8 +17,8 @@ import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signa
           <p class="font-bold text-white" role="status">{{ left() ? 'Rest' : 'Time to lift' }}</p>
           <p class="truncate text-sm text-ink-300">{{ next() }}</p>
           <div class="mt-2 flex gap-2">
-            <button type="button" class="btn btn-sm bg-white/15 text-white hover:bg-white/25" (click)="add(15)">+15 s</button>
-            <button type="button" class="btn btn-sm bg-white text-ink-900 hover:bg-ink-200" (click)="stop()">{{ left() ? 'Skip' : 'Close' }}</button>
+            <button type="button" class="btn btn-sm bg-paper/15 text-white hover:bg-paper/25" (click)="add(15)">+15 s</button>
+            <button type="button" class="btn btn-sm bg-paper text-coal hover:bg-paper/85" (click)="stop()">{{ left() ? 'Skip' : 'Close' }}</button>
           </div>
         </div>
       </div>

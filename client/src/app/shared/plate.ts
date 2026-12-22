@@ -8,7 +8,7 @@ const PLATES: Record<PlateColor, { face: string; rim: string; dip: string; ink: 
   blue: { face: '#1b5fb8', rim: '#144d99', dip: '#1856a8', ink: '#ffffff' },
   yellow: { face: '#f0b400', rim: '#d49e00', dip: '#e3aa00', ink: '#151718' },
   green: { face: '#1a7f45', rim: '#146838', dip: '#17733e', ink: '#ffffff' },
-  black: { face: '#25292b', rim: '#17191a', dip: '#1e2123', ink: '#ffffff' },
+  black: { face: '#2f3437', rim: '#43494d', dip: '#272b2e', ink: '#ffffff' },
   white: { face: '#f4f5f3', rim: '#d5d8d6', dip: '#e6e8e6', ink: '#151718' },
   grey: { face: '#a3aaad', rim: '#8b9396', dip: '#979ea1', ink: '#151718' },
 };
@@ -39,11 +39,11 @@ export function coverTone(category: string): string {
   const tones: Record<PlateColor, string> = {
     red: 'bg-plate-red text-white',
     blue: 'bg-plate-blue text-white',
-    yellow: 'bg-plate-yellow text-ink-900',
+    yellow: 'bg-plate-yellow text-coal',
     green: 'bg-plate-green text-white',
     black: 'bg-ink-800 text-white',
-    white: 'bg-ink-200 text-ink-900',
-    grey: 'bg-ink-400 text-ink-950',
+    white: 'bg-paper text-coal',
+    grey: 'bg-steel text-coal',
   };
   return tones[plateColor(category)];
 }

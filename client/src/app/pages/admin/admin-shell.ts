@@ -31,9 +31,9 @@ interface NavLink {
             @for (link of links; track link.path) {
               <a
                 [routerLink]="link.path"
-                routerLinkActive="!bg-white !text-ink-900"
+                routerLinkActive="!bg-brand-600 !text-white"
                 [routerLinkActiveOptions]="{ exact: !!link.exact }"
-                class="flex shrink-0 items-center gap-3 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition hover:bg-white/5 hover:text-white"
+                class="flex shrink-0 items-center gap-3 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition hover:bg-paper/5 hover:text-white"
               >
                 <app-icon [name]="link.icon" [size]="17" />
                 <span class="lg:flex-1">{{ link.text }}</span>

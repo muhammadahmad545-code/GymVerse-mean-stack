@@ -18,7 +18,7 @@ import { ImgPipe, LabelPipe, MoneyPipe, Stars } from './ui';
         } @else {
           <div class="absolute -right-14 top-5 w-80"><app-plate class="roll" [color]="color()" [top]="p.weeks + ' weeks'" [bottom]="p.category | label" /></div>
         }
-        <span class="absolute left-4 top-4 rounded-full bg-white px-3 py-1 text-sm font-semibold text-ink-900">{{ p.price | money }}</span>
+        <span class="absolute left-4 top-4 rounded-full bg-paper px-3 py-1 text-sm font-semibold text-coal">{{ p.price | money }}</span>
       </div>
       <div class="flex flex-1 flex-col p-5">
         <div class="flex items-center justify-between gap-2 text-sm text-ink-600">

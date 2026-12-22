@@ -85,7 +85,7 @@ const step = (kg: number) => Math.round(kg / 2.5) * 2.5;
         @if (perSide().length) {
           @for (c of collars(); track c.side) {
             <g class="collar" [style.transform]="'translateX(' + c.x + 'px)'">
-              <rect x="0" y="80" width="14" height="36" rx="3" fill="#17191a" /><rect x="4" y="70" width="6" height="13" rx="2" fill="#7c8488" />
+              <rect x="0" y="80" width="14" height="36" rx="3" fill="#565e62" /><rect x="4" y="70" width="6" height="13" rx="2" fill="#7c8488" />
             </g>
           }
         }
@@ -97,7 +97,7 @@ const step = (kg: number) => Math.round(kg / 2.5) * 2.5;
       <ol class="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-ink-300 bg-ink-300 sm:grid-cols-5">
         @for (s of ladder(); track $index) {
           <li class="bg-ink-50 max-sm:last:col-span-2">
-            <button type="button" class="w-full px-4 py-3 text-left transition" [class]="shown() === s.kg ? 'bg-ink-900 text-white' : 'hover:bg-white'" [attr.aria-pressed]="shown() === s.kg" (click)="shown.set(s.kg)">
+            <button type="button" class="w-full px-4 py-3 text-left transition" [class]="shown() === s.kg ? 'bg-brand-600 text-white' : 'hover:bg-white'" [attr.aria-pressed]="shown() === s.kg" (click)="shown.set(s.kg)">
               <span class="narrow block text-3xl leading-none">{{ s.kg }} kg</span>
               <span class="mt-1 block text-sm opacity-80">{{ s.note }}</span>
             </button>

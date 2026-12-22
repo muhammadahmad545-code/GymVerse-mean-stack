@@ -75,15 +75,15 @@ import { Loader, UI } from '../../shared/ui';
       <div class="fixed inset-0 z-50 flex flex-col bg-ink-950/95" role="dialog" aria-modal="true" [attr.aria-label]="photo.caption" (click)="close()">
         <div class="flex items-center justify-between gap-4 p-4 text-sm text-ink-300">
           <span>{{ index()! + 1 }} of {{ items().length }}</span>
-          <button #closeButton type="button" class="rounded-full p-2 text-white hover:bg-white/10" (click)="close()" aria-label="Close"><app-icon name="x" [size]="24" /></button>
+          <button #closeButton type="button" class="rounded-full p-2 text-white hover:bg-paper/10" (click)="close()" aria-label="Close"><app-icon name="x" [size]="24" /></button>
         </div>
         <div class="relative flex min-h-0 flex-1 items-center justify-center px-4 sm:px-16">
           <img [src]="photo.image | img" [alt]="photo.caption" class="max-h-full max-w-full rounded-lg object-contain" (click)="$event.stopPropagation()" />
           @if (items().length > 1) {
-            <button type="button" class="absolute left-2 top-1/2 -translate-y-1/2 rounded-full bg-white/10 p-3 text-white hover:bg-white/20 sm:left-4" (click)="move(-1, $event)" aria-label="Previous photo">
+            <button type="button" class="absolute left-2 top-1/2 -translate-y-1/2 rounded-full bg-paper/10 p-3 text-white hover:bg-paper/20 sm:left-4" (click)="move(-1, $event)" aria-label="Previous photo">
               <app-icon name="chevron-left" [size]="24" />
             </button>
-            <button type="button" class="absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-white/10 p-3 text-white hover:bg-white/20 sm:right-4" (click)="move(1, $event)" aria-label="Next photo">
+            <button type="button" class="absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-paper/10 p-3 text-white hover:bg-paper/20 sm:right-4" (click)="move(1, $event)" aria-label="Next photo">
               <app-icon name="chevron-right" [size]="24" />
             </button>
           }

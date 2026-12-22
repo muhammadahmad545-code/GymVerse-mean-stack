@@ -214,7 +214,7 @@ export class AdminOverview implements OnInit, OnDestroy {
       type: 'bar',
       data: {
         labels: months.map((m) => m.month),
-        datasets: [{ label: 'Sign-ups', data: months.map((m) => m.count), backgroundColor: '#dc2626', hoverBackgroundColor: '#b91c1c', borderRadius: 6, maxBarThickness: 48 }],
+        datasets: [{ label: 'Sign-ups', data: months.map((m) => m.count), backgroundColor: '#d4170d', hoverBackgroundColor: '#f02a1d', borderRadius: 6, maxBarThickness: 48 }],
       },
       options: {
         responsive: true,
@@ -222,8 +222,8 @@ export class AdminOverview implements OnInit, OnDestroy {
         animation: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? false : undefined,
         plugins: { tooltip: { displayColors: false } },
         scales: {
-          x: { grid: { display: false }, ticks: { color: '#64748b' } },
-          y: { beginAtZero: true, ticks: { precision: 0, color: '#64748b' }, grid: { color: '#e2e8f0' }, border: { display: false } },
+          x: { grid: { display: false }, ticks: { color: '#adb4b5' } },
+          y: { beginAtZero: true, ticks: { precision: 0, color: '#adb4b5' }, grid: { color: '#2a2e31' }, border: { display: false } },
         },
       },
     });

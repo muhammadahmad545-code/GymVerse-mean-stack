@@ -22,7 +22,7 @@ import { Avatar } from '../shared/ui';
 
         <nav class="hidden flex-1 items-center gap-0.5 xl:flex" aria-label="Main">
           @for (link of links(); track link.path) {
-            <a [routerLink]="link.path" routerLinkActive="bg-ink-900 !text-white" class="whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium text-ink-700 transition hover:text-ink-900 hover:bg-ink-200/70">{{ link.label }}</a>
+            <a [routerLink]="link.path" routerLinkActive="!bg-brand-600 !text-white" class="whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium text-ink-700 transition hover:text-ink-900 hover:bg-ink-200/70">{{ link.label }}</a>
           }
         </nav>
 

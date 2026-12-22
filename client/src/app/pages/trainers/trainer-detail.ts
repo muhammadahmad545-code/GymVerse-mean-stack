@@ -46,7 +46,7 @@ import { Reviews } from '../programs/reviews';
               <div class="mt-3"><app-stars [value]="t.rating.average" [count]="t.rating.count" [size]="16" /></div>
               <div class="mt-4 flex flex-wrap gap-1.5">
                 @for (s of t.specialties; track s) {
-                  <a [routerLink]="['/trainers']" [queryParams]="{ specialty: s }" class="badge bg-white/15 font-semibold text-white hover:bg-white/25">{{ s | label }}</a>
+                  <a [routerLink]="['/trainers']" [queryParams]="{ specialty: s }" class="badge bg-paper/15 font-semibold text-white hover:bg-paper/25">{{ s | label }}</a>
                 }
               </div>
               <dl class="mt-7 grid gap-4 border-t border-white/10 pt-6 text-sm sm:grid-cols-2 lg:grid-cols-4">

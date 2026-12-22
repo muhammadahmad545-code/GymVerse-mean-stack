@@ -56,9 +56,11 @@ The numbers, programs and names come from the seed data in `server/scripts/seed-
 
 ## Design
 
-The look comes from the gym floor. Colours are those of competition weight plates, and each one stands for a kind of training: red for strength, blue for endurance, yellow for weight loss, green for mobility.
+The site looks like a hard gym with the lights down: black rubber, steel and competition red. Plate colours still mean something, each one stands for a kind of training: red for strength, blue for endurance, yellow for weight loss, green for mobility.
 
-The home page opens with a barbell modelled in code with Three.js, at real size. As you scroll, a plate slides on for each step of joining (70, 110, 140 kg, counted with a 20 kg bar), then the bar is lifted. The plates turn when you move the mouse or scroll.
+The first screen is a bodybuilder's back under a lamp that follows the mouse. The photos are still pictures; a small WebGL shader (`shared/muscle.ts`) reads their light and dark as height and moves a white and a red light over them. The bodies are never reshaped. The photos come from [Pexels](https://www.pexels.com/license/) (free to use): 38131614, 8874360, 5327571, 29825215 and 36085106.
+
+Below it stands a barbell modelled in code with Three.js, at real size. As you scroll, a plate slides on for each step of joining (70, 110, 140 kg, counted with a 20 kg bar), then the bar is lifted. The plates turn when you move the mouse or scroll.
 
 The same equipment carries the rest of the site: a dumbbell rack above the footer, whiteboards for workouts, a cable machine weight stack for program progress, and a membership card with your plan's plates on the bar.
 

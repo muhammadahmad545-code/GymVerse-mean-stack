@@ -1,3 +1,10 @@
+// Surfaces, text and lines read CSS variables (styles.scss), so a white board or a printed page can switch back to light.
+const v = (name) => `rgb(var(--${name}) / <alpha-value>)`;
+const scale = (kind, steps) => Object.fromEntries(steps.map((n) => [n, v(`${kind}-${n}`)]));
+const tint = (name, steps) => Object.fromEntries(steps.map((n) => [n, v(name)]));
+const STEPS = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
+const DARK = [600, 700, 800, 900];
+
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: ['./src/**/*.{html,ts}'],
@@ -6,15 +13,33 @@ module.exports = {
       colors: {
 // Competition red, the colour of a 25 kg plate.
         brand: {
-          50: '#fdf1ef', 100: '#fbdfdb', 200: '#f6bdb6', 300: '#ef8f85', 400: '#ea6256',
-          500: '#e03a2d', 600: '#cf2318', 700: '#ab1b12', 800: '#8a1a13', 900: '#6f1a15',
+          50: '#fdf1ef', 100: '#fbdfdb', 200: '#f6bdb6', 300: '#ff8d80', 400: '#ff5c4c',
+          500: '#f02a1d', 600: '#d4170d', 700: '#ad1008', 800: '#8a1009', 900: '#5f0d08',
         },
         // Neutral greys: chalk at the light end, rubber flooring at the dark end.
         ink: {
           50: '#f3f4f2', 100: '#e9ebe9', 200: '#dcdfdd', 300: '#c4c9c8', 400: '#99a1a3',
           500: '#646c6f', 600: '#4c5356', 700: '#363c3e', 800: '#25292b', 900: '#17191a', 950: '#0f1112',
         },
+        // Always the same, on any surface.
+        paper: '#ffffff', coal: '#0f1112', steel: '#a3aaad',
         plate: { red: '#cf2318', blue: '#1b5fb8', yellow: '#f0b400', green: '#1a7f45' },
+      },
+      backgroundColor: {
+        white: v('surface'),
+        ink: scale('bg', STEPS),
+        brand: tint('tint-red', [50, 100]), red: tint('tint-red', [50, 100]),
+        emerald: tint('tint-green', [50, 100]), amber: tint('tint-amber', [50, 100]),
+      },
+      textColor: {
+        ink: scale('text', STEPS),
+        brand: tint('text-red', DARK), red: tint('text-red', DARK),
+        emerald: tint('text-green', DARK), amber: tint('text-amber', DARK),
+      },
+      borderColor: {
+        ink: scale('line', STEPS),
+        brand: tint('line-red', [100, 200]), red: tint('line-red', [100, 200, 300]),
+        emerald: tint('line-green', [100, 200]), amber: tint('line-amber', [100, 200, 300]),
       },
       fontFamily: {
         sans: ['Archivo', 'ui-sans-serif', 'system-ui', 'sans-serif'],

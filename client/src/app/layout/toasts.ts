@@ -12,7 +12,7 @@ import { Icon } from '../shared/icon';
         <span class="absolute inset-y-0 left-0 w-1" [class]="bar(t.kind)" aria-hidden="true"></span>
         <app-icon [name]="t.kind === 'success' ? 'check-circle' : t.kind === 'error' ? 'alert' : 'info'" [class]="tone(t.kind)" />
         <p class="flex-1 text-sm leading-relaxed text-ink-100">{{ t.text }}</p>
-        <button type="button" class="-m-1 rounded p-1 text-ink-400 hover:bg-white/10 hover:text-white" (click)="toasts.dismiss(t.id)" aria-label="Dismiss"><app-icon name="x" [size]="16" /></button>
+        <button type="button" class="-m-1 rounded p-1 text-ink-400 hover:bg-paper/10 hover:text-white" (click)="toasts.dismiss(t.id)" aria-label="Dismiss"><app-icon name="x" [size]="16" /></button>
       </div>
     }
   </div>`,

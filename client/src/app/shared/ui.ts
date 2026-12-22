@@ -7,6 +7,7 @@ import { initials, label, money, timeAgo } from '../core/labels';
 import { PageMeta } from '../core/models';
 import { Toasts } from '../core/toast';
 import { Icon } from './icon';
+import { Muscle } from './muscle';
 import { Plate, PlateColor } from './plate';
 
 /* ---------- Pipes ---------- */
@@ -258,7 +259,7 @@ export class Avatar {
   readonly src = computed(() => this.api.imageUrl(this.image()));
   readonly letters = computed(() => initials(this.name()));
   readonly tone = computed(() => {
-    const tones = ['bg-plate-red text-white', 'bg-plate-blue text-white', 'bg-plate-green text-white', 'bg-plate-yellow text-ink-900', 'bg-ink-700 text-white'];
+    const tones = ['bg-plate-red text-white', 'bg-plate-blue text-white', 'bg-plate-green text-white', 'bg-plate-yellow text-coal', 'bg-ink-700 text-white'];
     const sum = [...this.name()].reduce((a, c) => a + c.charCodeAt(0), 0);
     return tones[sum % tones.length];
   });
@@ -357,11 +358,15 @@ async function shrinkImage(file: File, max = 1600): Promise<File> {
 /** Title block at the top of a page. */
 @Component({
   selector: 'app-page-head',
-  imports: [Plate],
+  imports: [Plate, Muscle],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<header class="bg-rubber overflow-hidden">
-    <app-plate class="roll-off pointer-events-none absolute -right-48 top-8 w-72 sm:-right-52 sm:top-6 sm:w-[26rem] lg:right-[6%]" [color]="color()" [top]="mark()" />
-    <div class="page relative pb-12 pt-14 sm:pb-16 sm:pt-24">
+    @if (photo(); as p) {
+      <app-muscle class="fade-left !absolute inset-y-0 right-0 w-full opacity-50 sm:w-3/4 sm:opacity-100 lg:w-1/2" [photo]="p" [focus]="focus()" [eager]="true" sizes="(min-width: 1024px) 50vw, 100vw" />
+    } @else {
+      <app-plate class="roll-off pointer-events-none absolute -right-48 top-8 w-72 sm:-right-52 sm:top-6 sm:w-[26rem] lg:right-[6%]" [color]="color()" [top]="mark()" />
+    }
+    <div class="page relative pb-12 pt-14 sm:pb-16 sm:pt-24" [class.lg:!py-36]="photo()">
       <div class="max-w-[16.5rem] animate-fade-up sm:max-w-sm lg:max-w-2xl">
         @if (eyebrow()) {
           <p class="mb-3 text-sm font-semibold text-ink-300">{{ eyebrow() }}</p>
@@ -376,6 +381,9 @@ async function shrinkImage(file: File, max = 1600): Promise<File> {
   </header>`,
 })
 export class PageHead {
+  /** A muscle photo in place of the plate. */
+  readonly photo = input<'back' | 'arm' | 'curl' | 'legs' | 'grip' | null>(null);
+  readonly focus = input<[number, number]>([0.5, 0.5]);
   readonly eyebrow = input('');
   readonly title = input.required<string>();
   readonly text = input('');

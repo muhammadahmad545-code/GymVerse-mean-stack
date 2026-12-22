@@ -16,7 +16,7 @@ import { Avatar, LabelPipe, Spinner } from '../../shared/ui';
         <div class="border-b border-amber-200 bg-amber-50">
           <div class="page flex flex-wrap items-center justify-between gap-3 py-2.5 text-sm text-amber-900" role="status">
             <p class="flex items-center gap-2"><app-icon name="mail" [size]="16" /> Please confirm your email: we sent a link to <strong>{{ u.email }}</strong>.</p>
-            <button type="button" class="btn-sm btn border border-amber-300 bg-white text-amber-900 hover:bg-amber-100" [disabled]="sending()" (click)="resend()">
+            <button type="button" class="btn-sm btn border border-amber-300 bg-paper text-coal hover:bg-paper/85" [disabled]="sending()" (click)="resend()">
               @if (sending()) { <app-spinner [size]="12" /> Sending } @else { Resend link }
             </button>
           </div>

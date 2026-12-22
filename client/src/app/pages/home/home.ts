@@ -4,17 +4,37 @@ import { Api } from '../../core/api';
 import { MembershipPlan, PublicStats } from '../../core/models';
 import { Icon } from '../../shared/icon';
 import { Reveal } from '../../shared/motion';
+import { Muscle } from '../../shared/muscle';
 import { PlateCalculator } from '../../shared/plate-calculator';
 import { LoadedBar, Plate, plateColor } from '../../shared/plate';
 import { ErrorBox, LabelPipe, Loader, MoneyPipe, SkeletonGrid, Stars } from '../../shared/ui';
+import { FlexHero } from './flex-hero';
 import { LiftStory } from './lift-story';
 
 @Component({
   selector: 'app-home-page',
-  imports: [LiftStory, PlateCalculator, Reveal, RouterLink, Icon, Plate, LoadedBar, Stars, SkeletonGrid, ErrorBox, LabelPipe, MoneyPipe],
+  imports: [FlexHero, LiftStory, Muscle, PlateCalculator, Reveal, RouterLink, Icon, Plate, LoadedBar, Stars, SkeletonGrid, ErrorBox, LabelPipe, MoneyPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-lift-story [stats]="stats.data()" />
+    <app-flex-hero [stats]="stats.data()" />
+
+    <!-- Goals: three bodies, three kinds of training -->
+    <section aria-labelledby="goals-title">
+      <h2 id="goals-title" class="display page pb-10 pt-16 text-4xl sm:pb-14 sm:pt-24 sm:text-6xl">What are you training for?</h2>
+      <div class="goals">
+        @for (g of goals; track g.category) {
+          <a class="goal" routerLink="/programs" [queryParams]="{ category: g.category }">
+            <app-muscle [photo]="g.photo" [focus]="g.focus" sizes="(min-width: 768px) 50vw, 100vw" />
+            <span class="block w-full p-6 sm:p-8">
+              <span class="display block text-4xl lg:text-5xl">{{ g.title }}</span>
+              <span class="mt-3 flex items-center gap-2 text-ink-300">{{ g.text }} <app-icon name="arrow-right" [size]="18" class="shrink-0 text-brand-400" /></span>
+            </span>
+          </a>
+        }
+      </div>
+    </section>
+
+    <app-lift-story />
 
     @if (stats.error()) {
       <div class="page py-16"><app-error [message]="stats.error()!" (retry)="stats.load()" /></div>
@@ -57,7 +77,7 @@ import { LiftStory } from './lift-story';
         </div>
         @if (stats.loading()) {
           <div class="mt-10 space-y-6">
-            @for (n of [1, 2, 3, 4]; track n) { <div class="skeleton h-20 bg-white/10"></div> }
+            @for (n of [1, 2, 3, 4]; track n) { <div class="skeleton h-20 bg-paper/10"></div> }
           </div>
         } @else if (stats.data(); as s) {
           <ul class="mt-8 sm:mt-12">
@@ -127,17 +147,17 @@ import { LiftStory } from './lift-story';
         @if (plans.data(); as list) {
           <div class="mt-14 grid gap-4 md:grid-cols-3 md:items-end lg:gap-6">
             @for (plan of list; track plan._id; let i = $index) {
-              <div class="flex flex-col rounded-xl p-6 lg:p-8" [class]="plan.highlighted ? 'bg-ink-900 text-white md:pb-14 md:pt-12' : 'bg-ink-50'">
-                <app-loaded-bar class="w-44 self-end" [appReveal]="i * 120" [count]="i + 1" />
+              <div class="flex flex-col rounded-xl p-6 lg:p-8" [class]="plan.highlighted ? 'bg-brand-600 text-white md:pb-14 md:pt-12' : 'bg-ink-50'">
+                <app-loaded-bar class="w-44 self-end" [class.on-red]="plan.highlighted" [appReveal]="i * 120" [count]="i + 1" />
                 <h3 class="mt-8 text-2xl font-bold tracking-tight" [class.text-white]="plan.highlighted">{{ plan.name }}</h3>
                 <p class="mt-3 flex flex-wrap items-baseline gap-x-2">
                   <span class="narrow text-6xl leading-none lg:text-7xl">{{ plan.monthlyPrice | money: plan.currency }}</span>
                   <span class="text-sm">a month</span>
                 </p>
-                <ul class="mt-7 space-y-2.5 border-t pt-6" [class]="plan.highlighted ? 'border-white/20' : 'border-ink-300 text-ink-700'">
+                <ul class="mt-7 space-y-2.5 border-t pt-6" [class]="plan.highlighted ? 'border-white/30' : 'border-ink-300 text-ink-700'">
                   @for (f of plan.features; track f) { <li class="flex gap-2.5"><app-icon name="check" [size]="16" class="mt-1" /> {{ f }}</li> }
                 </ul>
-                <a routerLink="/memberships" class="btn btn-lg mt-8" [class]="plan.highlighted ? 'bg-white text-ink-900 hover:bg-ink-100' : 'bg-ink-900 text-white hover:bg-ink-700'">Choose {{ plan.name }}</a>
+                <a routerLink="/memberships" class="btn btn-lg mt-8" [class]="plan.highlighted ? 'bg-paper text-coal hover:bg-paper/85' : 'bg-ink-900 text-white hover:bg-brand-600'">Choose {{ plan.name }}</a>
               </div>
             }
           </div>
@@ -157,7 +177,7 @@ import { LiftStory } from './lift-story';
             <h2 id="coach-title" class="display text-4xl text-white sm:text-6xl">Do you coach? Train people here.</h2>
             <p class="mt-5 max-w-lg text-lg text-ink-200">Once the gym approves you, publish programs, plans and articles, and answer members directly.</p>
           </div>
-          <a routerLink="/become-a-trainer" class="btn btn-lg bg-white text-ink-900 hover:bg-ink-200">Apply as a trainer</a>
+          <a routerLink="/become-a-trainer" class="btn btn-lg bg-paper text-coal hover:bg-paper/85">Apply as a trainer</a>
         </div>
       </div>
     </section>
@@ -168,6 +188,11 @@ export class HomePage implements OnInit {
   readonly stats = new Loader(() => this.api.get<PublicStats>('/stats'));
   readonly plans = new Loader(() => this.api.get<MembershipPlan[]>('/memberships'));
   readonly color = plateColor;
+  readonly goals: { title: string; text: string; category: string; photo: 'arm' | 'curl' | 'legs'; focus: [number, number] }[] = [
+    { title: 'Strength', text: 'Lift heavier, week by week', category: 'strength', photo: 'arm', focus: [0.75, 0.6] },
+    { title: 'Muscle', text: 'Add size where you want it', category: 'muscle-gain', photo: 'curl', focus: [0.5, 0.5] },
+    { title: 'Lean', text: 'Drop fat, keep the muscle', category: 'weight-loss', photo: 'legs', focus: [0.8, 0.4] },
+  ];
 
   ngOnInit(): void {
     this.stats.load();

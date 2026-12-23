@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Icon } from './icon';
+import { Flow } from './flow';
 
 /** Real plate sizes, drawn at 435 units to the metre. */
 const DISCS = [
@@ -33,14 +34,14 @@ const step = (kg: number) => Math.round(kg / 2.5) * 2.5;
 /** Choose a weight and see which plates go on the bar, with warm-up sets on the way there. */
 @Component({
   selector: 'app-plate-calculator',
-  imports: [FormsModule, Icon],
+  imports: [FormsModule, Icon, Flow],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },
   template: `
     <div class="page grid items-end gap-x-16 gap-y-8 lg:grid-cols-[1fr_1fr]">
       <div>
         <p class="flex items-baseline" aria-live="polite">
-          <span class="narrow text-[clamp(6.5rem,19vw,15rem)] leading-[0.78] text-ink-900 [font-variant-numeric:tabular-nums]">{{ shown() }}</span>
+          <app-flow class="narrow text-[clamp(6.5rem,19vw,15rem)] leading-[0.78] text-ink-900 [font-variant-numeric:tabular-nums]" [value]="shown()" [upTo]="2" />
           <span class="ml-3 text-ink-600"><span class="block text-2xl font-bold text-ink-900">kg</span>{{ pounds() }} lb</span>
         </p>
       </div>

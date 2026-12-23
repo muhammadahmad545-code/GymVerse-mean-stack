@@ -1,3 +1,4 @@
+import { Words } from './fx';
 import { ChangeDetectionStrategy, Component, computed, inject, input, model, output, signal } from '@angular/core';
 import { Pipe, PipeTransform } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
@@ -357,7 +358,7 @@ async function shrinkImage(file: File, max = 1600): Promise<File> {
 /** Title block at the top of a page. */
 @Component({
   selector: 'app-page-head',
-  imports: [Shot],
+  imports: [Shot, Words],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<header class="banner under-nav">
     <app-shot class="banner-shot" [name]="shot()" [at]="at()" [eager]="true" sizes="max(100vw, 110vh)" />
@@ -365,7 +366,7 @@ async function shrinkImage(file: File, max = 1600): Promise<File> {
       @if (eyebrow()) {
         <p class="kicker mb-4">{{ eyebrow() }}</p>
       }
-      <h1 class="display banner-title">{{ title() }}</h1>
+      <h1 class="display banner-title"><app-words [text]="title()" /></h1>
       <div class="banner-foot">
         @if (text()) {
           <p class="max-w-xl text-base text-ink-200 sm:text-lg">{{ text() }}</p>

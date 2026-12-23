@@ -25,7 +25,8 @@ const DAY_NAMES = ['Day 1', 'Day 2', 'Day 3', 'Day 4', 'Day 5', 'Day 6', 'Day 7'
     @media print {
       app-header,
       app-footer,
-      app-toasts {
+      app-toasts,
+      app-search {
         display: none !important;
       }
       body {

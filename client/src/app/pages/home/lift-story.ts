@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, NgZone, afterNextRender, inject, signal, viewChild, viewChildren } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Auth } from '../../core/auth';
-import { CountUp, reducedMotion } from '../../shared/motion';
+import { reducedMotion } from '../../shared/motion';
+import { Flow } from '../../shared/flow';
 import { LoadedBar } from '../../shared/plate';
 
 /** Whether this visitor gets the live scene. Decided before the first paint, so the layout never jumps. */
@@ -17,7 +18,7 @@ function wants3d(): boolean {
  */
 @Component({
   selector: 'app-lift-story',
-  imports: [RouterLink, LoadedBar, CountUp],
+  imports: [RouterLink, LoadedBar, Flow],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section #root class="lift relative" [class.is-live]="live()">
@@ -50,7 +51,7 @@ function wants3d(): boolean {
               <p class="mt-4 max-w-md text-base text-ink-700 sm:text-lg">{{ step.text }}</p>
             </div>
             <p class="lift-weight">
-              <span class="display text-[clamp(7rem,17vw,16rem)] leading-[0.78] text-brand-500" [appCount]="step.kg" [countFrom]="i ? steps[i - 1].kg : 20">{{ step.kg }}</span>
+              <app-flow class="display text-[clamp(7rem,17vw,16rem)] leading-[0.78] text-brand-500" [value]="step.kg" [from]="i ? steps[i - 1].kg : 20" />
               <span class="ml-2 text-base font-semibold text-ink-600 sm:text-xl">kg on the bar</span>
             </p>
             @if (!live()) {

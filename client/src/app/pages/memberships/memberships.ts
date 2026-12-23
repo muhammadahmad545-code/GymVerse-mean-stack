@@ -1,3 +1,5 @@
+import { Slide, Spotlight } from '../../shared/fx';
+import { Flow } from '../../shared/flow';
 import { ChangeDetectionStrategy, Component, OnInit, computed, effect, inject, signal, untracked } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
@@ -15,7 +17,7 @@ type Mine = Membership & { rewardDays: number };
 
 @Component({
   selector: 'app-memberships-page',
-  imports: [RouterLink, DatePipe, LoadedBar, ...UI],
+  imports: [Slide, Spotlight, Flow, RouterLink, DatePipe, LoadedBar, ...UI],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-page-head shot="cable" at="50% 22%" title="Join the gym" text="Choose a plan and join online in a minute. You pay at the front desk on your first visit, so no card details are taken here." />
@@ -53,14 +55,12 @@ type Mine = Membership & { rewardDays: number };
 
       <!-- Billing toggle -->
       <div class="flex flex-col items-center gap-2">
-        <div class="inline-flex rounded-full border border-ink-200 bg-white p-1" role="radiogroup" aria-label="Billing period">
+        <div appSlide class="switch" role="radiogroup" aria-label="Billing period">
           @for (b of billings; track b) {
             <button
               type="button"
               role="radio"
               [attr.aria-checked]="billing() === b"
-              class="rounded-full px-5 py-2 text-sm font-semibold transition"
-              [class]="billing() === b ? 'bg-ink-900 text-white' : 'text-ink-600 hover:text-ink-900'"
               (click)="billing.set(b)"
             >
               {{ b === 'monthly' ? 'Monthly' : 'Yearly' }}
@@ -81,7 +81,7 @@ type Mine = Membership & { rewardDays: number };
         } @else if (plans.data(); as list) {
           <div class="pricing">
             @for (plan of list; track plan._id; let i = $index) {
-              <div class="price" [class.is-star]="plan.highlighted">
+              <div appSpotlight class="price" [class.is-star]="plan.highlighted">
                 <div class="price-head mb-5">
                   <span class="kicker !text-current">{{ plan.highlighted ? 'Most popular' : '' }}</span>
                   <app-loaded-bar class="w-32 shrink-0" [count]="i + 1" />
@@ -91,7 +91,7 @@ type Mine = Membership & { rewardDays: number };
                   <p class="mt-2 text-sm opacity-75">{{ plan.tagline }}</p>
                 }
                 <p class="price-sum">
-                  <span class="price-money display">{{ price(plan) | money: plan.currency }}</span>
+                  @if (price(plan)) { <app-flow class="price-money display" [value]="price(plan)" [prefix]="plan.currency + ' '" /> } @else { <span class="price-money display">Free</span> }
                   <span class="kicker !text-current">/ {{ billing() === 'yearly' ? 'year' : 'month' }}</span>
                 </p>
                 <p class="mt-1 h-5 text-sm">

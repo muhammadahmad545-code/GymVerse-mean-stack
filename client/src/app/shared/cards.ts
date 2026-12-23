@@ -1,3 +1,4 @@
+import { Spotlight, Tilt } from './fx';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -10,11 +11,11 @@ import { ImgPipe, LabelPipe, MoneyPipe, Stars } from './ui';
 
 @Component({
   selector: 'app-program-card',
-  imports: [RouterLink, Icon, Shot, Stars, LabelPipe, MoneyPipe, ImgPipe],
+  imports: [RouterLink, Icon, Shot, Stars, LabelPipe, MoneyPipe, ImgPipe, Tilt, Spotlight],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `@let p = program();
     <a [routerLink]="['/programs', p._id]" class="feature group">
-      <div class="feature-frame aspect-[4/5]">
+      <div appTilt appSpotlight class="feature-frame aspect-[4/5]">
         <div class="feature-media">
           @if (p.cover) {
             <img [src]="p.cover | img" alt="" class="h-full w-full object-cover" loading="lazy" />
@@ -61,11 +62,11 @@ export class ProgramCard {
 
 @Component({
   selector: 'app-trainer-card',
-  imports: [RouterLink, Icon, Shot, Stars, LabelPipe, ImgPipe],
+  imports: [RouterLink, Icon, Shot, Stars, LabelPipe, ImgPipe, Tilt, Spotlight],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `@let t = trainer();
     <a [routerLink]="['/trainers', t._id]" class="feature group">
-      <div class="feature-frame aspect-[3/4]">
+      <div appTilt appSpotlight class="feature-frame aspect-[3/4]">
         <div class="feature-media">
           @if (t.photo) {
             <img [src]="t.photo | img" [alt]="t.user.name" class="h-full w-full object-cover" loading="lazy" />
@@ -98,10 +99,10 @@ export class TrainerCard {
 
 @Component({
   selector: 'app-plan-card',
-  imports: [RouterLink, Icon, LoadedBar, LabelPipe],
+  imports: [RouterLink, Icon, LoadedBar, LabelPipe, Spotlight],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `@let p = plan();
-    <a [routerLink]="[kind() === 'diet' ? '/diet-plans' : '/exercise-plans', p._id]" class="card card-hover plan-card group relative flex h-full flex-col overflow-hidden p-6">
+    <a appSpotlight [routerLink]="[kind() === 'diet' ? '/diet-plans' : '/exercise-plans', p._id]" class="card card-hover plan-card group relative flex h-full flex-col overflow-hidden p-6">
       <div class="flex h-24 items-center justify-between gap-4">
         @if (exercise(); as e) {
           <span class="display text-7xl leading-none text-brand-700">{{ e.daysPerWeek }}<span class="narrow ml-2 text-base text-ink-600">days a week</span></span>

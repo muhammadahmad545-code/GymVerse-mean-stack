@@ -7,11 +7,14 @@ import { Gym } from '../core/gym';
 import { NotificationCount } from '../core/notifications';
 import { Icon } from '../shared/icon';
 import { Logo } from './logo';
+import { AccountMenu } from './account-menu';
+import { SearchBox } from './search-box';
+import { Slide } from '../shared/fx';
 import { Avatar } from '../shared/ui';
 
 @Component({
   selector: 'app-header',
-  imports: [RouterLink, RouterLinkActive, Icon, Logo, Avatar],
+  imports: [RouterLink, RouterLinkActive, Icon, Logo, Avatar, AccountMenu, Slide],
   changeDetection: ChangeDetectionStrategy.OnPush,
   // Without this the bar could only stick inside its own 64px wrapper.
   host: { class: 'contents' },
@@ -20,13 +23,17 @@ import { Avatar } from '../shared/ui';
       <div class="page flex h-16 items-center gap-6">
         <a routerLink="/" aria-label="GymVerse home"><app-logo /></a>
 
-        <nav class="hidden flex-1 items-center justify-center gap-0.5 xl:flex" aria-label="Main">
+        <nav appSlide class="nav-row hidden flex-1 items-center justify-center gap-0.5 xl:flex" aria-label="Main">
           @for (link of links(); track link.path) {
             <a [routerLink]="link.path" routerLinkActive="is-on" class="nav-link"><span>{{ link.label }}</span></a>
           }
         </nav>
 
         <div class="ml-auto flex items-center gap-2">
+          <button type="button" class="search-open" (click)="search.show()" aria-label="Open site search" aria-keyshortcuts="Control+K Meta+K">
+            <app-icon name="search" [size]="18" />
+            <kbd aria-hidden="true">{{ key }}</kbd>
+          </button>
           @if (auth.user(); as u) {
             <a routerLink="/notifications" class="relative rounded-full p-2 text-ink-700 hover:bg-ink-200/70 hover:text-ink-900" [attr.aria-label]="'Notifications' + (count.unread() ? ', ' + count.unread() + ' unread' : '')">
               <app-icon name="bell" />
@@ -34,29 +41,11 @@ import { Avatar } from '../shared/ui';
                 <span class="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand-500 px-1 text-[10px] font-bold text-coal">{{ count.unread() > 9 ? '9+' : count.unread() }}</span>
               }
             </a>
-            <div class="relative">
-              <button type="button" class="flex items-center gap-2 rounded-full p-0.5 pr-2 text-ink-900 hover:bg-ink-200/70" (click)="menuOpen.set(!menuOpen()); $event.stopPropagation()" [attr.aria-expanded]="menuOpen()" aria-haspopup="menu" [attr.aria-label]="'Account menu for ' + u.name">
-                <app-avatar [name]="u.name" [image]="u.avatar" [size]="32" />
-                <span class="hidden max-w-[8rem] truncate text-sm font-medium sm:inline">{{ u.name.split(' ')[0] }}</span>
-                <app-icon name="chevron-down" [size]="14" class="hidden sm:inline-flex" />
-              </button>
-              @if (menuOpen()) {
-                <div class="absolute right-0 mt-2 w-60 overflow-hidden rounded-xl border border-ink-200 bg-white py-1 text-ink-800 shadow-lift" role="menu" (click)="$event.stopPropagation()">
-                  <div class="border-b border-ink-100 px-4 py-3">
-                    <p class="truncate text-sm font-semibold">{{ u.name }}</p>
-                    <p class="truncate text-xs text-ink-500">{{ u.email }}</p>
-                  </div>
-                  @for (item of menu(); track item.path) {
-                    <a [routerLink]="item.path" class="flex items-center gap-3 px-4 py-2 text-sm text-ink-700 hover:bg-ink-50" role="menuitem" (click)="menuOpen.set(false)">
-                      <app-icon [name]="item.icon" [size]="16" /> {{ item.label }}
-                    </a>
-                  }
-                  <button type="button" class="flex w-full items-center gap-3 border-t border-ink-100 px-4 py-2 text-left text-sm text-ink-700 hover:bg-ink-50" role="menuitem" (click)="auth.logout(); menuOpen.set(false)">
-                    <app-icon name="logout" [size]="16" /> Sign out
-                  </button>
-                </div>
-              }
-            </div>
+            @defer (on immediate) {
+              <app-account-menu />
+            } @placeholder {
+              <app-avatar class="mr-2" [name]="u.name" [image]="u.avatar" [size]="32" />
+            }
           } @else {
             <a routerLink="/auth/login" class="btn hidden whitespace-nowrap text-ink-800 hover:bg-ink-200/70 sm:inline-flex">Sign in</a>
             <a routerLink="/auth/register" class="btn-primary whitespace-nowrap !font-bold uppercase tracking-wider">Join now</a>
@@ -98,7 +87,9 @@ import { Avatar } from '../shared/ui';
 export class Header {
   readonly auth = inject(Auth);
   readonly count = inject(NotificationCount);
-  readonly menuOpen = signal(false);
+  readonly search = inject(SearchBox);
+  /** The shortcut as this computer writes it. */
+  readonly key = /Mac|iP(hone|ad)/.test(navigator.platform) ? '⌘K' : 'Ctrl K';
   /** True once the page has moved, which gives the bar its own surface. */
   readonly scrolled = signal(false);
   readonly mobileOpen = signal(false);
@@ -140,18 +131,18 @@ export class Header {
       )
       .subscribe(() => {
         this.mobileOpen.set(false);
-        this.menuOpen.set(false);
       });
-  }
-
-  @HostListener('document:click')
-  closeMenu(): void {
-    this.menuOpen.set(false);
   }
 
   @HostListener('document:keydown.escape')
   escape(): void {
-    this.menuOpen.set(false);
     this.mobileOpen.set(false);
+  }
+
+  @HostListener('document:keydown', ['$event'])
+  shortcut(e: KeyboardEvent): void {
+    if (e.key?.toLowerCase() !== 'k' || !(e.metaKey || e.ctrlKey)) return;
+    e.preventDefault();
+    this.search.show();
   }
 }

@@ -1,3 +1,4 @@
+import { Slide } from '../../shared/fx';
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { Api, errorMessage } from '../../core/api';
@@ -12,10 +13,10 @@ type Tab = 'favourites' | 'workouts' | 'diets';
 
 @Component({
   selector: 'app-saved-page',
-  imports: [RouterLink, Icon, ProgramCard, TrainerCard, PlanCard, Empty, ErrorBox, SkeletonGrid],
+  imports: [Slide, RouterLink, Icon, ProgramCard, TrainerCard, PlanCard, Empty, ErrorBox, SkeletonGrid],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <nav class="tabs" aria-label="Saved items">
+    <nav appSlide class="tabs" aria-label="Saved items">
       @for (t of tabs; track t.id) {
         <button type="button" class="tab" [class.active]="current() === t.id" [attr.aria-current]="current() === t.id ? 'page' : null" (click)="go(t.id)">
           {{ t.label }} <span class="ml-1 text-xs text-ink-500">{{ countOf(t.id) }}</span>

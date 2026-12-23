@@ -1,3 +1,4 @@
+import { FilterSheet } from '../../shared/filter-sheet';
 import { Reveal } from '../../shared/motion';
 import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -16,7 +17,7 @@ const SORTS = [
 
 @Component({
   selector: 'app-trainer-list-page',
-  imports: [Reveal, FormsModule, RouterLink, TrainerCard, ...UI],
+  imports: [FilterSheet, Reveal, FormsModule, RouterLink, TrainerCard, ...UI],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-page-head shot="coach" at="50% 25%" title="Our trainers" text="Every trainer here was reviewed and approved by the gym. Read their profile, see their programs and send them a message.">
@@ -24,13 +25,14 @@ const SORTS = [
     </app-page-head>
 
     <div class="page py-10">
-      <div class="card-pad space-y-4">
-        <div class="grid gap-3 sm:grid-cols-[1fr_auto]">
-          <div class="relative">
-            <label for="trainer-search" class="sr-only">Search trainers</label>
-            <app-icon name="search" [size]="16" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-500" />
-            <input id="trainer-search" type="search" class="input pl-9" placeholder="Search by name, city or headline" [ngModel]="search()" (ngModelChange)="typed($event)" maxlength="80" />
-          </div>
+      <div class="filter-bar card-pad space-y-4">
+        <div class="relative min-w-0 flex-1">
+          <label for="trainer-search" class="sr-only">Search trainers</label>
+          <app-icon name="search" [size]="16" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-500" />
+          <input id="trainer-search" type="search" class="input pl-9" placeholder="Search by name, city or headline" [ngModel]="search()" (ngModelChange)="typed($event)" maxlength="80" />
+        </div>
+        <app-filter-sheet [active]="specialty() ? 1 : 0">
+          <div class="grid gap-3 sm:max-w-xs">
           <div>
             <label for="trainer-sort" class="sr-only">Sort by</label>
             <select id="trainer-sort" class="input" [ngModel]="sort() || 'rating'" (ngModelChange)="go({ sort: $event === 'rating' ? null : $event })">
@@ -46,7 +48,9 @@ const SORTS = [
             <button type="button" class="chip" [class.active]="specialty() === s" [attr.aria-pressed]="specialty() === s" (click)="go({ specialty: s })">{{ s | label }}</button>
           }
         </div>
+        </app-filter-sheet>
       </div>
+
 
       <div class="mt-8">
         @if (list.data(); as res) {

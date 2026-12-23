@@ -38,7 +38,7 @@ test('the admin edits the gym details and visitors see them', async ({ page, bro
   await page.getByLabel('Latitude').fill('24.8138');
   await page.getByLabel('Longitude').fill('67.0299');
   await page.getByRole('button', { name: 'Save settings' }).click();
-  await expect(page.getByText(/^Site settings saved/)).toBeVisible();
+  await expect(page.getByText(/^\s*Site settings saved/)).toBeVisible();
 
   const visitor = await browser.newPage();
   await visitor.goto('/contact');

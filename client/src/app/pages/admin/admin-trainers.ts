@@ -1,3 +1,4 @@
+import { Slide } from '../../shared/fx';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -20,12 +21,12 @@ const TABS: { status: TrainerStatus; text: string; empty: string }[] = [
 
 @Component({
   selector: 'app-admin-trainers',
-  imports: [FormsModule, DatePipe, RouterLink, Icon, Avatar, Empty, ErrorBox, ImgPipe, LabelPipe, MoneyPipe, Spinner, AdminHead],
+  imports: [Slide, FormsModule, DatePipe, RouterLink, Icon, Avatar, Empty, ErrorBox, ImgPipe, LabelPipe, MoneyPipe, Spinner, AdminHead],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-admin-head title="Trainers" text="Read each application in full, then approve it or tell the applicant what to fix. Every decision is emailed to them." />
 
-    <nav class="tabs mb-6" aria-label="Application status">
+    <nav appSlide class="tabs mb-6" aria-label="Application status">
       @for (t of tabs; track t.status) {
         <a class="tab" [class.active]="current() === t.status" [routerLink]="[]" [queryParams]="{ status: t.status === 'pending' ? null : t.status }" [attr.aria-current]="current() === t.status ? 'page' : null">
           {{ t.text }}

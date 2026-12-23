@@ -1,5 +1,5 @@
+import { Flow } from '../../shared/flow';
 import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
-import { DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Api } from '../../core/api';
 import { Auth } from '../../core/auth';
@@ -17,7 +17,7 @@ interface StudioDashboard {
 
 @Component({
   selector: 'app-studio-overview',
-  imports: [RouterLink, DecimalPipe, Icon, AgoPipe, ErrorBox, Stars, StatusBadge, NoTrainerNote],
+  imports: [Flow, RouterLink, Icon, AgoPipe, ErrorBox, Stars, StatusBadge, NoTrainerNote],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (auth.has('admin')) {
@@ -55,7 +55,7 @@ interface StudioDashboard {
               <span class="text-sm">{{ s.label }}</span>
               <app-icon [name]="s.icon" [size]="18" />
             </div>
-            <p class="display mt-2 text-3xl" [class.text-brand-600]="s.highlight">{{ s.value | number }}</p>
+            <p class="display mt-2 text-3xl" [class.text-brand-600]="s.highlight"><app-flow [value]="s.value" [from]="0" /></p>
             <p class="text-xs text-ink-500">{{ s.sub }}</p>
           </a>
         }

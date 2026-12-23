@@ -1,20 +1,24 @@
 import { Injectable, signal } from '@angular/core';
 
-export interface Toast {
-  id: number;
-  kind: 'success' | 'error' | 'info';
-  text: string;
-}
+export type ToastKind = 'success' | 'error' | 'info';
 
+/** Short notices in the corner, drawn by ngx-sonner (see layout/toasts.ts). */
 @Injectable({ providedIn: 'root' })
 export class Toasts {
-  readonly items = signal<Toast[]>([]);
-  private next = 1;
+  /** Set by the first notice: only then is the corner they appear in put on the page. */
+  readonly wanted = signal(false);
 
-  show(text: string, kind: Toast['kind'] = 'info', ms = 4500): void {
-    const toast = { id: this.next++, kind, text };
-    this.items.update((list) => [...list.slice(-3), toast]);
-    setTimeout(() => this.dismiss(toast.id), ms);
+  private mounted!: () => void;
+  // The library empties its list when the corner first appears, so nothing is sent before that.
+  private readonly corner = new Promise<void>((done) => (this.mounted = done));
+
+  ready(): void {
+    this.mounted();
+  }
+
+  show(text: string, kind: ToastKind = 'info', ms = 4500): void {
+    this.wanted.set(true);
+    void Promise.all([import('ngx-sonner'), this.corner]).then(([{ toast }]) => toast[kind](text, { duration: ms }));
   }
 
   success(text: string): void {
@@ -23,9 +27,5 @@ export class Toasts {
 
   error(text: string): void {
     this.show(text, 'error', 7000);
-  }
-
-  dismiss(id: number): void {
-    this.items.update((list) => list.filter((t) => t.id !== id));
   }
 }

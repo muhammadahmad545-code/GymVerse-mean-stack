@@ -6,7 +6,7 @@ export type Role = 'member' | 'trainer' | 'admin';
 export async function signInAsDemo(page: Page, role: Role): Promise<void> {
   await page.goto('/auth/login');
   await page.getByRole('button', { name: `Sign in as the demo ${role}` }).click();
-  await expect(page.getByText(/^Welcome back,/)).toBeVisible();
+  await expect(page.getByText(/^\s*Welcome back,/)).toBeVisible();
 }
 
 /** A unique value per test run, so tests can be run again against the same database. */

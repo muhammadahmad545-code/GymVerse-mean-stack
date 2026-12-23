@@ -1,3 +1,4 @@
+import { Slide } from '../../shared/fx';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -20,12 +21,12 @@ const FILTERS = [
 
 @Component({
   selector: 'app-admin-messages',
-  imports: [FormsModule, DatePipe, RouterLink, Icon, AgoPipe, Avatar, Empty, ErrorBox, LabelPipe, Pager, Spinner, AdminHead],
+  imports: [Slide, FormsModule, DatePipe, RouterLink, Icon, AgoPipe, Avatar, Empty, ErrorBox, LabelPipe, Pager, Spinner, AdminHead],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-admin-head title="Gym inbox" text="Messages from the contact form and from members. Your reply is emailed to the sender." />
 
-    <nav class="tabs mb-5" aria-label="Message status">
+    <nav appSlide class="tabs mb-5" aria-label="Message status">
       @for (f of filters; track f.value) {
         <a class="tab" [class.active]="(status() || '') === f.value" [routerLink]="[]" [queryParams]="{ status: f.value || null, page: null }" [attr.aria-current]="(status() || '') === f.value ? 'page' : null">
           {{ f.text }}

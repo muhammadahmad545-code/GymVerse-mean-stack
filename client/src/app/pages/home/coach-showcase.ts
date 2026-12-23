@@ -1,3 +1,4 @@
+import { Words } from '../../shared/fx';
 import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Trainer } from '../../core/models';
@@ -10,7 +11,7 @@ import { ImgPipe, LabelPipe, Stars } from '../../shared/ui';
 /** Split screen: the coaches' names on one side, and a picture that wipes to match the one you are on. */
 @Component({
   selector: 'app-coach-showcase',
-  imports: [RouterLink, Icon, Reveal, Shot, ImgPipe, LabelPipe, Stars],
+  imports: [Words, RouterLink, Icon, Reveal, Shot, ImgPipe, LabelPipe, Stars],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="bg-rubber coaches" aria-labelledby="coaches-title">
@@ -29,7 +30,7 @@ import { ImgPipe, LabelPipe, Stars } from '../../shared/ui';
       </div>
       <div class="coaches-list">
         <p class="kicker">The floor team</p>
-        <h2 id="coaches-title" class="display mt-4 text-5xl text-white sm:text-7xl">Our top-rated coaches</h2>
+        <h2 id="coaches-title" class="display mt-4 text-5xl text-white sm:text-7xl"><app-words text="Our top-rated coaches" /></h2>
         <p class="mt-5 max-w-md text-lg text-ink-300">Every coach is approved by the gym. Pick one, follow their programs and send them a message.</p>
         <a routerLink="/trainers" class="btn-light mt-7">Meet all trainers <app-icon name="arrow-right" [size]="16" /></a>
         <ul class="mt-10">

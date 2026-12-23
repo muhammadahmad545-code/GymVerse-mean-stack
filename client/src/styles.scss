@@ -2,6 +2,20 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Shared motion and shape: every new movement uses these (see docs/design-system.md). */
+:root {
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 0.2s;
+  --dur-med: 0.45s;
+  --dur-slow: 0.8s;
+  --radius-pill: 999px;
+  --radius-panel: 1.25rem;
+  --shadow-pop: 0 1px 0 rgb(255 255 255 / 0.06) inset, 0 24px 60px -20px rgb(0 0 0 / 0.75);
+  --volt: #c6fa28;
+  --on-volt: #0a0b09;
+  interpolate-size: allow-keywords;
+}
+
 /* Lights off: charcoal, black rubber and one volt-lime accent. */
 :root {
   --bg-50: 9 10 9; --bg-100: 29 32 28; --bg-200: 40 44 38; --bg-300: 58 63 55; --bg-400: 99 107 111; --bg-500: 124 132 136; --bg-600: 89 97 101; --bg-700: 70 76 80; --bg-800: 52 57 60; --bg-900: 38 42 45; --bg-950: 6 7 6;
@@ -585,7 +599,6 @@ body:has(.under-nav) main { margin-top: -4rem; }
 .nav-link > span { display: block; line-height: 1.4; text-shadow: 0 1.9em 0 #c6fa28; transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
 .nav-link:hover > span, .nav-link:focus-visible > span { transform: translateY(-1.9em); }
 .nav-link.is-on { color: #c6fa28; }
-.nav-link.is-on::after { content: ''; position: absolute; left: 0.65rem; right: 0.65rem; bottom: 0.1rem; height: 2px; background: #c6fa28; }
 .menu-link { display: flex; align-items: center; gap: 1.1rem; padding-block: 0.7rem; color: #fff; }
 .menu-link .display { font-size: clamp(2.2rem, 11vw, 4rem); }
 .menu-link app-icon { color: rgb(255 255 255 / 0.35); }
@@ -809,3 +822,126 @@ main { overflow-x: clip; }
   .stagger, .stagger-4 { padding-bottom: 3rem; }
 }
 @media (prefers-reduced-motion: reduce) { .banner-shot, .banner-body { animation: none; } .feature-media, .plan-card::before { transition: none; } }
+
+/* ---------- Sliding marker: menu, tabs and billing switch ---------- */
+.slides { position: relative; isolation: isolate; }
+.slide-mark { position: absolute; left: 0; top: 0; z-index: -1; pointer-events: none; opacity: 0; transition: transform var(--dur-med) var(--ease-out), width var(--dur-med) var(--ease-out), height var(--dur-med) var(--ease-out), opacity var(--dur-fast); }
+.nav-row > .slide-mark { border-radius: 0.6rem; background: linear-gradient(rgb(255 255 255 / 0.04), rgb(198 250 40 / 0.14)); box-shadow: inset 0 -2px var(--volt); }
+.tabs > .slide-mark { box-shadow: inset 0 -2px var(--volt); background: rgb(198 250 40 / 0.08); border-radius: 0.5rem 0.5rem 0 0; }
+.tabs.slides .tab.active { border-color: transparent; }
+.switch { display: inline-flex; border-radius: var(--radius-pill); border: 1px solid rgb(var(--line-300)); background: rgb(var(--surface)); padding: 0.3rem; }
+.switch > button { border-radius: var(--radius-pill); padding: 0.5rem 1.25rem; font-size: 0.875rem; font-weight: 700; color: rgb(var(--text-600)); transition: color var(--dur-fast); }
+.switch > button:hover { color: rgb(var(--text-900)); }
+.switch > button[aria-checked='true'] { color: var(--on-volt); }
+.switch > .slide-mark { border-radius: var(--radius-pill); background: var(--volt); }
+
+/* ---------- Headlines that come up word by word ---------- */
+.words .word { display: inline-block; overflow: hidden; vertical-align: top; padding: 0.04em 0.04em 0.1em; margin: -0.04em -0.04em -0.1em; }
+.words .word > span { display: inline-block; transform: translateY(112%); filter: blur(10px); transition: transform var(--dur-slow) var(--ease-out) calc(min(var(--i), 8) * 45ms), filter var(--dur-slow) var(--ease-out) calc(min(var(--i), 8) * 45ms); }
+.words.is-in .word > span { transform: none; filter: none; }
+/* The invitation to the gym lights up word by word as it is scrolled into view. */
+.hall { view-timeline: --hall block; }
+@supports (animation-timeline: view()) {
+  .words.scrub .word { overflow: visible; }
+  .words.scrub .word > span { transform: none; filter: none; transition: none; animation: lit linear both; animation-timeline: --hall; animation-range: entry calc(30% + var(--i) * 9%) cover calc(36% + var(--i) * 4%); }
+  .outline-text.scrub .word > span { animation-delay: 0s; animation-range: entry calc(58% + var(--i) * 9%) cover calc(44% + var(--i) * 4%); }
+  @keyframes lit { from { opacity: 0.14; translate: 0 0.14em; } to { opacity: 1; translate: 0 0; } }
+}
+
+/* ---------- Light that follows the mouse ---------- */
+.spotlight:not([class*='absolute']):not([class*='fixed']) { position: relative; }
+.glare { position: absolute; inset: 0; z-index: 1; pointer-events: none; border-radius: inherit; opacity: 0; transition: opacity var(--dur-med); background: radial-gradient(22rem circle at var(--mx, 50%) var(--my, 50%), rgb(198 250 40 / 0.17), transparent 62%); }
+.spotlight:hover > .glare { opacity: 1; }
+.price.is-star > .glare { background: radial-gradient(22rem circle at var(--mx, 50%) var(--my, 50%), rgb(255 255 255 / 0.5), transparent 62%); mix-blend-mode: soft-light; }
+.hero > .glare, .footer-word > .glare { display: none; }
+.hero-light { position: absolute; inset: 0; z-index: -2; pointer-events: none; opacity: 0; transition: opacity var(--dur-slow); background: radial-gradient(34rem circle at var(--mx, 70%) var(--my, 35%), rgb(198 250 40 / 0.16), rgb(255 255 255 / 0.05) 35%, transparent 65%); mix-blend-mode: screen; }
+.hero:hover .hero-light { opacity: 1; }
+.footer-word { background-image: radial-gradient(20rem circle at var(--mx, -40rem) var(--my, -40rem), rgb(198 250 40 / 0.85), transparent 70%), linear-gradient(rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.01)); }
+
+/* ---------- Cards that lean toward the mouse ---------- */
+.tilt { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 0.25s ease-out, box-shadow var(--dur-med); }
+.tilt:hover { box-shadow: 0 30px 50px -28px rgb(198 250 40 / 0.35); }
+
+/* ---------- The recommended membership: a light running round its edge ---------- */
+@property --beam { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.price.is-star { position: relative; }
+.price.is-star::before { content: ''; position: absolute; inset: -5px; border-radius: calc(var(--radius-panel) + 5px); padding: 2px; pointer-events: none; background: conic-gradient(from var(--beam), rgb(198 250 40 / 0.2) 0 62%, #fff 82%, rgb(198 250 40 / 0.2) 100%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude; animation: beam 4.5s linear infinite; }
+@keyframes beam { to { --beam: 360deg; } }
+
+/* ---------- A sweep of light across the main buttons ---------- */
+.btn-go, .btn-primary { position: relative; isolation: isolate; overflow: hidden; }
+.btn-go::after, .btn-primary::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(110deg, transparent 32%, rgb(255 255 255 / 0.75) 50%, transparent 68%); transform: translateX(-120%); }
+.btn-go:hover::after, .btn-primary:hover:not(:disabled)::after { transform: translateX(120%); transition: transform var(--dur-slow) var(--ease-out); }
+
+/* ---------- Header search button ---------- */
+.search-open { display: inline-flex; align-items: center; gap: 0.5rem; border-radius: var(--radius-pill); padding: 0.5rem; color: rgb(var(--text-800)); transition: background-color var(--dur-fast), border-color var(--dur-fast); }
+.search-open:hover { background: rgb(var(--bg-200) / 0.7); }
+.search-open kbd { display: none; font-family: Saira, sans-serif; font-size: 0.7rem; font-weight: 700; color: rgb(var(--text-500)); }
+@media (min-width: 1440px) { .search-open { border: 1px solid rgb(var(--line-300)); padding-inline: 0.75rem 0.85rem; } .search-open kbd { display: inline; } }
+
+/* ---------- Site search ---------- */
+.search-box { width: min(38rem, calc(100vw - 1.5rem)); max-height: min(34rem, calc(100dvh - 3rem)); margin: 9vh auto auto; padding: 0; overflow: hidden; border: 1px solid rgb(255 255 255 / 0.12); border-radius: var(--radius-panel); background: rgb(var(--surface)); color: rgb(var(--text-800)); box-shadow: var(--shadow-pop); }
+.search-box[open] { display: flex; flex-direction: column; animation: pop-in var(--dur-med) var(--ease-out); }
+.search-box::backdrop { background: rgb(0 0 0 / 0.66); backdrop-filter: blur(6px); }
+.search-top { display: flex; align-items: center; gap: 0.75rem; padding: 0.9rem 1rem 0.9rem 1.25rem; border-bottom: 2px solid var(--volt); }
+.search-top input { min-width: 0; flex: 1; border: 0; background: transparent; padding: 0.25rem 0; font-size: 1.05rem; color: rgb(var(--text-900)); outline: none; box-shadow: none; }
+.search-top input::-webkit-search-cancel-button { display: none; }
+.search-close { flex: none; border: 1px solid rgb(var(--line-300)); border-radius: 0.4rem; padding: 0.15rem 0.45rem; font-size: 0.7rem; font-weight: 700; color: rgb(var(--text-500)); }
+.search-list { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0.5rem; }
+.search-group { padding: 0.6rem 0.75rem 0.3rem; }
+.search-hit { display: flex; width: 100%; align-items: center; gap: 1rem; border-radius: 0.7rem; padding: 0.6rem 0.75rem; text-align: left; scroll-margin: 0.5rem; }
+.search-hit app-icon { opacity: 0; transform: translateX(-6px); transition: opacity var(--dur-fast), transform var(--dur-med) var(--ease-out); }
+.search-hit.on { background: var(--volt); color: var(--on-volt); }
+.search-hit.on app-icon { opacity: 1; transform: none; }
+@keyframes pop-in { from { opacity: 0; transform: translateY(-10px) scale(0.97); } }
+
+/* ---------- Account menu ---------- */
+.account-menu { width: 15rem; overflow: hidden; border-radius: 0.9rem; border: 1px solid rgb(255 255 255 / 0.12); background: rgb(var(--surface)); padding-block: 0.25rem; color: rgb(var(--text-800)); box-shadow: var(--shadow-pop); transform-origin: top right; animation: pop-in var(--dur-med) var(--ease-out); }
+.account-item { display: flex; width: 100%; align-items: center; gap: 0.75rem; padding: 0.6rem 1rem; text-align: left; font-size: 0.875rem; }
+.account-item:hover, .account-item:focus-visible { background: rgb(var(--bg-100)); box-shadow: inset 3px 0 var(--volt); outline: none; --tw-ring-shadow: 0 0 transparent; }
+
+/* ---------- Filters: on the page on wide screens, a drawer from the bottom on phones ---------- */
+app-filter-sheet { display: block; }
+.sheet { outline: none; }
+.sheet > * + * { margin-top: 1rem; }
+@media (min-width: 640px) { .sheet-shade, .sheet-grip { display: none; } }
+@media (max-width: 639px) {
+  .filter-bar { display: flex; align-items: center; gap: 0.6rem; }
+  .filter-bar > * + * { margin-top: 0 !important; }
+  .filter-bar app-filter-sheet > button { width: auto; }
+  .sheet-shade { position: fixed; inset: 0; z-index: 45; background: rgb(0 0 0 / 0.66); animation: fade var(--dur-med); }
+  .sheet { position: fixed; inset: auto 0 0 0; z-index: 50; max-height: 82dvh; overflow-y: auto; overscroll-behavior: contain; border-radius: var(--radius-panel) var(--radius-panel) 0 0; border-top: 2px solid var(--volt); background: rgb(var(--surface)); padding: 0.75rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom)); box-shadow: var(--shadow-pop); visibility: hidden; transform: translateY(105%); transition: transform var(--dur-med) var(--ease-out), visibility 0s var(--dur-med); }
+  .sheet.is-open { visibility: visible; transform: none; transition: transform var(--dur-med) var(--ease-out); }
+  .sheet-grip { display: block; width: 2.75rem; height: 0.3rem; margin-inline: auto; border-radius: var(--radius-pill); background: rgb(var(--line-500)); }
+  html.sheet-open { overflow: hidden; }
+}
+@keyframes fade { from { opacity: 0; } }
+
+/* ---------- Notices (ngx-sonner), in the gym's colours ---------- */
+html [data-sonner-toaster] { font-family: Barlow, system-ui, sans-serif; }
+html [data-sonner-toaster] [data-sonner-toast][data-styled='true'] { gap: 0.75rem; border-radius: 0.9rem; border: 1px solid rgb(255 255 255 / 0.12); border-left: 4px solid rgb(var(--text-500)); background: rgb(var(--surface)); color: rgb(var(--text-900)); font-size: 0.9rem; font-weight: 600; box-shadow: var(--shadow-pop); }
+html [data-sonner-toaster] [data-sonner-toast][data-type='success'] { border-left-color: var(--volt); }
+html [data-sonner-toaster] [data-sonner-toast][data-type='success'] [data-icon] { color: var(--volt); }
+html [data-sonner-toaster] [data-sonner-toast][data-type='error'] { border-left-color: #ff6a5a; }
+html [data-sonner-toaster] [data-sonner-toast][data-type='error'] [data-icon] { color: #ff8071; }
+html [data-sonner-toaster] [data-sonner-toast] [data-close-button] { border-color: rgb(255 255 255 / 0.2); background: rgb(var(--bg-100)); color: rgb(var(--text-800)); }
+
+/* Questions open and close smoothly where the browser can animate it. */
+details::details-content { block-size: 0; overflow: clip; transition: block-size var(--dur-med) var(--ease-out), content-visibility var(--dur-med) allow-discrete; }
+details[open]::details-content { block-size: auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  .words .word > span, .words.scrub .word > span { transform: none; translate: none; filter: none; transition: none; animation: none; }
+  .slide-mark, .tilt, details::details-content, .sheet, .sheet.is-open { transition: none; }
+  .price.is-star::before, .search-box[open], .account-menu, .sheet-shade { animation: none; }
+  .btn-go::after, .btn-primary::after { display: none; }
+}
+@media print { .glare, .slide-mark, .hero-light { display: none; } .words .word > span { transform: none; filter: none; animation: none; } }
+
+/* The narrowest phones: keep search, Join now and the menu button all on screen. */
+@media (max-width: 359px) {
+  .nav .page { gap: 0.5rem; }
+  .nav .page > div:last-child { gap: 0.125rem; }
+  .nav .btn-primary { padding-inline: 0.7rem; font-size: 0.72rem; letter-spacing: 0; }
+  .filter-bar.card-pad { padding: 0.75rem; }
+}

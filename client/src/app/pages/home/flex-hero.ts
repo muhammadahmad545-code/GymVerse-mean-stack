@@ -5,17 +5,20 @@ import { Gym } from '../../core/gym';
 import { PublicStats } from '../../core/models';
 import { Dumbbell } from '../../shared/dumbbell';
 import { Icon } from '../../shared/icon';
-import { CountUp, Magnetic } from '../../shared/motion';
+import { Magnetic } from '../../shared/motion';
+import { Spotlight } from '../../shared/fx';
+import { Flow } from '../../shared/flow';
 import { OpenNow } from '../../shared/open-now';
 import { Shot, Sparks } from '../../shared/scenery';
 
 /** The first screen: a lifter at the bar, the headline set huge over them, and a dumbbell turning in the air. */
 @Component({
   selector: 'app-flex-hero',
-  imports: [RouterLink, Icon, Magnetic, CountUp, OpenNow, Shot, Sparks, Dumbbell],
+  imports: [RouterLink, Icon, Magnetic, Spotlight, Flow, OpenNow, Shot, Sparks, Dumbbell],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="hero under-nav">
+    <section appSpotlight class="hero under-nav">
+      <span class="hero-light" aria-hidden="true"></span>
       <div class="hero-shot"><app-shot class="h-full w-full" name="lift" at="54% 40%" [eager]="true" sizes="(min-width: 1024px) max(86vw, 150vh), max(100vw, 92vh)" /></div>
       <p class="hero-ghost outline-text" aria-hidden="true">GymVerse</p>
       <app-dumbbell class="hero-bell" />
@@ -45,11 +48,11 @@ import { Shot, Sparks } from '../../shared/scenery';
 
       @if (stats(); as s) {
         <dl class="hero-stats">
-          <div><dt>Members</dt><dd [appCount]="s.members"></dd></div>
-          <div><dt>Coaches</dt><dd [appCount]="s.trainers"></dd></div>
-          <div><dt>Programs</dt><dd [appCount]="s.programs"></dd></div>
+          <div><dt>Members</dt><dd><app-flow [value]="s.members" [from]="0" /></dd></div>
+          <div><dt>Coaches</dt><dd><app-flow [value]="s.trainers" [from]="0" /></dd></div>
+          <div><dt>Programs</dt><dd><app-flow [value]="s.programs" [from]="0" /></dd></div>
           @if (s.reviews) {
-            <div><dt>{{ s.reviews }} reviews</dt><dd><span [appCount]="s.averageRating" [decimals]="1"></span><app-icon name="star" [size]="18" [filled]="true" class="ml-1.5 text-brand-500" /></dd></div>
+            <div><dt>{{ s.reviews }} reviews</dt><dd><app-flow [value]="s.averageRating" [from]="0" [decimals]="1" /><app-icon name="star" [size]="18" [filled]="true" class="ml-1.5 text-brand-500" /></dd></div>
           }
         </dl>
       }

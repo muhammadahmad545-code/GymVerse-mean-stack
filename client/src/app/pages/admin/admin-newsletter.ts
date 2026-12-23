@@ -1,3 +1,4 @@
+import { Slide } from '../../shared/fx';
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -29,7 +30,7 @@ interface Issue {
 
 @Component({
   selector: 'app-admin-newsletter',
-  imports: [FormsModule, DatePipe, Icon, Empty, ErrorBox, LabelPipe, Pager, Spinner, AdminHead],
+  imports: [Slide, FormsModule, DatePipe, Icon, Empty, ErrorBox, LabelPipe, Pager, Spinner, AdminHead],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-admin-head title="Newsletter" text="Write an issue and send it to everyone who is subscribed. Each email carries its own one-click unsubscribe link." />
@@ -38,7 +39,7 @@ interface Issue {
       <section class="card-pad xl:col-span-3" aria-labelledby="compose-title">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 id="compose-title" class="text-lg font-semibold">Write an issue</h2>
-          <div class="tabs border-none" role="group" aria-label="Editor view">
+          <div appSlide class="tabs border-none" role="group" aria-label="Editor view">
             <button type="button" class="tab" [class.active]="!preview()" [attr.aria-pressed]="!preview()" (click)="preview.set(false)">Write</button>
             <button type="button" class="tab" [class.active]="preview()" [attr.aria-pressed]="preview()" (click)="preview.set(true)">Preview</button>
           </div>

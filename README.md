@@ -60,13 +60,15 @@ Charcoal black with one volt-lime accent, very tall condensed headlines and larg
 
 The home page opens on a lifter with a 3D dumbbell that follows the mouse (Three.js, wider screens only), a barbell that loads as you scroll, and a strip of program posters that moves sideways. Everything holds still for people who ask their device for less motion, and each 3D piece has a fallback for devices without hardware graphics.
 
+Press Ctrl+K (⌘K on a Mac), or the magnifying glass, to search programs, trainers, articles and pages from anywhere. On phones the list filters slide up from the bottom. Colours, type, motion timings and the shared pieces are written down in [`docs/design-system.md`](docs/design-system.md).
+
 The gym hall, dumbbell rack, barbell and kettlebell pictures are this project's own, modelled as 3D scenes in `docs/art` and rendered for the site. The logo is this project's own too. The photographs of people, food and chalk are free photos: two bodybuilder pictures from [Pexels](https://www.pexels.com/license/) (1547248 and 2092479), and these from [Unsplash](https://unsplash.com/license): [9dzWZQWZMdE](https://unsplash.com/photos/9dzWZQWZMdE), [IBlWVIGnXag](https://unsplash.com/photos/IBlWVIGnXag), [_XixBSI85gE](https://unsplash.com/photos/_XixBSI85gE), [rAh9rA53UWk](https://unsplash.com/photos/rAh9rA53UWk), [47sz49fA4n8](https://unsplash.com/photos/47sz49fA4n8), [vs-PjCh5goo](https://unsplash.com/photos/vs-PjCh5goo), [7Dqwq45QfYo](https://unsplash.com/photos/7Dqwq45QfYo), [nWTVGAHxHek](https://unsplash.com/photos/nWTVGAHxHek), [O-2UtP9HD_A](https://unsplash.com/photos/O-2UtP9HD_A), [3AdUo5OtXxA](https://unsplash.com/photos/3AdUo5OtXxA), [jybQOCm2jXo](https://unsplash.com/photos/jybQOCm2jXo), [wSUlQl8HPYc](https://unsplash.com/photos/wSUlQl8HPYc). A trainer who has not uploaded a photo is shown with equipment or a picture with no face in it, so nobody is mistaken for them.
 
 ## Tech
 
 | Part | Built with |
 |---|---|
-| Website | Angular 20 (standalone components, signals), Tailwind CSS, Three.js, GSAP, Chart.js |
+| Website | Angular 20 (standalone components, signals), Tailwind CSS, Angular CDK (menu, focus), ngx-sonner (notices), NumberFlow (rolling numbers), Three.js, GSAP, Chart.js |
 | API | Node.js 20, Express 4, Mongoose 9, express-validator, JWT, bcrypt, multer, Nodemailer |
 | Database | MongoDB (images are stored in MongoDB too, so no file storage service is needed) |
 | Tests | Jest + Supertest on an in-memory MongoDB for the API, Playwright for the website in a real browser; GitHub Actions runs both on every push |

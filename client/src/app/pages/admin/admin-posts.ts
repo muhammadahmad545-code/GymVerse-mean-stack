@@ -1,3 +1,4 @@
+import { Slide } from '../../shared/fx';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -19,14 +20,14 @@ const TABS: { status: PostStatus; text: string; empty: string; hint: string }[] 
 
 @Component({
   selector: 'app-admin-posts',
-  imports: [DatePipe, RouterLink, Icon, Empty, ErrorBox, ImgPipe, LabelPipe, Spinner, AdminHead],
+  imports: [Slide, DatePipe, RouterLink, Icon, Empty, ErrorBox, ImgPipe, LabelPipe, Spinner, AdminHead],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-admin-head title="Blog review" text="Trainers' posts wait here until you read and publish them. The author is notified of each decision.">
       <a routerLink="/studio/posts/new" class="btn-primary"><app-icon name="edit" [size]="16" /> Write a post</a>
     </app-admin-head>
 
-    <nav class="tabs mb-6" aria-label="Post status">
+    <nav appSlide class="tabs mb-6" aria-label="Post status">
       @for (t of tabs; track t.status) {
         <a class="tab" [class.active]="current() === t.status" [routerLink]="[]" [queryParams]="{ status: t.status === 'pending' ? null : t.status }" [attr.aria-current]="current() === t.status ? 'page' : null">
           {{ t.text }}

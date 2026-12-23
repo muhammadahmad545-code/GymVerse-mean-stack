@@ -1,3 +1,4 @@
+import { FilterSheet } from '../../shared/filter-sheet';
 import { Reveal } from '../../shared/motion';
 import { ChangeDetectionStrategy, Component, OnDestroy, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -31,7 +32,7 @@ const TEXT: Record<Kind, { eyebrow: string; title: string; text: string; noun: s
 
 @Component({
   selector: 'app-plan-list-page',
-  imports: [Reveal, FormsModule, RouterLink, PlanCard, ...UI],
+  imports: [FilterSheet, Reveal, FormsModule, RouterLink, PlanCard, ...UI],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-page-head [shot]="kind() === 'diet' ? 'food' : 'ropes'" at="60% 45%" [title]="copy().title" [text]="copy().text">
@@ -39,13 +40,14 @@ const TEXT: Record<Kind, { eyebrow: string; title: string; text: string; noun: s
     </app-page-head>
 
     <div class="page py-10">
-      <div class="card-pad space-y-4">
-        <div class="grid gap-3 sm:grid-cols-2" [class]="kind() === 'diet' ? 'lg:grid-cols-[1fr_auto_auto]' : 'lg:grid-cols-[1fr_auto]'">
-          <div class="relative sm:col-span-2 lg:col-span-1">
-            <label for="plan-search" class="sr-only">Search plans</label>
-            <app-icon name="search" [size]="16" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-500" />
-            <input id="plan-search" type="search" class="input pl-9" placeholder="Search by title or summary" [ngModel]="search()" (ngModelChange)="typed($event)" maxlength="80" />
-          </div>
+      <div class="filter-bar card-pad space-y-4">
+        <div class="relative min-w-0 flex-1">
+          <label for="plan-search" class="sr-only">Search plans</label>
+          <app-icon name="search" [size]="16" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-500" />
+          <input id="plan-search" type="search" class="input pl-9" placeholder="Search by title or summary" [ngModel]="search()" (ngModelChange)="typed($event)" maxlength="80" />
+        </div>
+        <app-filter-sheet [active]="(level() ? 1 : 0) + (diet() ? 1 : 0) + (goal() ? 1 : 0)">
+          <div class="grid gap-3 sm:grid-cols-2">
           <div>
             <label for="plan-level" class="sr-only">Level</label>
             <select id="plan-level" class="input" [ngModel]="level() || ''" (ngModelChange)="go({ level: $event || null })">
@@ -73,7 +75,9 @@ const TEXT: Record<Kind, { eyebrow: string; title: string; text: string; noun: s
             <button type="button" class="chip" [class.active]="goal() === g" [attr.aria-pressed]="goal() === g" (click)="go({ goal: g })">{{ g | label }}</button>
           }
         </div>
+        </app-filter-sheet>
       </div>
+
 
       <div class="mt-8">
         @if (list.data(); as res) {

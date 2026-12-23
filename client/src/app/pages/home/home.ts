@@ -1,3 +1,5 @@
+import { Spotlight, Velocity, Words } from '../../shared/fx';
+import { Flow } from '../../shared/flow';
 import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Api } from '../../core/api';
@@ -8,7 +10,7 @@ import { Reveal } from '../../shared/motion';
 import { LoadedBar } from '../../shared/plate';
 import { OpenNow } from '../../shared/open-now';
 import { Shot, ShotName, Sparks } from '../../shared/scenery';
-import { ErrorBox, LabelPipe, Loader, MoneyPipe, SkeletonGrid } from '../../shared/ui';
+import { ErrorBox, LabelPipe, Loader, SkeletonGrid } from '../../shared/ui';
 import { FlexHero } from './flex-hero';
 import { LiftStory } from './lift-story';
 import { CoachShowcase } from './coach-showcase';
@@ -17,14 +19,14 @@ import { Quotes } from './quotes';
 
 @Component({
   selector: 'app-home-page',
-  imports: [FlexHero, LiftStory, ProgramReel, CoachShowcase, Quotes, OpenNow, Reveal, Shot, Sparks, RouterLink, Icon, LoadedBar, SkeletonGrid, ErrorBox, LabelPipe, MoneyPipe],
+  imports: [Words, Velocity, Spotlight, Flow, FlexHero, LiftStory, ProgramReel, CoachShowcase, Quotes, OpenNow, Reveal, Shot, Sparks, RouterLink, Icon, LoadedBar, SkeletonGrid, ErrorBox, LabelPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-flex-hero [stats]="stats.data()" />
 
     <!-- A moving band of training types, each a way into its programs -->
     <nav class="ribbon" aria-label="Programs by kind of training">
-      <div class="ribbon-track">
+      <div class="ribbon-track" appVelocity>
         @for (copy of [0, 1]; track copy) {
           <ul [attr.aria-hidden]="copy ? 'true' : null">
             @for (c of kinds; track c) {
@@ -38,12 +40,12 @@ import { Quotes } from './quotes';
     <!-- Goals: pick a kind of training, land on its programs -->
     <section class="page pb-24 pt-20 sm:pb-36 sm:pt-32" aria-labelledby="goals-title">
       <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-        <h2 id="goals-title" class="display text-[clamp(3.6rem,11vw,10rem)]">What are you <br /><span class="outline-text">training for?</span></h2>
+        <h2 id="goals-title" class="display text-[clamp(3.6rem,11vw,10rem)]"><app-words class="block" text="What are you" /><app-words class="outline-text block" text="training for?" /></h2>
         <p class="max-w-xs text-lg text-ink-600 lg:pb-3">Five ways in. Pick the one that sounds like you and see the programs our coaches wrote for it.</p>
       </div>
       <div class="mosaic mt-12 sm:mt-16">
         @for (g of goals; track g.category; let i = $index) {
-          <a class="tile" [class]="'tile-' + g.category" [appReveal]="(i % 2) * 120" routerLink="/programs" [queryParams]="{ category: g.category }">
+          <a appSpotlight class="tile" [class]="'tile-' + g.category" [appReveal]="(i % 2) * 120" routerLink="/programs" [queryParams]="{ category: g.category }">
             <app-shot [name]="g.shot" [at]="g.at" [sizes]="g.sizes" />
             <span class="tile-num narrow" aria-hidden="true">0{{ i + 1 }}</span>
             <span class="tile-words">
@@ -77,7 +79,7 @@ import { Quotes } from './quotes';
       <app-sparks class="-z-[1]" kind="chalk" [amount]="5" />
       <div class="page pb-12 pt-[38svh] sm:pb-16">
         <p class="kicker">Come and find us</p>
-        <h2 id="hall-title" class="display mt-4 text-[clamp(3.6rem,11.5vw,11rem)] text-white">Come and train<br /><span class="outline-text">under these lights.</span></h2>
+        <h2 id="hall-title" class="display mt-4 text-[clamp(3.6rem,11.5vw,11rem)] text-white"><app-words class="scrub block" text="Come and train" /><app-words class="scrub outline-text block" text="under these lights." /></h2>
         <div class="mt-10 grid gap-8 border-t border-white/20 pt-8 sm:grid-cols-2 lg:grid-cols-[1.2fr_1.4fr_auto] lg:items-end">
           <div>
             <p class="display text-3xl">{{ gym.area() }}</p>
@@ -105,18 +107,18 @@ import { Quotes } from './quotes';
       <p class="plans-ghost display outline-text" aria-hidden="true">Membership</p>
       <div class="page">
         <p class="kicker">Membership</p>
-        <h2 id="plans-title" class="display mt-4 max-w-4xl text-5xl sm:text-7xl xl:text-8xl">Join online, pay at the front desk</h2>
+        <h2 id="plans-title" class="display mt-4 max-w-4xl text-5xl sm:text-7xl xl:text-8xl"><app-words text="Join online, pay at the front desk" /></h2>
         <p class="mt-6 max-w-lg text-lg text-ink-600">You pay in person on your first visit, so no card details are ever taken here.</p>
         @if (plans.data(); as list) {
           <div class="pricing mt-14">
             @for (plan of list; track plan._id; let i = $index) {
-              <div class="price" [class.is-star]="plan.highlighted" [appReveal]="i * 120">
+              <div appSpotlight class="price" [class.is-star]="plan.highlighted" [appReveal]="i * 120">
                 <div class="price-head">
                   <h3 class="display text-4xl sm:text-5xl">{{ plan.name }}</h3>
                   <app-loaded-bar class="w-32 shrink-0" [count]="i + 1" />
                 </div>
                 <p class="price-sum">
-                  <span class="price-money display">{{ plan.monthlyPrice | money: plan.currency }}</span>
+                  @if (plan.monthlyPrice) { <app-flow class="price-money display" [value]="plan.monthlyPrice" [from]="0" [prefix]="plan.currency + ' '" /> } @else { <span class="price-money display">Free</span> }
                   <span class="kicker !text-current">a month</span>
                 </p>
                 <ul class="price-list">
@@ -140,7 +142,7 @@ import { Quotes } from './quotes';
         <div class="page flex flex-wrap items-end justify-between gap-8 pb-14 sm:pb-20">
           <div class="max-w-2xl">
             <p class="kicker">For coaches</p>
-            <h2 id="coach-title" class="display mt-4 text-5xl text-white sm:text-7xl xl:text-8xl">Do you coach? Train people here.</h2>
+            <h2 id="coach-title" class="display mt-4 text-5xl text-white sm:text-7xl xl:text-8xl"><app-words text="Do you coach? Train people here." /></h2>
             <p class="mt-5 max-w-lg text-lg text-ink-200">Once the gym approves you, publish programs, plans and articles, and answer members directly.</p>
           </div>
           <a routerLink="/become-a-trainer" class="btn-go">Apply as a trainer <span><app-icon name="arrow-right" [size]="20" /></span></a>

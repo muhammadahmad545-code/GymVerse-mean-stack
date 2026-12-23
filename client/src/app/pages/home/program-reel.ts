@@ -1,3 +1,4 @@
+import { Spotlight, Words } from '../../shared/fx';
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, NgZone, effect, inject, input, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Program } from '../../core/models';
@@ -14,20 +15,20 @@ import { ImgPipe, LabelPipe, MoneyPipe } from '../../shared/ui';
  */
 @Component({
   selector: 'app-program-reel',
-  imports: [RouterLink, Icon, Shot, ImgPipe, LabelPipe, MoneyPipe],
+  imports: [Words, Spotlight, RouterLink, Icon, Shot, ImgPipe, LabelPipe, MoneyPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section #root class="reel" aria-labelledby="programs-title">
       <div #pin class="reel-pin">
         <header class="reel-intro">
           <p class="kicker">Most followed</p>
-          <h2 id="programs-title" class="display mt-4 text-5xl sm:text-7xl xl:text-8xl">The programs members follow most</h2>
+          <h2 id="programs-title" class="display mt-4 text-5xl sm:text-7xl xl:text-8xl"><app-words text="The programs members follow most" /></h2>
           <a routerLink="/programs" class="btn-outline mt-8">All programs <app-icon name="arrow-right" [size]="16" /></a>
         </header>
         <div class="reel-window">
         <div #track class="reel-track">
           @for (p of programs(); track p._id; let i = $index) {
-            <a [routerLink]="['/programs', p._id]" class="poster group">
+            <a appSpotlight [routerLink]="['/programs', p._id]" class="poster group">
               <div class="poster-media">
                 @if (p.cover) {
                   <img [src]="p.cover | img" alt="" loading="lazy" class="h-full w-full object-cover" />

@@ -1,3 +1,4 @@
+import { Spotlight } from '../shared/fx';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -10,7 +11,7 @@ import { Spinner } from '../shared/ui';
 
 @Component({
   selector: 'app-footer',
-  imports: [RouterLink, FormsModule, Icon, Logo, OpenNow, Spinner],
+  imports: [Spotlight, RouterLink, FormsModule, Icon, Logo, OpenNow, Spinner],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <footer class="bg-rubber mt-auto text-ink-300">
@@ -70,7 +71,7 @@ import { Spinner } from '../shared/ui';
           </form>
         </div>
       </div>
-      <p class="footer-word display" aria-hidden="true">GymVerse</p>
+      <p appSpotlight class="footer-word display" aria-hidden="true">GymVerse</p>
       <div class="border-t border-white/10">
         <div class="page flex flex-wrap items-center justify-between gap-2 py-6 text-xs text-ink-400">
           <p>&copy; {{ year }} GymVerse. Built by Muhammad Ahmad.</p>

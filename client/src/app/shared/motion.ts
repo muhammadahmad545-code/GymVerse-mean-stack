@@ -127,39 +127,3 @@ export function chalkBurst(from: HTMLElement, count = 18): void {
   }
   setTimeout(() => layer.remove(), 1400);
 }
-
-/** Counts up to a number the first time it is seen. Shows the number at once when reduced motion is on. */
-@Directive({ selector: '[appCount]' })
-export class CountUp implements OnInit {
-  readonly appCount = input.required<number>();
-  readonly decimals = input(0);
-  readonly countFrom = input(0);
-
-  private readonly el = inject(ElementRef<HTMLElement>).nativeElement as HTMLElement;
-  private readonly destroy = inject(DestroyRef);
-
-  ngOnInit(): void {
-    const end = this.appCount();
-    const show = (n: number) => (this.el.textContent = n.toFixed(this.decimals()));
-    if (reducedMotion() || typeof IntersectionObserver !== 'function') return void show(end);
-    const start = this.countFrom();
-    show(start);
-    let frame = 0;
-    const seen = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return;
-      seen.disconnect();
-      const from = performance.now();
-      const tick = (now: number) => {
-        const t = Math.min(1, (now - from) / 1400);
-        show(start + (end - start) * (1 - Math.pow(1 - t, 3)));
-        if (t < 1) frame = requestAnimationFrame(tick);
-      };
-      frame = requestAnimationFrame(tick);
-    }, { threshold: 0.6 });
-    seen.observe(this.el);
-    this.destroy.onDestroy(() => {
-      cancelAnimationFrame(frame);
-      seen.disconnect();
-    });
-  }
-}

@@ -1,3 +1,5 @@
+import { Slide } from '../../shared/fx';
+import { Flow } from '../../shared/flow';
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -15,7 +17,7 @@ import { Dialog } from '../../shared/dialog';
 
 @Component({
   selector: 'app-my-membership-page',
-  imports: [RouterLink, DatePipe, Icon, Logo, LoadedBar, Shot, ErrorBox, SkeletonGrid, Spinner, MoneyPipe],
+  imports: [Slide, Flow, RouterLink, DatePipe, Icon, Logo, LoadedBar, Shot, ErrorBox, SkeletonGrid, Spinner, MoneyPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (mine.loading()) {
@@ -83,9 +85,9 @@ import { Dialog } from '../../shared/dialog';
                 <p class="mt-2 text-sm font-medium text-brand-700"><app-icon name="gift" [size]="14" /> Your {{ m.rewardDays }} free days from referrals are added to your first period.</p>
               }
             </div>
-            <div class="inline-flex rounded-lg border border-ink-200 bg-white p-1" role="radiogroup" aria-label="Billing">
+            <div appSlide class="switch" role="radiogroup" aria-label="Billing">
               @for (b of billings; track b.value) {
-                <button type="button" role="radio" [attr.aria-checked]="billing() === b.value" class="rounded-md px-3 py-1.5 text-sm font-medium" [class]="billing() === b.value ? 'bg-ink-900 text-white' : 'text-ink-600 hover:text-ink-900'" (click)="billing.set(b.value)">
+                <button type="button" role="radio" [attr.aria-checked]="billing() === b.value" (click)="billing.set(b.value)">
                   {{ b.label }}
                 </button>
               }
@@ -106,7 +108,7 @@ import { Dialog } from '../../shared/dialog';
                   <h3 class="text-lg font-semibold">{{ p.name }}</h3>
                   <p class="mt-1 text-sm text-ink-500">{{ p.tagline }}</p>
                   <p class="mt-5">
-                    <span class="display text-3xl">{{ (billing() === 'yearly' ? p.yearlyPrice : p.monthlyPrice) | money: p.currency }}</span>
+                    @if (billing() === 'yearly' ? p.yearlyPrice : p.monthlyPrice) { <app-flow class="display text-3xl" [value]="billing() === 'yearly' ? p.yearlyPrice : p.monthlyPrice" [prefix]="p.currency + ' '" /> } @else { <span class="display text-3xl">Free</span> }
                     <span class="text-sm text-ink-500"> / {{ billing() === 'yearly' ? 'year' : 'month' }}</span>
                   </p>
                   <ul class="mt-5 flex-1 space-y-2 text-sm text-ink-700">

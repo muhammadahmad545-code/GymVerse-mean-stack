@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject } from '@angular/core';
-import { DecimalPipe } from '@angular/common';
+import { Flow } from '../../shared/flow';
 import { RouterLink } from '@angular/router';
 import { Api } from '../../core/api';
 import { Auth } from '../../core/auth';
@@ -10,7 +10,7 @@ import { Loader, UI } from '../../shared/ui';
 
 @Component({
   selector: 'app-about-page',
-  imports: [RouterLink, DecimalPipe, Shot, ...UI],
+  imports: [RouterLink, Flow, Shot, ...UI],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <!-- Intro -->
@@ -37,7 +37,7 @@ import { Loader, UI } from '../../shared/ui';
                 <dt class="mt-2 text-sm text-ink-600">{{ n.label }}</dt>
                 <dd class="narrow text-6xl leading-none text-ink-900 sm:text-8xl">
                   @if (stats.data()) {
-                    {{ n.value | number: n.format }}
+                    <app-flow [value]="n.value" [from]="0" [decimals]="n.decimals" />
                   } @else {
                     <span class="skeleton inline-block h-16 w-20 align-middle"></span>
                   }
@@ -138,10 +138,10 @@ export class AboutPage implements OnInit {
   readonly numbers = computed(() => {
     const s = this.stats.data();
     return [
-      { label: 'Members', value: s?.members ?? 0, format: '1.0-0' },
-      { label: 'Approved trainers', value: s?.trainers ?? 0, format: '1.0-0' },
-      { label: 'Published programs', value: s?.programs ?? 0, format: '1.0-0' },
-      { label: s?.reviews ? `Average rating from ${s.reviews} reviews` : 'Average rating', value: s?.averageRating ?? 0, format: '1.1-1' },
+      { label: 'Members', value: s?.members ?? 0, decimals: 0 },
+      { label: 'Approved trainers', value: s?.trainers ?? 0, decimals: 0 },
+      { label: 'Published programs', value: s?.programs ?? 0, decimals: 0 },
+      { label: s?.reviews ? `Average rating from ${s.reviews} reviews` : 'Average rating', value: s?.averageRating ?? 0, decimals: 1 },
     ];
   });
 

@@ -8,14 +8,16 @@ import { setTitle } from '../../core/titles';
 import { Toasts } from '../../core/toast';
 import { WeightStack } from '../../shared/equipment';
 import { chalkBurst } from '../../shared/motion';
-import { Plate, coverTone, plateColor } from '../../shared/plate';
+import { coverTone } from '../../shared/plate';
+import { programShot } from '../../shared/art';
+import { Shot } from '../../shared/scenery';
 import { Loader, UI } from '../../shared/ui';
 import { Reviews } from './reviews';
 import { Dialog } from '../../shared/dialog';
 
 @Component({
   selector: 'app-program-detail-page',
-  imports: [RouterLink, Plate, WeightStack, Reviews, ...UI],
+  imports: [RouterLink, Shot, WeightStack, Reviews, ...UI],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (program.loading() && !program.data()) {
@@ -31,14 +33,13 @@ import { Dialog } from '../../shared/dialog';
       </div>
     } @else if (program.data(); as p) {
       <!-- Header -->
-      <section class="bg-rubber overflow-hidden">
+      <section class="banner is-tight under-nav">
         @if (p.cover) {
-          <img [src]="p.cover | img" alt="" class="absolute inset-0 -z-10 h-full w-full object-cover opacity-35" />
-          <div class="absolute inset-0 -z-10 bg-gradient-to-r from-ink-950 via-ink-950/80 to-ink-950/30"></div>
+          <img [src]="p.cover | img" alt="" class="banner-shot h-full w-full object-cover" />
         } @else {
-          <app-plate class="roll-off pointer-events-none absolute -bottom-40 -right-28 -z-10 hidden w-[22rem] sm:block lg:-bottom-20 lg:right-[5%] lg:w-[27rem]" [color]="color()" [top]="p.weeks + ' weeks'" />
+          <app-shot class="banner-shot" [name]="shot()" [eager]="true" sizes="max(100vw, 110vh)" />
         }
-        <div class="page py-12 sm:py-16">
+        <div class="page banner-body">
           <a routerLink="/programs" class="inline-flex items-center gap-1 text-sm text-ink-300 hover:text-white"><app-icon name="arrow-left" [size]="16" /> All programs</a>
           <div class="mt-5 flex flex-wrap gap-2">
             <span class="badge font-semibold" [class]="tone()">{{ p.category | label }}</span>
@@ -47,7 +48,7 @@ import { Dialog } from '../../shared/dialog';
               <span class="badge-amber">{{ p.status | label }}</span>
             }
           </div>
-          <h1 class="display mt-4 max-w-3xl animate-fade-up text-4xl text-white sm:text-6xl">{{ p.title }}</h1>
+          <h1 class="display mt-4 max-w-4xl animate-fade-up text-5xl text-white sm:text-7xl lg:text-8xl">{{ p.title }}</h1>
           <p class="mt-5 max-w-xl text-lg text-ink-300">{{ p.summary }}</p>
           <div class="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-ink-300">
             <span class="inline-flex items-center gap-1.5"><app-icon name="calendar" [size]="16" /> {{ p.weeks }} weeks</span>
@@ -268,7 +269,7 @@ export class ProgramDetailPage {
   readonly busySession = signal<string | null>(null);
 
   readonly enrollment = computed(() => this.program.data()?.enrollment ?? null);
-  readonly color = computed(() => plateColor(this.program.data()?.category || ''));
+  readonly shot = computed(() => programShot(this.program.data()?.category || '', this.program.data()?._id));
   readonly tone = computed(() => coverTone(this.program.data()?.category || ''));
   readonly paragraphs = computed(() => (this.program.data()?.description || '').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean));
   readonly favorite = computed(() => !!this.auth.user()?.favoritePrograms.includes(this.id()));

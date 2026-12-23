@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, HostListener, computed, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, HostListener, NgZone, computed, effect, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
@@ -16,13 +16,13 @@ import { Avatar } from '../shared/ui';
   // Without this the bar could only stick inside its own 64px wrapper.
   host: { class: 'contents' },
   template: `
-    <header class="sticky top-0 z-40 border-b border-ink-900/10 bg-ink-50/95 text-ink-900 backdrop-blur-md">
+    <header class="nav" [class.is-solid]="scrolled() || mobileOpen()">
       <div class="page flex h-16 items-center gap-6">
         <a routerLink="/" aria-label="GymVerse home"><app-logo /></a>
 
-        <nav class="hidden flex-1 items-center gap-0.5 xl:flex" aria-label="Main">
+        <nav class="hidden flex-1 items-center justify-center gap-0.5 xl:flex" aria-label="Main">
           @for (link of links(); track link.path) {
-            <a [routerLink]="link.path" routerLinkActive="!bg-brand-600 !text-white" class="whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium text-ink-700 transition hover:text-ink-900 hover:bg-ink-200/70">{{ link.label }}</a>
+            <a [routerLink]="link.path" routerLinkActive="is-on" class="nav-link"><span>{{ link.label }}</span></a>
           }
         </nav>
 
@@ -31,7 +31,7 @@ import { Avatar } from '../shared/ui';
             <a routerLink="/notifications" class="relative rounded-full p-2 text-ink-700 hover:bg-ink-200/70 hover:text-ink-900" [attr.aria-label]="'Notifications' + (count.unread() ? ', ' + count.unread() + ' unread' : '')">
               <app-icon name="bell" />
               @if (count.unread()) {
-                <span class="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand-600 px-1 text-[10px] font-bold text-white">{{ count.unread() > 9 ? '9+' : count.unread() }}</span>
+                <span class="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand-500 px-1 text-[10px] font-bold text-coal">{{ count.unread() > 9 ? '9+' : count.unread() }}</span>
               }
             </a>
             <div class="relative">
@@ -59,7 +59,7 @@ import { Avatar } from '../shared/ui';
             </div>
           } @else {
             <a routerLink="/auth/login" class="btn hidden whitespace-nowrap text-ink-800 hover:bg-ink-200/70 sm:inline-flex">Sign in</a>
-            <a routerLink="/auth/register" class="btn-primary whitespace-nowrap">Join now</a>
+            <a routerLink="/auth/register" class="btn-primary whitespace-nowrap !font-bold uppercase tracking-wider">Join now</a>
           }
           <button type="button" class="rounded-full p-2 text-ink-900 hover:bg-ink-200/70 xl:hidden" (click)="mobileOpen.set(!mobileOpen())" [attr.aria-expanded]="mobileOpen()" aria-label="Menu">
             <app-icon [name]="mobileOpen() ? 'x' : 'menu'" />
@@ -75,10 +75,11 @@ import { Avatar } from '../shared/ui';
         <div class="page flex min-h-full flex-col justify-between gap-10 py-8">
           <ul>
             @for (link of links(); track link.path; let i = $index) {
-              <li class="menu-item" [style.animation-delay.ms]="i * 35">
-                <a [routerLink]="link.path" routerLinkActive="!text-white" #active="routerLinkActive" class="display flex items-center gap-4 py-2 text-[clamp(1.75rem,8.5vw,3rem)] text-ink-300 hover:text-white">
-                  @if (active.isActive) { <span class="h-3 w-3 shrink-0 rounded-full bg-plate-red" aria-hidden="true"></span> }
-                  {{ link.label }}
+              <li class="menu-item border-b border-white/10" [style.animation-delay.ms]="i * 45">
+                <a [routerLink]="link.path" routerLinkActive="is-on" class="menu-link">
+                  <span class="narrow text-sm text-brand-500" aria-hidden="true">0{{ i + 1 }}</span>
+                  <span class="display flex-1">{{ link.label }}</span>
+                  <app-icon name="arrow-right" [size]="22" />
                 </a>
               </li>
             }
@@ -98,6 +99,8 @@ export class Header {
   readonly auth = inject(Auth);
   readonly count = inject(NotificationCount);
   readonly menuOpen = signal(false);
+  /** True once the page has moved, which gives the bar its own surface. */
+  readonly scrolled = signal(false);
   readonly mobileOpen = signal(false);
 
   readonly gym = inject(Gym);
@@ -124,6 +127,10 @@ export class Header {
   });
 
   constructor() {
+    const zone = inject(NgZone);
+    const check = () => scrollY > 24 !== this.scrolled() && zone.run(() => this.scrolled.set(scrollY > 24));
+    zone.runOutsideAngular(() => addEventListener('scroll', check, { passive: true }));
+    inject(DestroyRef).onDestroy(() => removeEventListener('scroll', check));
     // The page behind the open menu stays still.
     effect(() => document.documentElement.classList.toggle('menu-open', this.mobileOpen()));
     inject(Router)

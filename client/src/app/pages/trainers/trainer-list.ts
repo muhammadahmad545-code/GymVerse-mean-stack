@@ -19,7 +19,7 @@ const SORTS = [
   imports: [Reveal, FormsModule, RouterLink, TrainerCard, ...UI],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-page-head shot="coach" at="50% 30%" title="Our trainers" text="Every trainer here was reviewed and approved by the gym. Read their profile, see their programs and send them a message.">
+    <app-page-head shot="coach" at="50% 25%" title="Our trainers" text="Every trainer here was reviewed and approved by the gym. Read their profile, see their programs and send them a message.">
       <a routerLink="/become-a-trainer" class="btn-light">Become a trainer</a>
     </app-page-head>
 
@@ -57,7 +57,7 @@ const SORTS = [
         } @else if (list.error()) {
           <app-error [message]="list.error()!" (retry)="list.load()" />
         } @else if (list.data(); as res) {
-          <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4" [class.opacity-60]="list.loading()">
+          <div class="stagger-4 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4" [class.opacity-60]="list.loading()">
             @for (t of res.items; track t._id; let i = $index) {
               <app-trainer-card [trainer]="t" [appReveal]="(i % 3) * 90" />
             }

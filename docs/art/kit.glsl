@@ -33,7 +33,7 @@ vec2 hexes(vec3 p){ // glowing hexagon tubes on the wall
   vec2 q=p.xy/HS; vec2 s=vec2(1.732,1.); vec2 a=mod(q,s*2.)-s,b=mod(q-s,s*2.)-s; vec2 g=dot(a,a)<dot(b,b)?a:b; float d=abs(hexl(g)-.93)*HS; return vec2(length(vec2(d,p.z))-.05*HS,GLOWW); }
 vec2 room(vec3 p){ vec2 r=vec2(p.y,FLOOR); r=U(r,vec2(p.z-WZ,WALL)); return r; }
 #ifdef S_HERO
-L li[4]=L[4](L(vec3(-3.5,8,3.),vec3(1.8,0,0),vec3(0,.8,-1.),vec3(13,13.4,14)),L(vec3(7.5,3.,-2.5),vec3(-.6,0,-1.1),vec3(0,2.4,0),vec3(26,3.2,1.6)),L(vec3(-8.,3.,-3.),vec3(-.7,0,1.),vec3(0,2.,0),vec3(7.,8.5,11.)),L(vec3(0,5.5,-6.3),vec3(5.,0,0),vec3(0,.12,.12),vec3(16,14.5,13)));
+L li[4]=L[4](L(vec3(-3.5,8,3.),vec3(1.8,0,0),vec3(0,.8,-1.),vec3(13,13.4,14)),L(vec3(7.5,3.,-2.5),vec3(-.6,0,-1.1),vec3(0,2.4,0),vec3(11,22,1.2)),L(vec3(-8.,3.,-3.),vec3(-.7,0,1.),vec3(0,2.,0),vec3(7.,8.5,11.)),L(vec3(0,5.5,-6.3),vec3(5.,0,0),vec3(0,.12,.12),vec3(16,14.5,13)));
 vec2 map(vec3 p){ vec2 r=room(p);
   vec3 q=p-vec3(-.1,.8,1.2); q.xz=rot(.52)*q.xz; q.yz=rot(.4)*q.yz; r=U(r,dumb(q,RED));
   q=p-vec3(2.75,.8,-.55); q.xz=rot(-.95)*q.xz; r=U(r,dumb(q,RED));
@@ -45,7 +45,7 @@ vec2 map(vec3 p){ vec2 r=room(p);
   vec3 w=p-vec3(1.2,4.6,WZ+.12); vec2 h=hexes(w); h.x=max(h.x,max(abs(w.x)-6.1,abs(w.y)-3.2)); r=U(r,h); return r; }
 #endif
 #ifdef S_BAR
-L li[4]=L[4](L(vec3(-2,9,4.),vec3(2.2,0,0),vec3(0,.8,-1.2),vec3(13,13.2,13.6)),L(vec3(9.,3.5,-4.),vec3(-.8,0,-1.3),vec3(0,3.,0),vec3(26,3.,1.5)),L(vec3(-9.,4.,-2.),vec3(-.7,0,1.2),vec3(0,2.6,0),vec3(7,8.5,11.)),L(vec3(0,8,-7),vec3(5,0,0),vec3(0,.3,.3),vec3(9,8.5,8)));
+L li[4]=L[4](L(vec3(-2,9,4.),vec3(2.2,0,0),vec3(0,.8,-1.2),vec3(13,13.2,13.6)),L(vec3(9.,3.5,-4.),vec3(-.8,0,-1.3),vec3(0,3.,0),vec3(11,22,1.2)),L(vec3(-9.,4.,-2.),vec3(-.7,0,1.2),vec3(0,2.6,0),vec3(7,8.5,11.)),L(vec3(0,8,-7),vec3(5,0,0),vec3(0,.3,.3),vec3(9,8.5,8)));
 vec2 map(vec3 p){ vec2 r=room(p); vec3 q=p-vec3(0,2.25,0); q.xz=rot(.62)*q.xz; 
   float kn=(q.x>-9.&&q.x<-1.9)?.003*sin(q.x*70.+atan(q.y,q.z)*10.)*sin(q.x*70.-atan(q.y,q.z)*10.):0.;
   r=U(r,vec2(max(length(q.yz)-.15,q.x)-kn,STEEL)); r=U(r,vec2(cyl(q-vec3(1.7,0,0),1.9,.25,.04),STEEL)); r=U(r,vec2(cyl(q+vec3(.25,0,0),.13,.42,.05),STEEL));
@@ -54,14 +54,14 @@ vec2 map(vec3 p){ vec2 r=room(p); vec3 q=p-vec3(0,2.25,0); q.xz=rot(.62)*q.xz;
   vec3 g=p-vec3(0,7.2,-5.); g.x=abs(g.x-1.)-3.2; r=U(r,vec2(cap(g,vec3(-2.3,0,0),vec3(2.3,0,0),.09),GLOWW)); return r; }
 #endif
 #ifdef S_BELLS
-L li[4]=L[4](L(vec3(-2.5,8,3.),vec3(1.6,0,0),vec3(0,.7,-1.),vec3(15,15.2,15.8)),L(vec3(6.,3.,-3.),vec3(-.6,0,-1.1),vec3(0,2.4,0),vec3(28,3.4,1.6)),L(vec3(-6.5,3.,-2.),vec3(-.7,0,1.),vec3(0,2.,0),vec3(8.,9.5,12.)),L(vec3(0,6,-5),vec3(4,0,0),vec3(0,.2,.2),vec3(8,7.5,7)));
+L li[4]=L[4](L(vec3(-2.5,8,3.),vec3(1.6,0,0),vec3(0,.7,-1.),vec3(15,15.2,15.8)),L(vec3(6.,3.,-3.),vec3(-.6,0,-1.1),vec3(0,2.4,0),vec3(12,24,1.3)),L(vec3(-6.5,3.,-2.),vec3(-.7,0,1.),vec3(0,2.,0),vec3(8.,9.5,12.)),L(vec3(0,6,-5),vec3(4,0,0),vec3(0,.2,.2),vec3(8,7.5,7)));
 vec2 map(vec3 p){ vec2 r=room(p); vec3 q=p; q.xz=rot(.32)*q.xz; r=U(r,kettle(q*.86,RED)/vec2(.86,1)); q=p-vec3(2.55,0,-1.6); q.xz=rot(-.25)*q.xz; r=U(r,kettle(q*.94,YEL)/vec2(.94,1)); q=p-vec3(-2.3,0,-1.9); q.xz=rot(.7)*q.xz; r=U(r,kettle(q,BLUE));
   // battle ropes snaking to the camera
   for(int i=0;i<2;i++){ float s=float(i)*2.-1.; float x=p.z; float f=s*(1.9+.12*x)+.62*sin(x*1.15+float(i)*1.7); float df=s*.12+.713*cos(x*1.15+float(i)*1.7); float k=1./sqrt(1.+df*df); vec2 e=vec2((p.x-f)*k,p.y-.21); float b=length(e)-.3; r=U(r,vec2(b>.3?b*.8:max(rope(x/k,e,.21,7.)*.9,-(p.z+4.)),ROPE)); }
   vec3 g=p-vec3(0,5.4,-5.2); r=U(r,vec2(cap(g,vec3(-3.6,0,0),vec3(3.6,0,0),.07),GLOWW)); return r; }
 #endif
 #ifdef S_RACK
-L li[4]=L[4](L(vec3(-2,8,6.),vec3(3.,0,0),vec3(0,.7,-1.),vec3(12,12.2,12.8)),L(vec3(11.,3.,0.),vec3(0,0,-2.),vec3(0,2.4,0),vec3(22,2.8,1.4)),L(vec3(-9,3.,3.),vec3(-.7,0,1.),vec3(0,2.,0),vec3(7.,8.5,11.)),L(vec3(0,7.5,-2),vec3(7,0,0),vec3(0,.2,.2),vec3(7,6.6,6)));
+L li[4]=L[4](L(vec3(-2,8,6.),vec3(3.,0,0),vec3(0,.7,-1.),vec3(12,12.2,12.8)),L(vec3(11.,3.,0.),vec3(0,0,-2.),vec3(0,2.4,0),vec3(9.5,19,1.1)),L(vec3(-9,3.,3.),vec3(-.7,0,1.),vec3(0,2.,0),vec3(7.,8.5,11.)),L(vec3(0,7.5,-2),vec3(7,0,0),vec3(0,.2,.2),vec3(7,6.6,6)));
 vec2 map(vec3 p){ vec2 r=room(p); 
   for(int j=0;j<3;j++){ float y=1.1+2.15*float(j),z=-1.05*float(j); vec3 q=p-vec3(0,y,z); q.yz=rot(-.3)*q.yz; float i=clamp(round(q.x/1.78),-7.,7.); q.x-=i*1.78; float s=1.05-.05*float(j)-.012*i; vec2 d=dumb(q.zxy/s,mod(i+float(j),3.)<.5?RED:STEEL); d.x*=s*.9; r=U(r,d);
     vec3 t=p-vec3(0,y,z); t.yz=rot(-.3)*t.yz; t.y+=.92; t.z=abs(t.z)-.95; r=U(r,vec2(box(t,vec3(13.4,.07,.26),.03),BLACK)); }

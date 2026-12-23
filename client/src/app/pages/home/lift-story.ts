@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, NgZone, afterNextRender, inject, signal, viewChild, viewChildren } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Auth } from '../../core/auth';
-import { reducedMotion } from '../../shared/motion';
+import { CountUp, reducedMotion } from '../../shared/motion';
 import { LoadedBar } from '../../shared/plate';
 
 /** Whether this visitor gets the live scene. Decided before the first paint, so the layout never jumps. */
@@ -17,7 +17,7 @@ function wants3d(): boolean {
  */
 @Component({
   selector: 'app-lift-story',
-  imports: [RouterLink, LoadedBar],
+  imports: [RouterLink, LoadedBar, CountUp],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section #root class="lift relative" [class.is-live]="live()">
@@ -33,7 +33,7 @@ function wants3d(): boolean {
           <img src="assets/images/bar-wide.webp" alt="" class="h-full w-full object-cover" loading="lazy" />
         </picture>
         <div #copy class="lift-hero page flex h-full flex-col pb-10 pt-10 sm:pt-16 lg:justify-center lg:pb-24 lg:pt-10">
-          <p class="display text-[clamp(2.7rem,12.5vw,4.5rem)] leading-[0.95] text-ink-900 lg:text-[clamp(4rem,7.1vw,7.75rem)]">Join in<br />three steps.</p>
+          <p class="display text-[clamp(4rem,17vw,7rem)] leading-[0.86] text-ink-900 lg:text-[clamp(6rem,11vw,12rem)]">Join in<br /><span class="outline-text">three steps.</span></p>
           <p class="mt-5 max-w-sm text-base text-ink-700 sm:mt-7 sm:text-lg">It is free to start. Every step puts more on the bar.</p>
         </div>
       </div>
@@ -44,11 +44,13 @@ function wants3d(): boolean {
         <div class="lift-panel">
           <div #copy class="lift-copy page">
             <div class="max-w-xl">
-              <h3 class="display text-3xl sm:text-5xl lg:text-6xl">{{ step.title }}</h3>
+              <p class="kicker">Step 0{{ i + 1 }} of 03</p>
+              <p class="rail" aria-hidden="true">@for (n of steps; track n.title; let j = $index) {<i [class.is-on]="j <= i"></i>}</p>
+              <h3 class="display mt-5 text-4xl sm:text-6xl lg:text-7xl">{{ step.title }}</h3>
               <p class="mt-4 max-w-md text-base text-ink-700 sm:text-lg">{{ step.text }}</p>
             </div>
             <p class="lift-weight">
-              <span class="narrow text-[clamp(5.5rem,13vw,12rem)] leading-[0.8] tracking-tight">{{ step.kg }}</span>
+              <span class="display text-[clamp(7rem,17vw,16rem)] leading-[0.78] text-brand-500" [appCount]="step.kg" [countFrom]="i ? steps[i - 1].kg : 20">{{ step.kg }}</span>
               <span class="ml-2 text-base font-semibold text-ink-600 sm:text-xl">kg on the bar</span>
             </p>
             @if (!live()) {
@@ -61,9 +63,9 @@ function wants3d(): boolean {
       <!-- The lift -->
       <div class="lift-panel lift-finale">
         <div #finale class="page flex h-full flex-col items-center pt-[9vh] text-center text-white max-lg:justify-end max-lg:pb-16 lg:pt-[8vh]">
-          <p class="display max-w-4xl text-3xl sm:text-5xl lg:text-6xl">Add a little each week. It becomes a lot.</p>
+          <p class="display max-w-5xl text-5xl sm:text-7xl lg:text-8xl">Add a little each week. It becomes a lot.</p>
           <p class="mt-4 max-w-md text-base text-ink-300 sm:text-lg">Your dashboard keeps count of every session, so you always know what comes next.</p>
-          <a [routerLink]="auth.signedIn() ? auth.home() : '/auth/register'" class="btn btn-lg mt-7 bg-paper text-coal hover:bg-paper/85">{{ auth.signedIn() ? 'Open my dashboard' : 'Create a free account' }}</a>
+          <a [routerLink]="auth.signedIn() ? auth.home() : '/auth/register'" class="btn-go mt-8">{{ auth.signedIn() ? 'Open my dashboard' : 'Create a free account' }}</a>
         </div>
       </div>
     </section>

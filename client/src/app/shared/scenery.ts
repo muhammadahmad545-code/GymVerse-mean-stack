@@ -3,8 +3,10 @@ import { reducedMotion } from './motion';
 
 /** The site's pictures: our own 3D gym scenes, and free photos of people (listed in the README). The numbers are the widths of each file. */
 const SHOTS = {
-  floor: [1200, 2400], rack: [1200, 2400], hall: [1300, 2600], bar: [900, 1800], bells: [900, 1800],
+  rack: [1200, 2400], hall: [1300, 2600], bar: [900, 1800], bells: [900, 1800],
   front: [1100, 1700, 2500], lats: [1100, 1700, 2500], coach: [1200, 2400],
+  lift: [900, 1900], dead: [900, 1900], cable: [900, 1900], ropes: [900, 1900], box: [900, 1900], yoga: [900, 1900],
+  run: [900, 1900], rings: [900, 1900], food: [900, 1900], stretch: [900, 1900], chalk: [900, 1900],
 } as const;
 export type ShotName = keyof typeof SHOTS;
 

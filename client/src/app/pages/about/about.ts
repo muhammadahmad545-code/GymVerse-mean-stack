@@ -14,11 +14,11 @@ import { Loader, UI } from '../../shared/ui';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <!-- Intro -->
-    <section class="relative isolate overflow-hidden bg-ink-950 text-white">
-      <app-shot class="fade-left !absolute inset-y-0 right-0 -z-10 w-full opacity-40 lg:w-2/3 lg:opacity-100" name="hall" at="60% 30%" [eager]="true" sizes="(min-width: 1024px) 67vw, 160vw" />
-      <div class="page py-24 sm:py-40">
-        <h1 class="display max-w-4xl text-4xl text-white sm:text-7xl">{{ gym.tagline() }}</h1>
-        <p class="mt-6 max-w-2xl text-lg text-ink-300">
+    <section class="banner under-nav">
+      <app-shot class="banner-shot" name="hall" at="50% 30%" [eager]="true" sizes="max(100vw, 164vh)" />
+      <div class="page banner-body">
+        <h1 class="display max-w-6xl text-[clamp(3.6rem,9vw,8.5rem)] text-white">{{ gym.tagline() }}</h1>
+        <p class="mt-6 max-w-2xl text-lg text-ink-200">
           {{ gym.name }} is a gym in {{ gym.area() }} with a website that does real work: it connects members with the trainers on our floor,
           keeps every program and plan in one place, and lets you see your progress session by session.
         </p>

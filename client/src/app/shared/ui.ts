@@ -7,8 +7,7 @@ import { initials, label, money, timeAgo } from '../core/labels';
 import { PageMeta } from '../core/models';
 import { Toasts } from '../core/toast';
 import { Icon } from './icon';
-import { Shot, ShotName, Sparks } from './scenery';
-import { Plate, PlateColor } from './plate';
+import { Shot, ShotName } from './scenery';
 
 /* ---------- Pipes ---------- */
 
@@ -358,39 +357,31 @@ async function shrinkImage(file: File, max = 1600): Promise<File> {
 /** Title block at the top of a page. */
 @Component({
   selector: 'app-page-head',
-  imports: [Plate, Shot, Sparks],
+  imports: [Shot],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<header class="bg-rubber overflow-hidden" [class.person-head]="shot() === 'coach'">
-    @if (shot(); as s) {
-      <app-shot class="fade-left !absolute inset-y-0 right-0 w-full opacity-40 sm:w-3/4 sm:opacity-100 lg:w-1/2" [name]="s" [at]="at()" [eager]="true" sizes="(min-width: 1024px) 50vw, 100vw" />
-      <app-sparks class="left-auto w-full sm:w-3/4 lg:w-1/2" />
-    } @else {
-      <app-plate class="roll-off pointer-events-none absolute max-[479px]:opacity-20 -right-48 top-8 w-72 sm:-right-52 sm:top-6 sm:w-[26rem] lg:right-[6%]" [color]="color()" [top]="mark()" />
-    }
-    <div class="page relative pb-12 pt-14 sm:pb-16 sm:pt-24" [class.lg:!py-36]="shot()">
-      <div class="max-w-[16.5rem] animate-fade-up sm:max-w-sm lg:max-w-2xl">
-        @if (eyebrow()) {
-          <p class="mb-3 text-sm font-semibold text-ink-300">{{ eyebrow() }}</p>
-        }
-        <h1 class="display text-4xl text-white sm:text-6xl">{{ title() }}</h1>
+  template: `<header class="banner under-nav">
+    <app-shot class="banner-shot" [name]="shot()" [at]="at()" [eager]="true" sizes="max(100vw, 110vh)" />
+    <div class="page banner-body">
+      @if (eyebrow()) {
+        <p class="kicker mb-4">{{ eyebrow() }}</p>
+      }
+      <h1 class="display banner-title">{{ title() }}</h1>
+      <div class="banner-foot">
         @if (text()) {
-          <p class="mt-5 max-w-lg text-base text-ink-200 sm:text-lg">{{ text() }}</p>
+          <p class="max-w-xl text-base text-ink-200 sm:text-lg">{{ text() }}</p>
         }
-        <div class="mt-6 flex flex-wrap gap-2 empty:hidden"><ng-content /></div>
+        <div class="flex flex-wrap gap-3 empty:hidden"><ng-content /></div>
       </div>
     </div>
   </header>`,
 })
 export class PageHead {
-  /** One of the gym pictures in place of the plate. */
-  readonly shot = input<ShotName | null>(null);
+  /** The photograph behind the title. */
+  readonly shot = input<ShotName>('chalk');
   readonly at = input('50% 50%');
   readonly eyebrow = input('');
   readonly title = input.required<string>();
   readonly text = input('');
-  /** Colour and lettering of the plate beside the title. */
-  readonly color = input<PlateColor>('red');
-  readonly mark = input('Strength');
 }
 
 export const UI = [Icon, LabelPipe, MoneyPipe, AgoPipe, ImgPipe, YoutubePipe, Spinner, SkeletonGrid, Empty, ErrorBox, Pager, Stars, StarInput, Avatar, ImagePicker, PageHead];

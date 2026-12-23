@@ -16,7 +16,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   imports: [FormsModule, RouterLink, OpenNow, ...UI],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-page-head color="black" mark="Say hello" title="Talk to the gym" text="Questions about memberships, classes or the site? Send us a message and the front desk team will reply by email." />
+    <app-page-head shot="hall" at="50% 30%" title="Talk to the gym" text="Questions about memberships, classes or the site? Send us a message and the front desk team will reply by email." />
 
     <div class="page grid gap-10 py-10 lg:grid-cols-[1fr_24rem]">
       <div class="card-pad">

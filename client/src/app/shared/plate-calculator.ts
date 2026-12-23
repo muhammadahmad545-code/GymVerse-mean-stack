@@ -97,7 +97,7 @@ const step = (kg: number) => Math.round(kg / 2.5) * 2.5;
       <ol class="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-ink-300 bg-ink-300 sm:grid-cols-5">
         @for (s of ladder(); track $index) {
           <li class="bg-ink-50 max-sm:last:col-span-2">
-            <button type="button" class="w-full px-4 py-3 text-left transition" [class]="shown() === s.kg ? 'bg-brand-600 text-white' : 'hover:bg-white'" [attr.aria-pressed]="shown() === s.kg" (click)="shown.set(s.kg)">
+            <button type="button" class="w-full px-4 py-3 text-left transition" [class]="shown() === s.kg ? 'bg-brand-500 text-coal' : 'hover:bg-white'" [attr.aria-pressed]="shown() === s.kg" (click)="shown.set(s.kg)">
               <span class="narrow block text-3xl leading-none">{{ s.kg }} kg</span>
               <span class="mt-1 block text-sm opacity-80">{{ s.note }}</span>
             </button>

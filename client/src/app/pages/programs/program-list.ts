@@ -20,7 +20,7 @@ const SORTS = [
   imports: [Reveal, FormsModule, ProgramCard, ...UI],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-page-head shot="bar" at="50% 42%" title="Training programs" text="Week-by-week programs written by our trainers. Enroll, then tick off each session as you go." />
+    <app-page-head shot="dead" at="50% 38%" title="Training programs" text="Week-by-week programs written by our trainers. Enroll, then tick off each session as you go." />
 
     <div class="page py-10">
       <!-- Filters -->
@@ -71,7 +71,7 @@ const SORTS = [
         } @else if (list.error()) {
           <app-error [message]="list.error()!" (retry)="list.load()" />
         } @else if (list.data(); as res) {
-          <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3" [class.opacity-60]="list.loading()">
+          <div class="stagger grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3" [class.opacity-60]="list.loading()">
             @for (p of res.items; track p._id; let i = $index) {
               <app-program-card [program]="p" [appReveal]="(i % 3) * 90" />
             }

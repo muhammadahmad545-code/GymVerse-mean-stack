@@ -11,10 +11,10 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-// Competition red, the colour of a 25 kg plate.
+// Volt: the accent. Bright on charcoal, always with near-black text on top of it.
         brand: {
-          50: '#fdf1ef', 100: '#fbdfdb', 200: '#f6bdb6', 300: '#ff8d80', 400: '#ff5c4c',
-          500: '#f02a1d', 600: '#d4170d', 700: '#ad1008', 800: '#8a1009', 900: '#5f0d08',
+          50: '#f8ffe3', 100: '#efffba', 200: '#e3ff85', 300: '#d8ff57', 400: '#d0ff3f',
+          500: '#c6fa28', 600: '#b6ea14', 700: '#8fbc00', 800: '#4f6800', 900: '#2b3900',
         },
         // Neutral greys: chalk at the light end, rubber flooring at the dark end.
         ink: {
@@ -28,17 +28,17 @@ module.exports = {
       backgroundColor: {
         white: v('surface'),
         ink: scale('bg', STEPS),
-        brand: tint('tint-red', [50, 100]), red: tint('tint-red', [50, 100]),
+        brand: tint('tint-volt', [50, 100]), red: tint('tint-red', [50, 100]),
         emerald: tint('tint-green', [50, 100]), amber: tint('tint-amber', [50, 100]),
       },
       textColor: {
         ink: scale('text', STEPS),
-        brand: tint('text-red', DARK), red: tint('text-red', DARK),
+        brand: tint('text-volt', DARK), red: tint('text-red', DARK),
         emerald: tint('text-green', DARK), amber: tint('text-amber', DARK),
       },
       borderColor: {
         ink: scale('line', STEPS),
-        brand: tint('line-red', [100, 200]), red: tint('line-red', [100, 200, 300]),
+        brand: tint('line-volt', [100, 200]), red: tint('line-red', [100, 200, 300]),
         emerald: tint('line-green', [100, 200]), amber: tint('line-amber', [100, 200, 300]),
       },
       fontFamily: {

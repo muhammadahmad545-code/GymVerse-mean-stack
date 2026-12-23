@@ -40,7 +40,7 @@ vec2 hexes(vec3 p){ // glowing hexagon tubes on the wall
 #define HX 34.
 #define HY 36.
 #define HZ 78.
-L li[5]=L[5](L(vec3(0,34.2,-26.),vec3(15.,0,0),vec3(0,0,-42.),CEILE),L(vec3(33.2,29.8,-26.),vec3(0,.35,0),vec3(0,0,-50.),vec3(60,4.6,2.)),L(vec3(-33.2,29.8,-26.),vec3(0,.35,0),vec3(0,0,-50.),vec3(60,4.6,2.)),L(vec3(-15,18,-9.),vec3(1.5,0,1.5),vec3(0,6.,0),KEYL),L(vec3(16,17,-7.),vec3(1.5,0,-1.5),vec3(0,6.,0),KEYR));
+L li[5]=L[5](L(vec3(0,34.2,-26.),vec3(15.,0,0),vec3(0,0,-42.),CEILE),L(vec3(33.2,29.8,-26.),vec3(0,.35,0),vec3(0,0,-50.),vec3(22,44,2.5)),L(vec3(-33.2,29.8,-26.),vec3(0,.35,0),vec3(0,0,-50.),vec3(22,44,2.5)),L(vec3(-15,18,-9.),vec3(1.5,0,1.5),vec3(0,6.,0),KEYL),L(vec3(16,17,-7.),vec3(1.5,0,-1.5),vec3(0,6.,0),KEYR));
 
 float seg2(vec2 p,vec2 a,vec2 b){ vec2 q=p-a,d=b-a; return length(q-d*clamp(dot(q,d)/dot(d,d),0.,1.)); }
 float rbox2(vec2 p,vec2 b,float r){ vec2 q=abs(p)-b+r; return length(max(q,0.))+min(max(q.x,q.y),0.)-r; }
@@ -70,4 +70,4 @@ M mat(float id,vec3 p){
   if(id==WALL) return M(vec3(.05,.053,.057)*(.55+.9*fbm(p*.8)),.8,0.,.03);
   if(id==ROPE){ return M(mix(vec3(.05,.045,.04),vec3(.30,.25,.19),smoothstep(.35,.65,noise(p*14.))),.85,0.,.006); }
   if(id==IRON) return M(vec3(.028,.029,.032),.42+.12*fbm(p*4.),0.,.006);
-  if(id==GLOWW) return M(vec3(7.,6.8,6.4),1.,0.,0.); return M(vec3(9.,.7,.3),1.,0.,0.); }
+  if(id==GLOWW) return M(vec3(7.,6.8,6.4),1.,0.,0.); return M(vec3(3.4,8.2,.35),1.,0.,0.); }

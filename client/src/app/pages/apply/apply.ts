@@ -21,7 +21,7 @@ const STEPS = [
   imports: [FormsModule, RouterLink, LoadedBar, ...UI],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-page-head color="green" mark="Coach" title="Become a trainer" text="Coach at GymVerse and reach members directly. Apply with your own account; it takes about five minutes." />
+    <app-page-head shot="stretch" at="50% 35%" title="Become a trainer" text="Coach at GymVerse and reach members directly. Apply with your own account; it takes about five minutes." />
 
     <div class="page py-10">
       <ol class="grid gap-8 md:grid-cols-3">

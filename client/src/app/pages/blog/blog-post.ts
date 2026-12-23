@@ -9,13 +9,14 @@ import { Comment, Post } from '../../core/models';
 import { setTitle } from '../../core/titles';
 import { Toasts } from '../../core/toast';
 import { PostCard } from '../../shared/cards';
-import { coverTone } from '../../shared/plate';
+import { postShot } from '../../shared/art';
+import { Shot } from '../../shared/scenery';
 import { Loader, UI } from '../../shared/ui';
 import { Dialog } from '../../shared/dialog';
 
 @Component({
   selector: 'app-blog-post-page',
-  imports: [FormsModule, RouterLink, DatePipe, PostCard, ...UI],
+  imports: [Shot, FormsModule, RouterLink, DatePipe, PostCard, ...UI],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (post.loading() && !post.data()) {
@@ -33,13 +34,19 @@ import { Dialog } from '../../shared/dialog';
       </div>
     } @else if (post.data(); as p) {
       <article class="pb-16">
-        <header [class]="tone()"><div class="mx-auto max-w-3xl px-4 pb-12 pt-10 sm:px-6 sm:pb-16">
+        <header class="banner is-tight under-nav">
+          @if (p.cover) {
+            <img [src]="p.cover | img" alt="" class="banner-shot h-full w-full object-cover" />
+          } @else {
+            <app-shot class="banner-shot" [name]="shot()" [eager]="true" sizes="max(100vw, 110vh)" />
+          }
+          <div class="banner-body mx-auto w-full max-w-4xl px-4 sm:px-6">
           <a routerLink="/blog" class="inline-flex items-center gap-1 text-sm font-medium hover:underline"><app-icon name="arrow-left" [size]="16" /> All articles</a>
           @if (p.status !== 'published') {
             <p class="badge-amber mt-4">Preview: this post is {{ p.status }} and not public yet</p>
           }
           <a [routerLink]="['/blog']" [queryParams]="{ category: p.category }" class="mt-8 block font-semibold hover:underline">{{ p.category | label }}</a>
-          <h1 class="display mt-3 text-4xl text-current sm:text-6xl">{{ p.title }}</h1>
+          <h1 class="display mt-3 text-5xl text-white sm:text-7xl">{{ p.title }}</h1>
           <p class="mt-5 text-lg">{{ p.excerpt }}</p>
           <div class="mt-6 flex flex-wrap items-center gap-3 text-sm">
             <app-avatar [name]="p.author.name" [image]="p.author.avatar" [size]="36" />
@@ -189,7 +196,7 @@ export class BlogPostPage {
   readonly commentError = signal('');
   readonly draft = signal('');
 
-  readonly tone = computed(() => coverTone(this.post.data()?.category || ''));
+  readonly shot = computed(() => postShot(this.post.data()?.category || ''));
   readonly paragraphs = computed(() => (this.post.data()?.body || '').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean));
   readonly comments = computed(() => this.post.data()?.comments || []);
   // Related posts come without category or author; they share this post's category.

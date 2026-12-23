@@ -7,6 +7,8 @@ import { DietPlan, Exercise, ExercisePlan, Meal } from '../../core/models';
 import { setTitle } from '../../core/titles';
 import { Toasts } from '../../core/toast';
 import { LoadedBar } from '../../shared/plate';
+import { goalShot } from '../../shared/art';
+import { Shot } from '../../shared/scenery';
 import { RestTimer } from '../../shared/rest-timer';
 import { Loader, UI } from '../../shared/ui';
 
@@ -15,7 +17,7 @@ const DAY_NAMES = ['Day 1', 'Day 2', 'Day 3', 'Day 4', 'Day 5', 'Day 6', 'Day 7'
 
 @Component({
   selector: 'app-plan-detail-page',
-  imports: [RouterLink, LoadedBar, RestTimer, ...UI],
+  imports: [RouterLink, Shot, LoadedBar, RestTimer, ...UI],
   changeDetection: ChangeDetectionStrategy.OnPush,
   // Printing a plan should show only the plan, not the site's header, footer or toasts.
   encapsulation: ViewEncapsulation.None,
@@ -51,15 +53,16 @@ const DAY_NAMES = ['Day 1', 'Day 2', 'Day 3', 'Day 4', 'Day 5', 'Day 6', 'Day 7'
       </div>
     } @else if (plan.data(); as p) {
       <div class="plan-print">
-        <section class="border-b border-ink-200 bg-white">
-          <div class="page py-10 sm:py-14">
-            <a [routerLink]="listLink()" class="inline-flex items-center gap-1 text-sm text-ink-500 hover:text-ink-800 print:hidden">
+        <section class="banner is-tight under-nav print:!min-h-0 print:!bg-none">
+          <app-shot class="banner-shot print:!hidden" [name]="shot()" [eager]="true" sizes="max(100vw, 110vh)" />
+          <div class="page banner-body">
+            <a [routerLink]="listLink()" class="inline-flex items-center gap-1 text-sm text-ink-300 hover:text-white print:hidden">
               <app-icon name="arrow-left" [size]="16" /> All {{ kind() === 'diet' ? 'diet' : 'exercise' }} plans
             </a>
             <div class="mt-5 flex flex-wrap items-start justify-between gap-6">
               <div class="max-w-2xl">
                 <app-loaded-bar class="mb-6 w-40 print:hidden" [count]="load()" />
-                <h1 class="display mt-2 text-4xl sm:text-6xl">{{ p.title }}</h1>
+                <h1 class="display mt-2 text-5xl sm:text-7xl">{{ p.title }}</h1>
                 <p class="mt-5 max-w-xl text-lg text-ink-600">{{ p.summary }}</p>
                 <div class="mt-4 flex flex-wrap gap-1.5">
                   <span class="badge">{{ p.goal | label }}</span>
@@ -234,6 +237,7 @@ export class PlanDetailPage {
   readonly plan = new Loader<ExercisePlan | DietPlan>(() => this.api.get<ExercisePlan | DietPlan>(`${this.path()}/${this.id()}`));
   readonly busy = signal(false);
 
+  readonly shot = computed(() => goalShot(this.plan.data()?.goal || ''));
   readonly exercise = computed(() => (this.kind() === 'exercise' ? (this.plan.data() as ExercisePlan | null) : null));
   readonly diet = computed(() => (this.kind() === 'diet' ? (this.plan.data() as DietPlan | null) : null));
 

@@ -56,17 +56,11 @@ The numbers, programs and names come from the seed data in `server/scripts/seed-
 
 ## Design
 
-The site looks like a hard gym with the lights down: black rubber, steel and competition red. Plate colours still mean something, each one stands for a kind of training: red for strength, blue for endurance, yellow for weight loss, green for mobility.
+Charcoal black with one volt-lime accent, very tall condensed headlines and large photographs. Red is kept for errors. Plate colours still mean something, each one stands for a kind of training: red for strength, blue for endurance, yellow for weight loss, green for mobility.
 
-The gym and equipment pictures (the lit floor, gym hall, dumbbell rack, barbell and kettlebells) are this project's own, modelled as 3D scenes in `docs/art` and rendered for the site. The logo is this project's own too. The pictures of people are free photos: the two bodybuilder pictures from [Pexels](https://www.pexels.com/license/) (1547248 and 2092479) and the coach from [Unsplash](https://unsplash.com/license) (wSUlQl8HPYc, by maxhome fitness). On the first screen the gym lights flicker on, and sparks and chalk drift through the dark sections (`shared/scenery.ts`). Everything holds still for people who ask their device for less motion.
+The home page opens on a lifter with a 3D dumbbell that follows the mouse (Three.js, wider screens only), a barbell that loads as you scroll, and a strip of program posters that moves sideways. Everything holds still for people who ask their device for less motion, and each 3D piece has a fallback for devices without hardware graphics.
 
-Below it stands a barbell modelled in code with Three.js, at real size. As you scroll, a plate slides on for each step of joining (70, 110, 140 kg, counted with a 20 kg bar), then the bar is lifted. The plates turn when you move the mouse or scroll.
-
-The same equipment carries the rest of the site: whiteboards for workouts, a cable machine weight stack for program progress, and a membership card with your plan's plates on the bar.
-
-- The 3D code loads separately, after the page is already readable.
-- It stops drawing when it is off screen or nothing moves, and lowers its resolution on slow devices.
-- People who ask for reduced motion, use data saver, or have no graphics hardware get a still picture and the same words.
+The gym hall, dumbbell rack, barbell and kettlebell pictures are this project's own, modelled as 3D scenes in `docs/art` and rendered for the site. The logo is this project's own too. The photographs of people, food and chalk are free photos: two bodybuilder pictures from [Pexels](https://www.pexels.com/license/) (1547248 and 2092479), and these from [Unsplash](https://unsplash.com/license): [9dzWZQWZMdE](https://unsplash.com/photos/9dzWZQWZMdE), [IBlWVIGnXag](https://unsplash.com/photos/IBlWVIGnXag), [_XixBSI85gE](https://unsplash.com/photos/_XixBSI85gE), [rAh9rA53UWk](https://unsplash.com/photos/rAh9rA53UWk), [47sz49fA4n8](https://unsplash.com/photos/47sz49fA4n8), [vs-PjCh5goo](https://unsplash.com/photos/vs-PjCh5goo), [7Dqwq45QfYo](https://unsplash.com/photos/7Dqwq45QfYo), [nWTVGAHxHek](https://unsplash.com/photos/nWTVGAHxHek), [O-2UtP9HD_A](https://unsplash.com/photos/O-2UtP9HD_A), [3AdUo5OtXxA](https://unsplash.com/photos/3AdUo5OtXxA), [jybQOCm2jXo](https://unsplash.com/photos/jybQOCm2jXo), [wSUlQl8HPYc](https://unsplash.com/photos/wSUlQl8HPYc). A trainer who has not uploaded a photo is shown with equipment or a picture with no face in it, so nobody is mistaken for them.
 
 ## Tech
 

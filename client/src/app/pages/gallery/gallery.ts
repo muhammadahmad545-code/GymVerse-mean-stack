@@ -12,7 +12,7 @@ import { Loader, UI } from '../../shared/ui';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(document:keydown)': 'onKey($event)' },
   template: `
-    <app-page-head color="yellow" mark="Gallery" title="Inside the gym" text="Photos of the floor, the kit, our classes and events, added by our trainers and the gym team.">
+    <app-page-head shot="rings" at="50% 25%" title="Inside the gym" text="Photos of the floor, the kit, our classes and events, added by our trainers and the gym team.">
       @if (auth.has('trainer', 'admin')) {
         <a routerLink="/studio/gallery" class="btn-primary"><app-icon name="upload" [size]="16" /> Add photos</a>
       }

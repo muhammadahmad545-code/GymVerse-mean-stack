@@ -101,7 +101,7 @@ import { Dialog } from '../../shared/dialog';
               @for (p of list; track p._id) {
                 <div class="card-pad relative flex flex-col" [class.ring-2]="p.highlighted" [class.ring-brand-600]="p.highlighted">
                   @if (p.highlighted) {
-                    <span class="badge absolute -top-3 left-6 bg-brand-600 text-white">Most popular</span>
+                    <span class="badge absolute -top-3 left-6 bg-brand-500 text-coal">Most popular</span>
                   }
                   <h3 class="text-lg font-semibold">{{ p.name }}</h3>
                   <p class="mt-1 text-sm text-ink-500">{{ p.tagline }}</p>

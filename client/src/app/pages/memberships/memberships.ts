@@ -18,7 +18,7 @@ type Mine = Membership & { rewardDays: number };
   imports: [RouterLink, DatePipe, LoadedBar, ...UI],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-page-head shot="rack" at="50% 60%" title="Join the gym" text="Choose a plan and join online in a minute. You pay at the front desk on your first visit, so no card details are taken here." />
+    <app-page-head shot="cable" at="50% 22%" title="Join the gym" text="Choose a plan and join online in a minute. You pay at the front desk on your first visit, so no card details are taken here." />
 
     <div class="page py-10">
       <!-- Current membership -->
@@ -79,29 +79,29 @@ type Mine = Membership & { rewardDays: number };
         } @else if (plans.error()) {
           <app-error [message]="plans.error()!" (retry)="plans.load()" />
         } @else if (plans.data(); as list) {
-          <div class="grid items-stretch gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div class="pricing">
             @for (plan of list; track plan._id; let i = $index) {
-              <div class="flex flex-col rounded-xl p-7 lg:p-8" [class]="plan.highlighted ? 'bg-ink-900 text-white lg:-my-4 lg:py-12' : 'border border-ink-200 bg-white'">
-                <div class="mb-6 flex items-start justify-between gap-4">
-                  <span class="pt-1 text-sm font-semibold">{{ plan.highlighted ? 'Most popular' : '' }}</span>
-                  <app-loaded-bar class="w-40 shrink-0" [count]="i + 1" />
+              <div class="price" [class.is-star]="plan.highlighted">
+                <div class="price-head mb-5">
+                  <span class="kicker !text-current">{{ plan.highlighted ? 'Most popular' : '' }}</span>
+                  <app-loaded-bar class="w-32 shrink-0" [count]="i + 1" />
                 </div>
-                <h2 class="display text-2xl" [class.text-white]="plan.highlighted">{{ plan.name }}</h2>
+                <h2 class="display text-4xl sm:text-5xl">{{ plan.name }}</h2>
                 @if (plan.tagline) {
-                  <p class="mt-1 text-sm" [class]="plan.highlighted ? 'text-ink-300' : 'text-ink-500'">{{ plan.tagline }}</p>
+                  <p class="mt-2 text-sm opacity-75">{{ plan.tagline }}</p>
                 }
-                <p class="mt-6">
-                  <span class="narrow text-6xl leading-none" [class.text-white]="plan.highlighted">{{ price(plan) | money: plan.currency }}</span>
-                  <span class="text-sm" [class]="plan.highlighted ? 'text-ink-400' : 'text-ink-500'"> / {{ billing() === 'yearly' ? 'year' : 'month' }}</span>
+                <p class="price-sum">
+                  <span class="price-money display">{{ price(plan) | money: plan.currency }}</span>
+                  <span class="kicker !text-current">/ {{ billing() === 'yearly' ? 'year' : 'month' }}</span>
                 </p>
                 <p class="mt-1 h-5 text-sm">
                   @if (billing() === 'yearly' && saving(plan) > 0) {
-                    <span [class]="plan.highlighted ? 'text-emerald-400' : 'text-emerald-700'">Save {{ savingText(plan) }} a year compared with monthly</span>
+                    <span class="font-semibold">Save {{ savingText(plan) }} a year compared with monthly</span>
                   } @else if (billing() === 'monthly' && plan.yearlyPrice) {
-                    <span [class]="plan.highlighted ? 'text-ink-400' : 'text-ink-500'">or {{ plan.yearlyPrice | money: plan.currency }} a year</span>
+                    <span class="opacity-70">or {{ plan.yearlyPrice | money: plan.currency }} a year</span>
                   }
                 </p>
-                <ul class="mt-6 flex-1 space-y-2.5 border-t pt-6" [class]="plan.highlighted ? 'border-white/20 text-ink-100' : 'border-ink-200 text-ink-700'">
+                <ul class="price-list mb-8 flex-1 content-start">
                   @for (f of plan.features; track f) {
                     <li class="flex gap-2.5"><app-icon name="check" [size]="16" class="mt-0.5" /> {{ f }}</li>
                   }
@@ -109,7 +109,7 @@ type Mine = Membership & { rewardDays: number };
                 @if (isCurrent(plan)) {
                   <p class="mt-6 flex items-center justify-center gap-2 rounded-lg bg-emerald-50 py-2.5 text-sm font-semibold text-emerald-800"><app-icon name="check" [size]="16" /> Your current plan</p>
                 } @else {
-                  <button type="button" class="mt-8" [class]="plan.highlighted ? 'btn-primary btn-lg' : 'btn-outline btn-lg'" [disabled]="!!joining()" (click)="join(plan)">
+                  <button type="button" [class]="plan.highlighted ? 'btn btn-lg w-full !bg-coal !text-white hover:!bg-coal/85' : 'btn-outline btn-lg w-full'" [disabled]="!!joining()" (click)="join(plan)">
                     @if (joining() === plan._id) {
                       <app-spinner [size]="14" />
                     }

@@ -6,15 +6,16 @@ import { Router, RouterLink } from '@angular/router';
 import { Api } from '../../core/api';
 import { Paged, Post } from '../../core/models';
 import { PostCard } from '../../shared/cards';
-import { coverTone } from '../../shared/plate';
+import { postShot } from '../../shared/art';
+import { Shot } from '../../shared/scenery';
 import { Loader, UI } from '../../shared/ui';
 
 @Component({
   selector: 'app-blog-list-page',
-  imports: [Reveal, FormsModule, RouterLink, DatePipe, PostCard, ...UI],
+  imports: [Shot, Reveal, FormsModule, RouterLink, DatePipe, PostCard, ...UI],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-page-head color="yellow" mark="Blog" title="Training notes" text="Articles from our trainers and the gym team on training, food, recovery and staying with it." />
+    <app-page-head shot="chalk" at="60% 45%" title="Training notes" text="Articles from our trainers and the gym team on training, food, recovery and staying with it." />
 
     <div class="page py-10">
       <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
@@ -47,17 +48,17 @@ import { Loader, UI } from '../../shared/ui';
         } @else if (list.data(); as res) {
           <div [class.opacity-60]="list.loading()">
             @if (featured(); as f) {
-              <a [routerLink]="['/blog', f.slug]" class="card group mb-8 grid overflow-hidden md:grid-cols-2">
-                <div class="h-56 overflow-hidden md:h-full md:min-h-[20rem]" [class]="f.cover ? '' : tone(f.category)">
+              <a [routerLink]="['/blog', f.slug]" class="card group mb-14 grid overflow-hidden md:grid-cols-[1.35fr_1fr]">
+                <div class="h-64 overflow-hidden md:h-full md:min-h-[28rem]">
                   @if (f.cover) {
-                    <img [src]="f.cover | img" alt="" class="h-full w-full object-cover transition duration-300 group-hover:scale-105" />
+                    <img [src]="f.cover | img" alt="" class="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
                   } @else {
-                    <div class="flex h-full items-end p-6 sm:p-8"><span class="display text-5xl leading-none lg:text-7xl">{{ f.category | label }}</span></div>
+                    <app-shot class="h-full w-full transition duration-700 group-hover:scale-105" [name]="shot(f.category)" sizes="(min-width: 768px) 55vw, 100vw" />
                   }
                 </div>
                 <div class="flex flex-col justify-center p-6 sm:p-10">
-                  <p class="text-sm text-ink-600">The latest</p>
-                  <h2 class="display mt-3 text-2xl leading-tight sm:text-4xl">{{ f.title }}</h2>
+                  <p class="kicker">The latest, {{ f.category | label }}</p>
+                  <h2 class="display mt-4 text-4xl sm:text-6xl">{{ f.title }}</h2>
                   <p class="mt-3 text-ink-600">{{ f.excerpt }}</p>
                   <div class="mt-6 flex flex-wrap items-center gap-3 text-sm text-ink-500">
                     <app-avatar [name]="f.author.name" [image]="f.author.avatar" [size]="28" />
@@ -70,7 +71,7 @@ import { Loader, UI } from '../../shared/ui';
                 </div>
               </a>
             }
-            <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div class="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
               @for (p of rest(); track p._id; let i = $index) {
                 <app-post-card [post]="p" [appReveal]="(i % 3) * 90" />
               }
@@ -100,6 +101,7 @@ export class BlogListPage implements OnInit, OnDestroy {
   readonly tag = input<string>();
   readonly page = input<string>();
 
+  readonly shot = postShot;
   readonly search = signal('');
   private timer?: ReturnType<typeof setTimeout>;
 
@@ -137,9 +139,6 @@ export class BlogListPage implements OnInit, OnDestroy {
     clearTimeout(this.timer);
   }
 
-  tone(category: string): string {
-    return coverTone(category);
-  }
 
   typed(text: string): void {
     this.search.set(text);

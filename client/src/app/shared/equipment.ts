@@ -11,7 +11,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
     <rect class="stack-move" x="58.5" y="-60" width="3" height="66" fill="#99a1a3" [style.transform]="lift()" />
     @for (n of plates(); track n) {
       <g class="stack-move" [style.transform]="n <= done() ? lift() : null">
-        <rect x="14" [attr.y]="top(n)" width="92" height="10.5" rx="1.5" [attr.fill]="n <= done() ? '#d4170d' : '#3a3f43'" />
+        <rect x="14" [attr.y]="top(n)" width="92" height="10.5" rx="1.5" [attr.fill]="n <= done() ? '#c6fa28' : '#3a3f43'" />
         <circle cx="60" [attr.cy]="top(n) + 5.25" r="2" [attr.fill]="n <= done() ? '#5f0d08' : '#16181a'" />
       </g>
     }

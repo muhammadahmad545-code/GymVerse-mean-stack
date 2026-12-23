@@ -12,7 +12,7 @@ import { AgoPipe, Empty, ErrorBox, Loader, PageHead, Pager, Spinner } from '../.
   imports: [RouterLink, Icon, AgoPipe, Empty, ErrorBox, PageHead, Pager, Spinner],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-page-head color="blue" mark="News" title="Notifications" text="Replies, reviews, membership news and everything else that happened while you were away.">
+    <app-page-head shot="yoga" at="50% 40%" title="Notifications" text="Replies, reviews, membership news and everything else that happened while you were away.">
       @if (unread()) {
         <button type="button" class="btn-light" [disabled]="markingAll()" (click)="markAll()">
           @if (markingAll()) { <app-spinner [size]="14" /> } @else { <app-icon name="check" [size]="16" /> }
@@ -39,7 +39,7 @@ import { AgoPipe, Empty, ErrorBox, Loader, PageHead, Pager, Spinner } from '../.
             @for (n of res.items; track n._id) {
               <li>
                 <button type="button" class="flex w-full gap-4 px-5 py-4 text-left transition hover:bg-ink-50" [class.bg-brand-50]="!n.read" (click)="open(n)">
-                  <span class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full" [class]="n.read ? 'bg-ink-100 text-ink-500' : 'bg-brand-600 text-white'">
+                  <span class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full" [class]="n.read ? 'bg-ink-100 text-ink-500' : 'bg-brand-500 text-coal'">
                     <app-icon name="bell" [size]="16" />
                   </span>
                   <span class="min-w-0 flex-1">

@@ -31,14 +31,14 @@ interface NavLink {
             @for (link of links; track link.path) {
               <a
                 [routerLink]="link.path"
-                routerLinkActive="!bg-brand-600 !text-white"
+                routerLinkActive="!bg-brand-500 !text-coal"
                 [routerLinkActiveOptions]="{ exact: !!link.exact }"
                 class="flex shrink-0 items-center gap-3 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition hover:bg-paper/5 hover:text-white"
               >
                 <app-icon [name]="link.icon" [size]="17" />
                 <span class="lg:flex-1">{{ link.text }}</span>
                 @if (badge(link); as n) {
-                  <span class="rounded-full bg-brand-600 px-2 py-0.5 text-[11px] font-semibold leading-none text-white" [attr.aria-label]="n + ' ' + link.countLabel">{{ n }}</span>
+                  <span class="rounded-full bg-brand-500 px-2 py-0.5 text-[11px] font-semibold leading-none text-coal" [attr.aria-label]="n + ' ' + link.countLabel">{{ n }}</span>
                 }
               </a>
             }

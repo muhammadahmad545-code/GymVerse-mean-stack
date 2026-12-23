@@ -7,13 +7,14 @@ import { Auth } from '../../core/auth';
 import { Rating, Trainer } from '../../core/models';
 import { setTitle } from '../../core/titles';
 import { Toasts } from '../../core/toast';
-import { Plate, plateColor } from '../../shared/plate';
+import { programShot, trainerShot } from '../../shared/art';
+import { Shot } from '../../shared/scenery';
 import { Loader, UI } from '../../shared/ui';
 import { Reviews } from '../programs/reviews';
 
 @Component({
   selector: 'app-trainer-detail-page',
-  imports: [FormsModule, RouterLink, Plate, Reviews, ...UI],
+  imports: [FormsModule, RouterLink, Shot, Reviews, ...UI],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (trainer.loading() && !trainer.data()) {
@@ -28,20 +29,19 @@ import { Reviews } from '../programs/reviews';
       </div>
     } @else if (trainer.data(); as t) {
       <!-- Profile header -->
-      <section class="bg-rubber overflow-hidden">
-        <div class="page py-10 sm:py-14">
+      <section class="banner is-tight under-nav">
+        <app-shot class="banner-shot" [name]="shot()" [eager]="true" sizes="max(100vw, 110vh)" />
+        <div class="page banner-body">
           <a routerLink="/trainers" class="inline-flex items-center gap-1 text-sm text-ink-300 hover:text-white"><app-icon name="arrow-left" [size]="16" /> All trainers</a>
           <div class="mt-6 grid gap-8" [class.md:grid-cols-[18rem_1fr]]="t.photo">
             @if (t.photo) {
-              <img [src]="t.photo | img" [alt]="t.user.name" class="h-72 w-full rounded-xl object-cover md:h-full" />
-            } @else {
-              <span class="display pointer-events-none absolute -bottom-[0.16em] right-0 -z-10 text-[clamp(11rem,31vw,30rem)] leading-none text-white/[0.06]" aria-hidden="true">{{ initials() }}</span>
+              <img [src]="t.photo | img" [alt]="t.user.name" class="h-80 w-full rounded-2xl object-cover md:h-full" />
             }
             <div class="min-w-0">
               @if (t.status !== 'approved') {
                 <p class="badge-amber mb-3">Profile {{ t.status }}: only you and admins can see this page</p>
               }
-              <h1 class="display animate-fade-up text-[clamp(2.5rem,8vw,6.5rem)] leading-[0.95] text-white">{{ t.user.name }}</h1>
+              <h1 class="display animate-fade-up text-[clamp(3.6rem,10vw,9rem)] text-white">{{ t.user.name }}</h1>
               <p class="mt-5 text-lg text-ink-300 sm:text-xl">{{ t.headline }}</p>
               <div class="mt-3"><app-stars [value]="t.rating.average" [count]="t.rating.count" [size]="16" /></div>
               <div class="mt-4 flex flex-wrap gap-1.5">
@@ -124,11 +124,11 @@ import { Reviews } from '../programs/reviews';
               <div class="mt-4 grid gap-4 sm:grid-cols-2">
                 @for (p of t.programs; track p._id) {
                   <a [routerLink]="['/programs', p._id]" class="card group flex overflow-hidden transition hover:-translate-y-0.5 hover:shadow-md">
-                    <div class="shrink-0" [class]="p.cover ? 'w-28' : 'flex w-28 items-center pl-4'">
+                    <div class="w-28 shrink-0">
                       @if (p.cover) {
                         <img [src]="p.cover | img" alt="" class="h-full w-full object-cover" loading="lazy" />
                       } @else {
-                        <app-plate class="roll w-full" [color]="color(p.category)" [top]="p.weeks + ' weeks'" [bottom]="p.category | label" />
+                        <app-shot class="h-full w-full" [name]="programPicture(p.category, p._id)" sizes="20rem" />
                       }
                     </div>
                     <div class="min-w-0 flex-1 p-4">
@@ -273,8 +273,8 @@ export class TrainerDetailPage {
     });
   }
 
-  readonly color = plateColor;
-  readonly initials = computed(() => (this.trainer.data()?.user.name ?? '').split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase());
+  readonly programPicture = programShot;
+  readonly shot = computed(() => trainerShot(this.trainer.data()?.specialties));
 
   setRating(rating: Rating): void {
     this.trainer.data.update((t) => (t ? { ...t, rating } : t));

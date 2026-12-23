@@ -214,7 +214,7 @@ export class AdminOverview implements OnInit, OnDestroy {
       type: 'bar',
       data: {
         labels: months.map((m) => m.month),
-        datasets: [{ label: 'Sign-ups', data: months.map((m) => m.count), backgroundColor: '#d4170d', hoverBackgroundColor: '#f02a1d', borderRadius: 6, maxBarThickness: 48 }],
+        datasets: [{ label: 'Sign-ups', data: months.map((m) => m.count), backgroundColor: '#b6ea14', hoverBackgroundColor: '#d8ff57', borderRadius: 6, maxBarThickness: 48 }],
       },
       options: {
         responsive: true,

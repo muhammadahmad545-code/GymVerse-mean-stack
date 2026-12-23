@@ -19,7 +19,7 @@ import { Shot, Sparks } from '../../shared/scenery';
         <img class="lights-off" src="assets/images/gym-floor-off.webp" alt="" />
         <app-shot class="lights-on" name="floor" [eager]="true" sizes="(min-width: 1024px) max(69vw, 149vh), max(100vw, 86vh)" />
       </div>
-      <app-sparks class="-z-[1]" [amount]="7" />
+      <app-sparks class="-z-[1]" [amount]="4" />
       <div class="page relative flex flex-col justify-end pb-10 pt-[46svh] lg:justify-center lg:pb-24 lg:pt-10">
           <h1 class="display text-[clamp(2.7rem,12.5vw,4.5rem)] leading-[0.95] text-white lg:text-[clamp(4.5rem,8.6vw,10rem)]">
             <span class="line"><span>Lift more</span></span>

@@ -4,17 +4,15 @@ import { RouterLink } from '@angular/router';
 import { Api, errorMessage, fieldErrors } from '../core/api';
 import { Gym } from '../core/gym';
 import { Logo } from './logo';
-import { DumbbellRack } from '../shared/equipment';
 import { OpenNow } from '../shared/open-now';
 import { Spinner } from '../shared/ui';
 
 @Component({
   selector: 'app-footer',
-  imports: [RouterLink, FormsModule, DumbbellRack, Logo, OpenNow, Spinner],
+  imports: [RouterLink, FormsModule, Logo, OpenNow, Spinner],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <footer class="bg-rubber mt-auto text-ink-300">
-      <app-dumbbell-rack class="pt-10" />
       <div class="page grid gap-12 pb-14 pt-16 md:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1.5fr]">
         <div>
           <a routerLink="/" class="text-white" aria-label="GymVerse home"><app-logo /></a>

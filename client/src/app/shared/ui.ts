@@ -204,7 +204,7 @@ export class Pager {
       }
     </span>
     @if (showCount()) {
-      <span class="text-xs opacity-75">{{ value() ? value().toFixed(1) : 'New' }}@if (count()) { ({{ count() }})}</span>
+      <span class="text-xs opacity-90">{{ value() ? value().toFixed(1) : 'New' }}@if (count()) { ({{ count() }})}</span>
     }
   </span>`,
 })
@@ -360,12 +360,12 @@ async function shrinkImage(file: File, max = 1600): Promise<File> {
   selector: 'app-page-head',
   imports: [Plate, Shot, Sparks],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<header class="bg-rubber overflow-hidden">
+  template: `<header class="bg-rubber overflow-hidden" [class.person-head]="shot() === 'coach'">
     @if (shot(); as s) {
       <app-shot class="fade-left !absolute inset-y-0 right-0 w-full opacity-40 sm:w-3/4 sm:opacity-100 lg:w-1/2" [name]="s" [at]="at()" [eager]="true" sizes="(min-width: 1024px) 50vw, 100vw" />
       <app-sparks class="left-auto w-full sm:w-3/4 lg:w-1/2" />
     } @else {
-      <app-plate class="roll-off pointer-events-none absolute -right-48 top-8 w-72 sm:-right-52 sm:top-6 sm:w-[26rem] lg:right-[6%]" [color]="color()" [top]="mark()" />
+      <app-plate class="roll-off pointer-events-none absolute max-[479px]:opacity-20 -right-48 top-8 w-72 sm:-right-52 sm:top-6 sm:w-[26rem] lg:right-[6%]" [color]="color()" [top]="mark()" />
     }
     <div class="page relative pb-12 pt-14 sm:pb-16 sm:pt-24" [class.lg:!py-36]="shot()">
       <div class="max-w-[16.5rem] animate-fade-up sm:max-w-sm lg:max-w-2xl">
@@ -374,7 +374,7 @@ async function shrinkImage(file: File, max = 1600): Promise<File> {
         }
         <h1 class="display text-4xl text-white sm:text-6xl">{{ title() }}</h1>
         @if (text()) {
-          <p class="mt-5 max-w-lg text-base text-ink-300 sm:text-lg">{{ text() }}</p>
+          <p class="mt-5 max-w-lg text-base text-ink-200 sm:text-lg">{{ text() }}</p>
         }
         <div class="mt-6 flex flex-wrap gap-2 empty:hidden"><ng-content /></div>
       </div>

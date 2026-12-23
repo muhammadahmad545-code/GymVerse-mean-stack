@@ -58,7 +58,7 @@ The numbers, programs and names come from the seed data in `server/scripts/seed-
 
 The site looks like a hard gym with the lights down: black rubber, steel and competition red. Plate colours still mean something, each one stands for a kind of training: red for strength, blue for endurance, yellow for weight loss, green for mobility.
 
-The gym pictures (`gym-*.webp`: the lit floor, dumbbell rack, barbell, kettlebells and the steel arm) are this project's own. They were modelled as 3D scenes and rendered for the site, so there is no photo licence to follow. The scenes are in `docs/art`. On the first screen the gym lights flicker on, and sparks and chalk drift through the dark sections (`shared/scenery.ts`). Everything holds still for people who ask their device for less motion.
+The gym pictures (`gym-*.webp`: the lit floor, gym hall, coach, dumbbell rack, barbell and kettlebells), the bodybuilder drawings (`ink-*.svg`) and the logo are this project's own. They were modelled as 3D scenes and rendered for the site, so there is no photo licence to follow. The scenes are in `docs/art`. On the first screen the gym lights flicker on, and sparks and chalk drift through the dark sections (`shared/scenery.ts`). Everything holds still for people who ask their device for less motion.
 
 Below it stands a barbell modelled in code with Three.js, at real size. As you scroll, a plate slides on for each step of joining (70, 110, 140 kg, counted with a 20 kg bar), then the bar is lifted. The plates turn when you move the mouse or scroll.
 

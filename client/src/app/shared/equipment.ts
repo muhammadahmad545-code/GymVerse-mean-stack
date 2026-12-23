@@ -1,43 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
-/** A rack of hex dumbbells seen end-on, lightest to heaviest. Decoration; each one lifts under the mouse. */
-@Component({
-  selector: 'app-dumbbell-rack',
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'block overflow-hidden', 'aria-hidden': 'true' },
-  template: `<svg viewBox="0 0 1200 96" class="ml-auto block h-auto w-[720px] max-w-none sm:w-full" focusable="false">
-    @for (d of bells; track d.kg) {
-      <g class="rack-bell">
-        <rect [attr.x]="d.x - d.r - 2" y="0" [attr.width]="d.r * 2 + 4" height="84" fill="transparent" />
-        <polygon [attr.points]="d.hex" fill="#2b2f31" stroke="#43494c" stroke-width="1.5" stroke-linejoin="round" />
-        <circle [attr.cx]="d.x" [attr.cy]="d.y" [attr.r]="d.r * 0.62" fill="#202426" />
-        <text [attr.x]="d.x" [attr.y]="d.y" [attr.font-size]="d.r * 0.58" text-anchor="middle" dominant-baseline="central" class="plate-text" fill="#e9ebe9">{{ d.kg }}</text>
-      </g>
-    }
-    <rect x="0" y="82" width="1200" height="6" fill="#7c8488" />
-    <rect x="0" y="82" width="1200" height="1.6" fill="#c4c9c8" />
-    <rect x="0" y="88" width="1200" height="8" fill="#33393b" />
-  </svg>`,
-})
-export class DumbbellRack {
-  readonly bells = (() => {
-    const kg = [2.5, 5, 7.5, 10, 12.5, 15, 17.5, 20, 22.5, 25, 27.5, 30, 32.5, 35, 40, 45, 50];
-    const radius = kg.map((w) => 17 + Math.sqrt(w) * 3.1);
-    const gap = (1200 - radius.reduce((a, r) => a + r * 2, 0)) / (kg.length + 1);
-    let x = 0;
-    return kg.map((w, i) => {
-      const r = radius[i];
-      x += gap + r;
-      const cx = x;
-      x += r;
-      // A flat side rests on the shelf.
-      const y = 82 - r * 0.866;
-      const hex = [0, 60, 120, 180, 240, 300].map((a) => `${(cx + r * Math.cos((a * Math.PI) / 180)).toFixed(1)},${(y + r * Math.sin((a * Math.PI) / 180)).toFixed(1)}`).join(' ');
-      return { kg: w, x: cx, y, r, hex };
-    });
-  })();
-}
-
 /** The weight stack of a cable machine: the plates above the pin are lifted. Shows progress, one plate per part. */
 @Component({
   selector: 'app-weight-stack',

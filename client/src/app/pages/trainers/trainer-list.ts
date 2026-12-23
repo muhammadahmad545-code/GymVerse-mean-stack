@@ -19,7 +19,7 @@ const SORTS = [
   imports: [Reveal, FormsModule, RouterLink, TrainerCard, ...UI],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-page-head shot="bells" at="50% 52%" title="Our trainers" text="Every trainer here was reviewed and approved by the gym. Read their profile, see their programs and send them a message.">
+    <app-page-head shot="coach" at="45% 32%" title="Our trainers" text="Every trainer here was reviewed and approved by the gym. Read their profile, see their programs and send them a message.">
       <a routerLink="/become-a-trainer" class="btn-light">Become a trainer</a>
     </app-page-head>
 

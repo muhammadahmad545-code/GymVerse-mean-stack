@@ -454,8 +454,6 @@
 @media (max-width: 1279px) { .menu-open { overflow: hidden; } }
 
 /* ---------- Gym equipment ---------- */
-.rack-bell > :not(:first-child) { transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1); }
-.rack-bell:hover > :not(:first-child) { transform: translateY(-9px); }
 .stack-move { transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1); }
 
 .round-btn {
@@ -500,7 +498,7 @@
 .collar { transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1); }
 @media (prefers-reduced-motion: reduce) {
   .plate-on { animation: none; }
-  .collar, .stack-move, .rack-bell > * { transition: none !important; }
+  .collar, .stack-move { transition: none !important; }
 }
 
 /* A gym whiteboard: aluminium frame, and a tray with markers and an eraser. */
@@ -546,11 +544,36 @@ app-shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-f
   0%, 14% { opacity: 0; } 16%, 20% { opacity: 0.75; } 23%, 42% { opacity: 0.08; } 45%, 49% { opacity: 0.9; } 53%, 60% { opacity: 0.35; } 72%, 100% { opacity: 1; }
 }
 
+/* The gym hall. Its ceiling lights catch when the section scrolls into view, then breathe while a glow travels along them. */
+.hall { position: relative; isolation: isolate; overflow: hidden; min-height: min(56rem, 92svh); }
+.hall.reveal { opacity: 1; transform: none; transition: none; }
+.hall > img, .hall > app-shot { position: absolute; inset: 0; z-index: -3; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.hall > app-shot { background: none; }
+.hall::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgb(8 9 10 / 0.92), rgb(8 9 10 / 0.55) 34%, transparent 62%), linear-gradient(transparent 55%, rgb(8 9 10 / 0.9)); }
+.hall-glow { position: absolute; z-index: -2; left: 50%; top: -32%; width: 46rem; height: 60%; margin-left: -23rem; background: radial-gradient(closest-side, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.12) 50%, transparent); mix-blend-mode: soft-light; }
+.hall.is-visible > app-shot { animation: lights-on 1.9s linear 0.2s both, breathe 9s ease-in-out 2.4s infinite; }
+.hall.is-visible .hall-glow { animation: travel 9s ease-in-out 2.4s infinite alternate; }
+@keyframes breathe { 50% { opacity: 0.62; } }
+@keyframes travel { from { transform: translate(-14rem, 0) scale(0.8); } to { transform: translate(14rem, 30%) scale(1.25); } }
+@media (max-width: 767px) { .hall::before { background: linear-gradient(transparent 25%, rgb(8 9 10 / 0.94) 68%); } }
+
+/* A picture of a person is never laid behind the words on a phone or tablet: it gets its own band above them. */
+@media (max-width: 1023px) {
+  .person-head app-shot { position: relative !important; display: block; width: 100%; height: clamp(17rem, 46vw, 26rem); opacity: 1; -webkit-mask-image: linear-gradient(#000 72%, transparent); mask-image: linear-gradient(#000 72%, transparent); }
+  .person-head app-sparks { display: none; }
+  .person-head .page { padding-top: 0.5rem; }
+}
+
 /* Goal tiles. Hovering only moves and fades finished layers, never the layout, so it stays smooth. */
 .goal { --glow: 255 72 40; position: relative; isolation: isolate; display: flex; overflow: hidden; min-height: 28rem; align-items: flex-end; color: #fff; }
 .goal-gold { --glow: 255 190 40; }
 .goal-parrot { --glow: 120 235 70; }
 .goal app-shot { position: absolute; inset: 0; z-index: -3; transform: scale(1.02); transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1); will-change: transform; }
+.goal app-ink { position: absolute; inset: 0 0 24%; z-index: -3; display: grid; place-items: center; transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1); will-change: transform; }
+.goal app-ink img { width: min(100%, 34rem); height: 100%; padding: 1.5rem 0.75rem 0; object-fit: contain; }
+.goal:has(app-ink) { background: radial-gradient(ellipse 60% 48% at 50% 36%, #5a120c, #1d0c0b 62%, #0c0e0f); }
+.ink-poster { display: grid; width: 100%; height: 100%; place-items: end center; background: radial-gradient(ellipse 62% 52% at 50% 46%, #6b150e, #200d0b 62%, #0c0e0f); }
+.ink-poster img { width: 100%; height: 90%; object-fit: contain; object-position: 50% 100%; }
 .goal app-sparks { z-index: -1; }
 .goal::before { content: ''; position: absolute; inset: 35% 0 0; z-index: -2; background: linear-gradient(transparent, rgb(8 9 10 / 0.94)); }
 .goal::after { content: ''; position: absolute; inset: 0; z-index: -2; background: radial-gradient(ellipse 62% 58% at 50% 106%, rgb(var(--glow) / 0.5), transparent 72%); opacity: 0; transition: opacity 0.7s ease-out; will-change: opacity; }
@@ -559,6 +582,7 @@ app-shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-f
 .goal:focus-visible::after { opacity: 1; }
 @media (hover: hover) {
   .goal:hover app-shot { transform: scale(1.08); }
+  .goal:hover app-ink { transform: scale(1.05); }
   .goal:hover::after { opacity: 1; }
   .goal:hover .goal-words { transform: translateY(-0.75rem); }
   .goal:hover .goal-arrow { transform: translateX(0.5rem); }
@@ -575,4 +599,4 @@ app-shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-f
 /* A red plate on a red card needs an edge. */
 .on-red rect { stroke: #fff; stroke-width: 1.5; }
 .dark-map { filter: invert(0.92) hue-rotate(180deg) saturate(0.6); }
-@media (prefers-reduced-motion: reduce) { .lights-on { animation: none; } .goal *, .goal::after, .name-row * { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .lights-on, .hall.is-visible > app-shot, .hall.is-visible .hall-glow { animation: none; } .goal *, .goal::after, .name-row * { transition: none; } }

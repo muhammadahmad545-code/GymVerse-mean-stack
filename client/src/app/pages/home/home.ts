@@ -1,18 +1,20 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Api } from '../../core/api';
+import { Gym } from '../../core/gym';
 import { MembershipPlan, PublicStats } from '../../core/models';
 import { Icon } from '../../shared/icon';
 import { Reveal } from '../../shared/motion';
 import { LoadedBar, Plate, plateColor } from '../../shared/plate';
-import { Shot, ShotName, Sparks } from '../../shared/scenery';
+import { OpenNow } from '../../shared/open-now';
+import { Ink, Shot, ShotName, Sparks } from '../../shared/scenery';
 import { ErrorBox, LabelPipe, Loader, MoneyPipe, SkeletonGrid, Stars } from '../../shared/ui';
 import { FlexHero } from './flex-hero';
 import { LiftStory } from './lift-story';
 
 @Component({
   selector: 'app-home-page',
-  imports: [FlexHero, LiftStory, Reveal, Shot, Sparks, RouterLink, Icon, Plate, LoadedBar, Stars, SkeletonGrid, ErrorBox, LabelPipe, MoneyPipe],
+  imports: [FlexHero, LiftStory, Ink, OpenNow, Reveal, Shot, Sparks, RouterLink, Icon, Plate, LoadedBar, Stars, SkeletonGrid, ErrorBox, LabelPipe, MoneyPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-flex-hero [stats]="stats.data()" />
@@ -23,7 +25,11 @@ import { LiftStory } from './lift-story';
       <div class="goals">
         @for (g of goals; track g.category) {
           <a class="goal" [class]="'goal-' + g.sparks" routerLink="/programs" [queryParams]="{ category: g.category }">
-            <app-shot [name]="g.shot" [at]="g.at" sizes="(min-width: 768px) max(36vw, 76vh), 104vw" />
+            @if (g.shot) {
+              <app-shot [name]="g.shot" [at]="g.at ?? '50% 50%'" sizes="(min-width: 768px) max(36vw, 76vh), 104vw" />
+            } @else {
+              <app-ink name="pose" />
+            }
             <app-sparks [kind]="g.sparks" [amount]="10" />
             <span class="goal-words block w-full p-6 sm:p-8">
               <span class="display block text-5xl lg:text-6xl">{{ g.title }}</span>
@@ -99,6 +105,26 @@ import { LiftStory } from './lift-story';
       </div>
     </section>
 
+    <!-- The hall: where it is, and whether it is open right now -->
+    <section class="hall flex items-end text-white lg:items-center" appReveal aria-labelledby="hall-title">
+      <img src="assets/images/gym-hall-off.webp" alt="" loading="lazy" />
+      <app-shot name="hall" at="50% 30%" sizes="max(100vw, 164vh)" />
+      <span class="hall-glow" aria-hidden="true"></span>
+      <app-sparks class="-z-[1]" kind="chalk" [amount]="5" />
+      <div class="page py-14 sm:py-20">
+        <h2 id="hall-title" class="display text-4xl text-white sm:text-6xl">Come and train<br />under these lights.</h2>
+        <p class="mt-6 text-lg font-semibold"><app-open-now /></p>
+        <p class="mt-2 text-lg text-ink-200">{{ gym.area() }}</p>
+        <dl class="mt-6 grid max-w-sm grid-cols-[auto_1fr] gap-x-6 gap-y-1.5 text-ink-200">
+          @for (h of gym.hours(); track h.days) {
+            <dt>{{ h.days }}</dt>
+            <dd class="font-semibold text-white">{{ h.time }}</dd>
+          }
+        </dl>
+        <a routerLink="/contact" class="btn btn-lg mt-8 bg-paper text-coal hover:bg-paper/85">Find us on the map</a>
+      </div>
+    </section>
+
     <!-- Reviews -->
     @if (stats.data(); as s) {
       @if (s.testimonials.length) {
@@ -133,7 +159,6 @@ import { LiftStory } from './lift-story';
 
     <!-- Memberships: more on the bar with each plan -->
     <section class="relative isolate overflow-hidden bg-white py-20 sm:py-32" aria-labelledby="plans-title">
-      <app-sparks class="-z-[1]" [amount]="3" />
       <div class="page">
         <h2 id="plans-title" class="display max-w-3xl text-4xl sm:text-6xl">Join online, pay at the front desk</h2>
         <p class="mt-5 max-w-lg text-lg text-ink-600">You pay in person on your first visit, so no card details are ever taken here.</p>
@@ -177,13 +202,14 @@ import { LiftStory } from './lift-story';
   `,
 })
 export class HomePage implements OnInit {
+  readonly gym = inject(Gym);
   private api = inject(Api);
   readonly stats = new Loader(() => this.api.get<PublicStats>('/stats'));
   readonly plans = new Loader(() => this.api.get<MembershipPlan[]>('/memberships'));
   readonly color = plateColor;
-  readonly goals: { title: string; text: string; category: string; shot: ShotName; at: string; sparks: 'fire' | 'gold' | 'parrot' }[] = [
+  readonly goals: { title: string; text: string; category: string; shot?: ShotName; at?: string; sparks: 'fire' | 'gold' | 'parrot' }[] = [
     { title: 'Strength', text: 'Lift heavier, week by week', category: 'strength', shot: 'bar', at: '50% 45%', sparks: 'fire' },
-    { title: 'Muscle', text: 'Add size where you want it', category: 'muscle-gain', shot: 'arm', at: '0% 25%', sparks: 'gold' },
+    { title: 'Muscle', text: 'Add size where you want it', category: 'muscle-gain', sparks: 'gold' },
     { title: 'Lean', text: 'Drop fat, keep the muscle', category: 'weight-loss', shot: 'bells', at: '50% 55%', sparks: 'parrot' },
   ];
 

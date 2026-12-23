@@ -15,7 +15,7 @@ import { Loader, UI } from '../../shared/ui';
   template: `
     <!-- Intro -->
     <section class="relative isolate overflow-hidden bg-ink-950 text-white">
-      <app-shot class="fade-left !absolute inset-y-0 right-0 -z-10 w-full opacity-40 lg:w-1/2 lg:opacity-100" name="arm" at="0% 35%" [eager]="true" sizes="(min-width: 1024px) 60vw, 100vw" />
+      <app-shot class="fade-left !absolute inset-y-0 right-0 -z-10 w-full opacity-40 lg:w-2/3 lg:opacity-100" name="hall" at="60% 30%" [eager]="true" sizes="(min-width: 1024px) 67vw, 160vw" />
       <div class="page py-24 sm:py-40">
         <h1 class="display max-w-4xl text-4xl text-white sm:text-7xl">{{ gym.tagline() }}</h1>
         <p class="mt-6 max-w-2xl text-lg text-ink-300">

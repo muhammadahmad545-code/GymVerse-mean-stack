@@ -2,7 +2,10 @@ import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, NgZone, aft
 import { reducedMotion } from './motion';
 
 /** GymVerse's own 3D pictures, modelled and rendered for this site. Two widths each. */
-const SHOTS = { floor: [1100, 2200], rack: [1100, 2200], arm: [720, 1440], bar: [800, 1600], bells: [800, 1600] } as const;
+const SHOTS = {
+  floor: [1200, 2400], rack: [1200, 2400], coach: [1200, 2400], hall: [1300, 2600],
+  bar: [900, 1800], bells: [900, 1800],
+} as const;
 export type ShotName = keyof typeof SHOTS;
 
 /** One of the site's gym pictures, filling its box. Decorative, so it has no alt text. */
@@ -19,6 +22,16 @@ export class Shot {
   readonly eager = input(false);
   readonly src = computed(() => `assets/images/gym-${this.name()}-${SHOTS[this.name()][0]}.webp`);
   readonly set = computed(() => SHOTS[this.name()].map((w) => `assets/images/gym-${this.name()}-${w}.webp ${w}w`).join(', '));
+}
+
+/** One of the site's ink drawings of a bodybuilder: vector artwork, sharp at any size. Decorative, so it has no alt text. */
+@Component({
+  selector: 'app-ink',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<img [src]="'assets/images/ink-' + name() + '.svg'" loading="lazy" decoding="async" alt="" />`,
+})
+export class Ink {
+  readonly name = input.required<'pose' | 'torso'>();
 }
 
 const FIRE = ['255,196,74', '255,122,36', '255,72,40'];

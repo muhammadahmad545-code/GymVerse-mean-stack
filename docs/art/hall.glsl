@@ -44,47 +44,8 @@ L li[5]=L[5](L(vec3(0,34.2,-26.),vec3(15.,0,0),vec3(0,0,-42.),CEILE),L(vec3(33.2
 
 float seg2(vec2 p,vec2 a,vec2 b){ vec2 q=p-a,d=b-a; return length(q-d*clamp(dot(q,d)/dot(d,d),0.,1.)); }
 float rbox2(vec2 p,vec2 b,float r){ vec2 q=abs(p)-b+r; return length(max(q,0.))+min(max(q.x,q.y),0.)-r; }
-float coach(vec2 p){ p/=.92; float d=1e9; vec2 b=vec2(.27,.42); vec2 q=p+vec2(1.56,0); float o=abs(rbox2(q,b,.16)); d=min(d,max(o,-max(-q.x+.05,abs(q.y)-.17))); q=p+vec2(.78,0); d=min(d,abs(rbox2(q,b,.16)));
-  q=p; d=min(d,min(min(seg2(q,vec2(-.3,-.42),vec2(0,.42)),seg2(q,vec2(.3,-.42),vec2(0,.42))),seg2(q,vec2(-.18,-.13),vec2(.18,-.13)))); q=p-vec2(.78,0); o=abs(rbox2(q,b,.16)); d=min(d,max(o,-max(-q.x+.05,abs(q.y)-.17)));
-  q=p-vec2(1.56,0); d=min(d,min(min(seg2(q,vec2(-.27,-.42),vec2(-.27,.42)),seg2(q,vec2(.27,-.42),vec2(.27,.42))),seg2(q,vec2(-.27,0),vec2(.27,0)))); return (d-.085)*.92; }
-vec2 man(vec3 p){
-  float bb=length(p-vec3(0,9.3,0))-11.; if(bb>1.) return vec2(bb*.9,SKIN);
-  vec3 q=vec3(abs(p.x),p.yz); vec2 r;
-  // torso
-  float t=ell(q-vec3(0,9.7,.05),vec3(1.62,1.25,1.12)); t=smin(t,ell(q-vec3(0,11.4,0),vec3(1.42,1.7,.98)),.7); t=smin(t,ell(q-vec3(0,13.6,-.05),vec3(1.92,2.0,1.22)),.7);
-  vec3 l=q-vec3(1.42,13.5,.22); l.xy=rot(-.2)*l.xy; t=smin(t,ell(l,vec3(.78,1.95,.8)),.35);
-  t=smin(t,rcone(q,vec3(.25,16.3,.12),vec3(1.95,15.35,.05),.5,.52),.45); t=smin(t,ell(q-vec3(1.0,14.6,.75),vec3(.85,.95,.5)),.35);
-  t=smax(t,-(length(vec2(q.x,max(p.z-1.52+.5*smoothstep(14.,15.2,p.y),-9.)))-.24+.4*smoothstep(14.,15.,p.y)),.55);
-  t=smin(t,ell(p-vec3(0,15.35,.62),vec3(.95,1.0,.52)),.45);
-  float neck=cap(p,vec3(0,15.6,.0),vec3(0,17.1,-.12),.64); 
-  // arms
-  float de=ell(q-vec3(2.38,14.95,.02),vec3(.8,1.02,.84)); vec3 A=vec3(2.45,15.,.05),E=vec3(3.12,12.1,.18),W=vec3(3.42,9.75,-.45);
-  float ar=rcone(q,A,E,.62,.42); ar=smin(ar,ell(q-vec3(2.86,13.55,.34),vec3(.46,1.15,.42)),.2); ar=smin(ar,ell(q-vec3(2.72,13.4,-.28),vec3(.44,1.0,.42)),.2);
-  float fo=rcone(q,E,W,.41,.25); vec3 f=q-vec3(3.3,11.35,.02); f.xy=rot(.12)*f.xy; fo=smin(fo,ell(f,vec3(.5,1.05,.5)),.2); 
-  float arm=smin(ar,fo,.3); arm=smin(arm,ell(q-E,vec3(.45,.62,.45)),.25); arm=smin(arm,de,.16);
-  vec3 h=q-vec3(3.47,9.15,-.55); float ha=box(h,vec3(.2,.42,.38),.18); for(int i=0;i<4;i++){ float z=-.33+.21*float(i); ha=smin(ha,cap(h,vec3(.12,-.2,z),vec3(-.12,-.52,z),.11),.05); } ha=smin(ha,cap(h,vec3(-.1,.2,-.35),vec3(-.24,-.3,-.3),.11),.08); arm=smin(arm,ha,.16);
-  float skin=min(smin(t,arm,.22),smin(neck,t,.35));
-  // head, a little turned
-  vec3 g=p-vec3(0,17.75,-.2); g.xz=rot(.38)*g.xz; float hd=ell(g,vec3(.76,.98,.94)); hd=smin(hd,ell(g-vec3(0,-.45,-.35),vec3(.58,.62,.62)),.3); vec3 e=vec3(abs(g.x)-.78,g.y+.1,g.z-.02); hd=smin(hd,ell(e,vec3(.1,.27,.17)),.06); skin=smin(skin,hd,.22);
-  float hair=max(ell(g-vec3(0,.08,.03),vec3(.80,1.0,.985)),-(g.y+.18-.35*smoothstep(.1,-.6,g.z)-.0)); hair=max(hair,-(e.x+1.6)+.0)-.012*noise(g*26.);
-  // legs
-  vec3 k=vec3(1.18,5.1,-.02); float lg=rcone(q,vec3(.95,9.,.05),k,1.0,.6); lg=smin(lg,ell(q-vec3(1.12,7.2,.35),vec3(.75,1.7,.7)),.3); lg=smin(lg,rcone(q,k,vec3(1.28,1.,.1),.52,.31),.25); lg=smin(lg,ell(q-vec3(1.13,3.75,.36),vec3(.33,1.15,.5)),.16); lg=smin(lg,ell(q-vec3(1.45,3.85,.3),vec3(.3,1.05,.48)),.16);
-  float gl=ell(q-vec3(.8,9.25,.62),vec3(.92,1.05,.85)); 
-  skin=min(skin,lg); r=vec2(skin,SKIN);
-  // clothes: the body, a little thicker, with folds
-  float fold=.05*sin(p.y*2.6+p.x*1.7+3.*noise(p*vec3(.9,.5,.9)))+.09*(noise(p*vec3(1.1,.7,1.1)+3.)-.5);
-  float shirt=smin(smin(t,min(ar,1e3),.25),de,.25); shirt=smin(shirt,ell(q-vec3(0,10.6,.1),vec3(1.62,1.7,1.12)),.4)-.13+fold*.6; float hem=9.5+.08*sin(p.x*3.); shirt=max(shirt,hem-p.y); shirt=max(shirt,-(length(p-vec3(0,17.0,-.25))-.98)); float al=dot(q-A,normalize(E-A)); shirt=max(shirt,min(al-1.55,3.05-0.*q.x)*step(2.1,q.x)-1e3*step(q.x,2.1)); r=U(r,vec2(shirt*.85,CLOTH));
-  float sh=smin(smin(lg,gl,.4),ell(q-vec3(0,9.6,.05),vec3(1.7,1.2,1.15)),.4)-.2+fold; sh=smin(sh,rcone(q,vec3(1.,8.6,.1),vec3(1.2,6.2,.1),1.05,.98),.2); sh=max(sh,max(p.y-10.2,6.1-p.y)); r=U(r,vec2(sh*.85,SHORT));
-  
-  vec3 s=q-vec3(1.32,.42,-.42); s.xz=rot(.16)*s.xz; float so=smin(box(s,vec3(.48,.38,1.4),.3),cap(s,vec3(0,.2,.7),vec3(0,.75,.75),.42),.25); r=U(r,vec2(so,SHOE)); r=U(r,vec2(box(s+vec3(0,.34,0),vec3(.52,.1,1.46),.08),STEEL+0.)); if(r.y==STEEL) r.y=SHORT+20.;
-  r=U(r,vec2(max(rcone(q,k,vec3(1.28,1.,.1),.52,.33)-.05,p.y-2.1),BLACK));
-  // dumbbells in both hands
-  vec3 u=q-vec3(3.42,8.86,-.55); r=U(r,dumb(u.zyx,RED)); return r; }
 vec2 map(vec3 p){
   vec2 r=vec2(p.y,FLOOR); r=U(r,vec2(HX-abs(p.x),WALL)); r=U(r,vec2(p.z+HZ,WALL)); r=U(r,vec2(HY-p.y,CEIL));
-#ifdef MAN
-  r=U(r,man(p-MAN));
-#endif
   // ceiling: a honeycomb of light tubes, and red strips where the walls meet it
   vec3 w=vec3(p.x,p.z+26.,p.y-HY+1.1); vec2 h=hexes(w); h.x=max(h.x,max(abs(w.x)-17.,abs(w.y)-46.)); r=U(r,h);
   vec3 s=vec3(HX-abs(p.x)-.35,p.y-HY+6.,0); r=U(r,vec2(length(s.xy)-.16,GLOWR));
@@ -96,12 +57,8 @@ vec2 map(vec3 p){
 vec3 env(vec3 d){ return vec3(.002,.0023,.0028); }
 float bumpf(float id,vec3 p){ if(id==IRON) return noise(p*42.)*.7+noise(p*90.)*.3; if(id==FLOOR) return noise(p*26.)*.6+noise(p*60.)*.4; if(id==WALL) return fbm(p*3.); if(id==SKIN) return noise(p*30.)*.5+noise(p*60.)*.35; if(id==CLOTH||id==SHORT) return noise(p*vec3(26.,8.,26.)); if(id==HAIR) return noise(p*30.); if(id==ROPE) return noise(p*vec3(60.,60.,60.)); if(id==BLACK||id==RED||id==YEL||id==BLUE||id==GREEN) return noise(p*55.); return 0.; }
 M mat(float id,vec3 p){
-  if(id==SKIN){ float t=fbm(p*2.2),f=fbm(p*9.); vec3 c=mix(vec3(.27,.112,.058),vec3(.36,.165,.09),t*1.1)*(.9+.2*f); vec3 g=p-MANP-vec3(0,17.75,-.2); g.xz=rot(.38)*g.xz; float ear=smoothstep(.70,.78,abs(g.x))*step(abs(g.y+.1),.32)*step(abs(g.z-.02),.24); float hr=smoothstep(-.42,.12,g.y+.25*g.z*-1.+.12*(noise(p*22.)-.5))*(1.-ear)*step(16.8,p.y-MANP.y); c=mix(c,vec3(.011,.009,.008),hr*.96); return M(c,mix(.36+.18*f,.75,hr),0.,mix(.0014,.012,hr)); }
-  if(id==CLOTH){ vec3 q=p-MANP; float w=(q.z>.3)?smoothstep(.012,-.012,coach(q.xy-vec2(0,14.15))):0.; return M(mix(vec3(.016,.017,.019),vec3(.72),w),.78,0.,.002); }
   if(id==SHORT) return M(vec3(.03,.032,.036),.7,0.,.002);
   if(id==SHORT+20.) return M(vec3(.6),.6,0.,0.);
-  if(id==HAIR) return M(vec3(.012,.009,.007),.55,0.,.01);
-  if(id==SHOE) return M(vec3(.4,.02,.012),.5,0.,.002);
   if(id==CEIL) return M(vec3(.02),.9,0.,0.);
   if(id==STEEL) return M(vec3(.66,.67,.69),.17+.12*fbm(p*5.),1.,0.);
   if(id==BLACK) return M(vec3(.018,.019,.021),.4+.15*fbm(p*4.),0.,.003);

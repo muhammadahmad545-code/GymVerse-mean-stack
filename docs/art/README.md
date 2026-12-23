@@ -18,6 +18,6 @@ The arguments are scene, output file, width, height, samples, then camera positi
 | Barbell | kit | `#define S_BAR`, `#define HS 2.`, `#define WZ (-9.)` | `3.8,2.6,9.5;0.4,2.6,0;1.5;0.04;9` |
 | Kettlebells | kit | `#define S_BELLS`, `#define HS 1.7`, `#define WZ (-6.)` | `0.3,2.5,10.2;0.2,1.75,0;1.6;0.04;9.2` |
 | Dumbbell rack | kit | `#define S_RACK`, `#define HS 1.7`, `#define WZ (-9.)` | `-5,3.8,9.5;0.5,3.1,0;1.5;0.04;9.5` |
-| Gym hall | hall | `#define HS 5.6`, `#define MAN vec3(5.5,0,-9.)`, `#define MANP vec3(5.5,0,-9.)`, `#define CEILE vec3(5.2,5.1,5.)`, `#define KEYL vec3(16,17.5,20)`, `#define KEYR vec3(34,8,4.5)` | `9,7,34;0,16,-20;.95;0;40` |
+| Gym hall | hall | `#define HS 5.6`, `#define CEILE vec3(5.2,5.1,5.)`, `#define KEYL vec3(16,17.5,20)`, `#define KEYR vec3(34,8,4.5)` | `9,7,34;0,16,-20;.95;0;40` |
 
 The two "lights off" pictures are the same scenes with the ceiling lights turned down.

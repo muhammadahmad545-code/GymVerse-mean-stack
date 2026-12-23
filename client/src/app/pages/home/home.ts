@@ -73,9 +73,13 @@ import { LiftStory } from './lift-story';
     <!-- Coaches: a wall of names that widen as you reach for them -->
     <section class="bg-rubber overflow-hidden" aria-labelledby="coaches-title">
       <div class="page py-20 sm:py-28">
-        <div class="flex flex-wrap items-end justify-between gap-6">
-          <h2 id="coaches-title" class="text-lg font-semibold text-ink-300 sm:text-xl">Our top-rated coaches</h2>
-          <a routerLink="/trainers" class="btn-light">Meet all trainers</a>
+        <div class="grid items-center gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-12">
+          <div>
+            <h2 id="coaches-title" class="display text-4xl text-white sm:text-6xl">Our top-rated coaches</h2>
+            <p class="mt-5 max-w-md text-lg text-ink-300">Every coach is approved by the gym. Pick one, follow their programs and send them a message.</p>
+            <a routerLink="/trainers" class="btn-light mt-7">Meet all trainers</a>
+          </div>
+          <app-shot class="aspect-[3/2] w-full rounded-2xl" name="coach" sizes="(min-width: 1024px) 60vw, 100vw" />
         </div>
         @if (stats.loading()) {
           <div class="mt-10 space-y-6">

@@ -58,11 +58,11 @@ The numbers, programs and names come from the seed data in `server/scripts/seed-
 
 The site looks like a hard gym with the lights down: black rubber, steel and competition red. Plate colours still mean something, each one stands for a kind of training: red for strength, blue for endurance, yellow for weight loss, green for mobility.
 
-The gym pictures (`gym-*.webp`: the lit floor, gym hall, coach, dumbbell rack, barbell and kettlebells), the bodybuilder drawings (`ink-*.svg`) and the logo are this project's own. They were modelled as 3D scenes and rendered for the site, so there is no photo licence to follow. The scenes are in `docs/art`. On the first screen the gym lights flicker on, and sparks and chalk drift through the dark sections (`shared/scenery.ts`). Everything holds still for people who ask their device for less motion.
+The gym and equipment pictures (the lit floor, gym hall, dumbbell rack, barbell and kettlebells) are this project's own, modelled as 3D scenes in `docs/art` and rendered for the site. The logo is this project's own too. The pictures of people are free photos: the two bodybuilder pictures from [Pexels](https://www.pexels.com/license/) (1547248 and 2092479) and the coach from [Unsplash](https://unsplash.com/license) (wSUlQl8HPYc, by maxhome fitness). On the first screen the gym lights flicker on, and sparks and chalk drift through the dark sections (`shared/scenery.ts`). Everything holds still for people who ask their device for less motion.
 
 Below it stands a barbell modelled in code with Three.js, at real size. As you scroll, a plate slides on for each step of joining (70, 110, 140 kg, counted with a 20 kg bar), then the bar is lifted. The plates turn when you move the mouse or scroll.
 
-The same equipment carries the rest of the site: a dumbbell rack above the footer, whiteboards for workouts, a cable machine weight stack for program progress, and a membership card with your plan's plates on the bar.
+The same equipment carries the rest of the site: whiteboards for workouts, a cable machine weight stack for program progress, and a membership card with your plan's plates on the bar.
 
 - The 3D code loads separately, after the page is already readable.
 - It stops drawing when it is off screen or nothing moves, and lowers its resolution on slow devices.
@@ -147,4 +147,4 @@ Not online yet. It will be hosted on free plans only (MongoDB Atlas M0 for the d
 
 The background photo `hero.jpg` in `client/src/assets/images` came with the first version of the project; replace it with one of the gym's own photos before going live.
 
-The photo gallery starts empty on purpose: there are no stock photos in the project. Trainers and admins upload the gym's own photos from the trainer studio (`/studio/gallery`), and an admin approves them before they appear.
+The photo gallery starts empty on purpose: it holds no stock photos. Trainers and admins upload the gym's own photos from the trainer studio (`/studio/gallery`), and an admin approves them before they appear.

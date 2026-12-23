@@ -7,14 +7,14 @@ import { Icon } from '../../shared/icon';
 import { Reveal } from '../../shared/motion';
 import { LoadedBar, Plate, plateColor } from '../../shared/plate';
 import { OpenNow } from '../../shared/open-now';
-import { Ink, Shot, ShotName, Sparks } from '../../shared/scenery';
+import { Shot, ShotName, Sparks } from '../../shared/scenery';
 import { ErrorBox, LabelPipe, Loader, MoneyPipe, SkeletonGrid, Stars } from '../../shared/ui';
 import { FlexHero } from './flex-hero';
 import { LiftStory } from './lift-story';
 
 @Component({
   selector: 'app-home-page',
-  imports: [FlexHero, LiftStory, Ink, OpenNow, Reveal, Shot, Sparks, RouterLink, Icon, Plate, LoadedBar, Stars, SkeletonGrid, ErrorBox, LabelPipe, MoneyPipe],
+  imports: [FlexHero, LiftStory, OpenNow, Reveal, Shot, Sparks, RouterLink, Icon, Plate, LoadedBar, Stars, SkeletonGrid, ErrorBox, LabelPipe, MoneyPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-flex-hero [stats]="stats.data()" />
@@ -25,11 +25,7 @@ import { LiftStory } from './lift-story';
       <div class="goals">
         @for (g of goals; track g.category) {
           <a class="goal" [class]="'goal-' + g.sparks" routerLink="/programs" [queryParams]="{ category: g.category }">
-            @if (g.shot) {
-              <app-shot [name]="g.shot" [at]="g.at ?? '50% 50%'" sizes="(min-width: 768px) max(36vw, 76vh), 104vw" />
-            } @else {
-              <app-ink name="pose" />
-            }
+            <app-shot [name]="g.shot" [at]="g.at" [sizes]="g.sizes ?? '(min-width: 768px) max(36vw, 76vh), 104vw'" />
             <app-sparks [kind]="g.sparks" [amount]="10" />
             <span class="goal-words block w-full p-6 sm:p-8">
               <span class="display block text-5xl lg:text-6xl">{{ g.title }}</span>
@@ -207,9 +203,9 @@ export class HomePage implements OnInit {
   readonly stats = new Loader(() => this.api.get<PublicStats>('/stats'));
   readonly plans = new Loader(() => this.api.get<MembershipPlan[]>('/memberships'));
   readonly color = plateColor;
-  readonly goals: { title: string; text: string; category: string; shot?: ShotName; at?: string; sparks: 'fire' | 'gold' | 'parrot' }[] = [
+  readonly goals: { title: string; text: string; category: string; shot: ShotName; at: string; sizes?: string; sparks: 'fire' | 'gold' | 'parrot' }[] = [
     { title: 'Strength', text: 'Lift heavier, week by week', category: 'strength', shot: 'bar', at: '50% 45%', sparks: 'fire' },
-    { title: 'Muscle', text: 'Add size where you want it', category: 'muscle-gain', sparks: 'gold' },
+    { title: 'Muscle', text: 'Add size where you want it', category: 'muscle-gain', shot: 'front', at: '60% 30%', sizes: '(min-width: 768px) max(36vw, 130vh), max(110vw, 43rem)', sparks: 'gold' },
     { title: 'Lean', text: 'Drop fat, keep the muscle', category: 'weight-loss', shot: 'bells', at: '50% 55%', sparks: 'parrot' },
   ];
 

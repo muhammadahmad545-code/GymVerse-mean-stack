@@ -1,4 +1,4 @@
-import { Spotlight } from '../../shared/fx';
+import { Slide, Spotlight } from '../../shared/fx';
 import { Flow } from '../../shared/flow';
 import { ChangeDetectionStrategy, Component, OnInit, computed, effect, inject, signal, untracked } from '@angular/core';
 import { DatePipe } from '@angular/common';
@@ -18,7 +18,7 @@ type Mine = Membership & { rewardDays: number };
 
 @Component({
   selector: 'app-memberships-page',
-  imports: [Spotlight, Flow, RouterLink, DatePipe, LoadedBar, ...UI, RadioKeys],
+  imports: [Slide, Spotlight, Flow, RouterLink, DatePipe, LoadedBar, ...UI, RadioKeys],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-page-head shot="cable" at="50% 22%" title="Join the gym" text="Choose a plan and join online in a minute. You pay at the front desk on your first visit, so no card details are taken here." />
@@ -60,7 +60,7 @@ type Mine = Membership & { rewardDays: number };
 
       <!-- Billing toggle -->
       <div class="flex flex-col items-center gap-2">
-        <div class="switch" appRadioKeys role="radiogroup" aria-label="Billing period">
+        <div appSlide class="switch" appRadioKeys role="radiogroup" aria-label="Billing period">
           @for (b of billings; track b) {
             <button
               type="button"

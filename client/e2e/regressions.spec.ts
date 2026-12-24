@@ -20,3 +20,10 @@ test('changes made only with buttons are not lost without asking', async ({ page
   await dialog.getByRole('button', { name: 'Keep it' }).click();
   await expect(page).toHaveURL(/\/studio\/programs\/[0-9a-f]{24}$/);
 });
+
+test('nothing decorative lies over the map button on a wide screen', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 980 });
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Find us on the map' }).click({ timeout: 10_000 });
+  await expect(page).toHaveURL(/\/contact$/);
+});

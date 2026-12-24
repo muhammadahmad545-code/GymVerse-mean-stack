@@ -500,7 +500,7 @@ app-shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-f
 }
 
 /* The gym hall. Its ceiling lights catch when the section scrolls into view, then a glow travels along them. */
-.hall { position: relative; isolation: isolate; overflow: hidden; min-height: min(56rem, 92svh); }
+.hall { position: relative; isolation: isolate; overflow: hidden; min-height: min(56rem, 92svh); -webkit-mask-image: linear-gradient(transparent, #000 13rem); mask-image: linear-gradient(transparent, #000 13rem); }
 .hall.reveal { opacity: 1; transform: none; transition: none; }
 .hall > app-shot { position: absolute; inset: 0; z-index: -3; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
 .hall > app-shot { background: none; }
@@ -665,6 +665,8 @@ main { overflow-x: clip; }
 .reel-bar i { display: block; height: 100%; background: #c6fa28; transform: scaleX(0); transform-origin: 0 50%; }
 
 /* ---------- Coaches: split screen ---------- */
+/* Its foot darkens to the page colour, so the hall below grows out of it with no seam. */
+.coaches { background-image: linear-gradient(transparent calc(100% - 6rem), rgb(var(--bg-50))); }
 .coaches-stage { display: none; }
 .coaches-list { max-width: 84rem; margin-inline: auto; padding: 5rem 1rem; }
 .coach-row { position: relative; display: flex; align-items: center; gap: 1.1rem; padding-block: 1.25rem; }
@@ -687,13 +689,13 @@ main { overflow-x: clip; }
 }
 @media (min-width: 640px) { .coaches-list { padding-inline: 1.5rem; } .coach-thumb { width: 7rem; height: 8.5rem; } }
 @media (min-width: 1024px) {
-  .coaches { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr); overflow: visible !important; }
+  .coaches { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr); overflow: visible !important; padding-bottom: 7rem; }
   .coaches-stage { display: block; position: sticky; top: 4rem; height: calc(100svh - 4rem); overflow: hidden; }
   /* The new picture fades in over the old one, which stays whole underneath until it is covered. */
   .coach-frame { position: absolute !important; inset: 0; z-index: 1; opacity: 0; transition: opacity 0s linear 0.45s; }
   .coach-frame.is-on { z-index: 2; opacity: 1; transition: opacity 0.45s ease; }
   app-shot.coach-frame.is-on { z-index: 0; transition: none; }
-  .coach-frame img { object-position: 50% 30%; }
+  .coach-frame img { object-position: 50% 30%; -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
   app-shot.coach-frame img { object-position: 60% 40%; filter: none; }
   .coach-tag { position: absolute; left: 1.5rem; bottom: 1.5rem; border-radius: 999px; background: #c6fa28; padding: 0.35rem 1rem; color: #0a0b09; }
   .coaches-list { padding: 7rem 2.5rem 7rem 3.5rem; margin: 0; }
@@ -702,14 +704,14 @@ main { overflow-x: clip; }
 
 /* ---------- Member quotes ---------- */
 .quotes { position: relative; isolation: isolate; display: grid; gap: 2.5rem; padding-block: 6rem; }
-.quote-mark { position: absolute; z-index: -1; right: 4%; top: 2rem; font-size: clamp(14rem, 34vw, 32rem); line-height: 1; color: rgb(198 250 40 / 0.13); }
+.quote-mark { position: absolute; z-index: -1; pointer-events: none; right: 4%; top: 2rem; font-size: clamp(14rem, 34vw, 32rem); line-height: 1; color: rgb(198 250 40 / 0.13); }
 .quote-body blockquote { line-height: 0.96; }
 .quote-in { animation: quote-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) both; }
 @keyframes quote-in { from { opacity: 0; transform: translateY(30px); clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 -20% 0); } }
 @media (min-width: 1024px) { .quotes { grid-template-columns: minmax(0, 1fr) minmax(0, 2.3fr); gap: 4rem; padding-block: 10rem; } }
 
 /* ---------- Membership prices ---------- */
-.plans-ghost { position: absolute; z-index: -1; right: -2vw; top: 2rem; font-size: 19vw; line-height: 1; opacity: 0.12; white-space: nowrap; }
+.plans-ghost { position: absolute; z-index: -1; pointer-events: none; right: -2vw; top: 2rem; font-size: 19vw; line-height: 1; opacity: 0.12; white-space: nowrap; }
 .pricing { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); }
 .price { display: flex; flex-direction: column; border-radius: 1.25rem; border: 1px solid rgb(255 255 255 / 0.12); background: rgb(255 255 255 / 0.03); padding: 1.75rem; color: #fff; transition: border-color 0.35s, translate 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
 .price h2, .price h3 { color: inherit; }
@@ -786,9 +788,10 @@ main { overflow-x: clip; }
 .tabs > .slide-mark { box-shadow: inset 0 -2px var(--volt); background: rgb(198 250 40 / 0.08); border-radius: 0.5rem 0.5rem 0 0; }
 .tabs.slides .tab.active { border-color: transparent; }
 .switch { display: inline-flex; border-radius: var(--radius-pill); border: 1px solid rgb(var(--line-300)); background: rgb(var(--surface)); padding: 0.3rem; }
-.switch > button { border-radius: var(--radius-pill); padding: 0.5rem 1.25rem; font-size: 0.875rem; font-weight: 700; color: #fff; transition: color var(--dur-fast), background-color var(--dur-fast); }
-.switch > button:hover { background: #e3ff85; color: var(--on-volt); }
-.switch > button[aria-checked='true'] { background: var(--volt); color: var(--on-volt); }
+.switch > button { border-radius: var(--radius-pill); padding: 0.5rem 1.25rem; font-size: 0.875rem; font-weight: 700; color: #fff; transition: color var(--dur-med); }
+/* The words are dark only while the lime marker is behind them. */
+.switch > button[data-under] { color: var(--on-volt); }
+.switch > .slide-mark { border-radius: var(--radius-pill); background: var(--volt); }
 
 /* ---------- Headlines that come up word by word ---------- */
 .words .word { display: inline-block; overflow: hidden; vertical-align: top; padding: 0.04em 0.04em 0.1em; margin: -0.04em -0.04em -0.1em; }

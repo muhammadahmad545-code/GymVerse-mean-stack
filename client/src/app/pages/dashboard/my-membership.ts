@@ -14,10 +14,11 @@ import { ErrorBox, Loader, MoneyPipe, SkeletonGrid, Spinner } from '../../shared
 import { MyMembership, planOf } from './overview';
 import { Dialog } from '../../shared/dialog';
 import { RadioKeys } from '../../shared/radio-keys';
+import { Slide } from '../../shared/fx';
 
 @Component({
   selector: 'app-my-membership-page',
-  imports: [Flow, RouterLink, DatePipe, Icon, Logo, LoadedBar, Shot, ErrorBox, SkeletonGrid, Spinner, MoneyPipe, RadioKeys],
+  imports: [Slide, Flow, RouterLink, DatePipe, Icon, Logo, LoadedBar, Shot, ErrorBox, SkeletonGrid, Spinner, MoneyPipe, RadioKeys],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (mine.loading()) {
@@ -85,7 +86,7 @@ import { RadioKeys } from '../../shared/radio-keys';
                 <p class="mt-2 text-sm font-medium text-brand-700"><app-icon name="gift" [size]="14" /> Your {{ m.rewardDays }} free days from referrals are added to your first period.</p>
               }
             </div>
-            <div class="switch" appRadioKeys role="radiogroup" aria-label="Billing">
+            <div appSlide class="switch" appRadioKeys role="radiogroup" aria-label="Billing">
               @for (b of billings; track b.value) {
                 <button type="button" role="radio" [attr.aria-checked]="billing() === b.value" (click)="billing.set(b.value)">
                   {{ b.label }}

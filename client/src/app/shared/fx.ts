@@ -84,7 +84,7 @@ export class Words {
 
 /**
  * One marker that glides between the items of a menu or tab row: it follows the mouse and the keyboard,
- * and otherwise rests on the chosen item (.is-on, .active or aria-checked).
+ * and otherwise rests on the chosen item (.is-on, .active or aria-checked). The item under it carries data-under.
  */
 @Directive({ selector: '[appSlide]', host: { class: 'slides' } })
 export class Slide {
@@ -99,9 +99,13 @@ export class Slide {
         mark.setAttribute('aria-hidden', 'true');
         el.prepend(mark);
         let pointed: HTMLElement | null = null;
+        let under: HTMLElement | null = null;
         const item = (t: EventTarget | null) => (t as HTMLElement | null)?.closest<HTMLElement>('a, button') ?? null;
         const place = () => {
           const to = pointed ?? el.querySelector<HTMLElement>('.is-on, .active, [aria-checked="true"]');
+          under?.removeAttribute('data-under');
+          under = to;
+          to?.setAttribute('data-under', '');
           mark.style.opacity = to ? '1' : '0';
           if (!to) return;
           mark.style.width = `${to.offsetWidth}px`;

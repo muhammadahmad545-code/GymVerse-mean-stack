@@ -120,7 +120,7 @@ let nextKey = 1;
             <div>
               <label class="label" for="price">Price (PKR)</label>
               <input id="price" name="price" type="number" min="0" max="1000000" class="input" [class.invalid]="errors()['price']" [(ngModel)]="f.price" />
-              @if (errors()['price']) { <p class="field-error">{{ errors()['price'] }}</p> } @else { <p class="hint">0 makes it free. Members pay you or the gym in person.</p> }
+              @if (errors()['price']) { <p class="field-error">{{ errors()['price'] }}</p> } @else { <p class="hint">0 makes it free. With a price, it stays locked until the member pays at the front desk.</p> }
             </div>
           </section>
         </div>

@@ -9,10 +9,12 @@ const env = require('../config/env');
 const User = require('../models/User');
 const Payment = require('../models/Payment');
 const MembershipPlan = require('../models/MembershipPlan');
+const ProgramRequest = require('../models/ProgramRequest');
 const { protect, allow, isDemo, hideContact } = require('../middlewares/auth');
 const { validate } = require('../middlewares/validate');
 const { sendEmail, layout } = require('../services/email');
 const { DAY, running, view, recordPayment, voidPayment, end } = require('../services/membership');
+const { gymCurrency, openRequests, recordProgramPayment, voidProgramPayment } = require('../services/programs');
 const { handle, paging, pageMeta, searchRegex, notFound, badRequest, isId } = require('../utils/http');
 
 const router = express.Router();
@@ -64,15 +66,16 @@ router.get(
   '/summary',
   handle(async (req, res) => {
     const by = filters(new Date());
-    const [waiting, active, ending, ended, received, plan] = await Promise.all([
+    const [waiting, programs, active, ending, ended, received, currency] = await Promise.all([
       User.countDocuments(by.waiting),
+      openRequests().then((open) => ProgramRequest.countDocuments(open)),
       User.countDocuments(by.active),
       User.countDocuments(by.ending),
       User.countDocuments(by.ended),
       Payment.receivedThisMonth(),
-      MembershipPlan.findOne().select('currency').lean(),
+      gymCurrency(),
     ]);
-    res.json({ success: true, data: { waiting, active, ending, ended, received, currency: plan?.currency || 'PKR' } });
+    res.json({ success: true, data: { waiting: waiting + programs, active, ending, ended, received, currency } });
   }),
 );
 
@@ -146,6 +149,44 @@ router.post(
   }),
 );
 
+/** Programs members asked for and still have to pay, oldest first. */
+router.get(
+  '/programs',
+  handle(async (req, res) => {
+    const requests = await ProgramRequest.find(await openRequests())
+      .sort({ createdAt: 1 })
+      .limit(100)
+      .populate('user', 'name email phone')
+      .populate('program', 'title price')
+      .lean();
+    const data = requests
+      .filter((r) => r.user)
+      .map((r) => ({ _id: r._id, createdAt: r.createdAt, program: r.program, user: hideContact(req, { ...r.user, phone: r.user.phone || '' }) }));
+    res.json({ success: true, data });
+  }),
+);
+
+router.post(
+  '/programs/:id/payments',
+  body('amount').isInt({ min: 0, max: 10000000 }).toInt().withMessage('Enter the amount in whole numbers.'),
+  body('method').isIn(Payment.METHODS).withMessage('Choose how they paid.'),
+  body('note').optional({ values: 'falsy' }).isString().trim().isLength({ max: 200 }),
+  validate,
+  handle(async (req, res) => {
+    if (!isId(req.params.id)) throw notFound('Request');
+    await recordProgramPayment({ ...req.valid, requestId: req.params.id, admin: req.user });
+    res.status(201).json({ success: true });
+  }),
+);
+
+router.delete(
+  '/programs/:id',
+  handle(async (req, res) => {
+    if (!isId(req.params.id) || !(await ProgramRequest.findByIdAndDelete(req.params.id))) throw notFound('Request');
+    res.json({ success: true });
+  }),
+);
+
 router.get(
   '/payments',
   handle(async (req, res) => {
@@ -154,14 +195,14 @@ router.get(
       Payment.find().sort({ createdAt: -1, _id: -1 }).skip(p.skip).limit(p.limit).populate('recordedBy', 'name').lean(),
       Payment.countDocuments(),
     ]);
-    // Only the newest payment of each member can be undone.
+    // Only the newest membership payment of each member can be undone; a program payment always can.
     const latest = await Payment.aggregate([
-      { $match: { user: { $in: items.map((i) => i.user) }, voidedAt: null } },
+      { $match: { user: { $in: items.map((i) => i.user) }, kind: { $ne: 'program' }, voidedAt: null } },
       { $sort: { createdAt: -1, _id: -1 } },
       { $group: { _id: '$user', id: { $first: '$_id' } } },
     ]);
     const voidable = new Set(latest.map((l) => String(l.id)));
-    res.json({ success: true, data: items.map((i) => ({ ...i, voidable: voidable.has(String(i._id)) })), meta: pageMeta(total, p) });
+    res.json({ success: true, data: items.map((i) => ({ ...i, voidable: i.kind === 'program' ? !i.voidedAt : voidable.has(String(i._id)) })), meta: pageMeta(total, p) });
   }),
 );
 
@@ -169,7 +210,8 @@ router.post(
   '/payments/:id/void',
   handle(async (req, res) => {
     if (!isId(req.params.id)) throw notFound('Payment');
-    await voidPayment(req.params.id);
+    const isProgram = await Payment.exists({ _id: req.params.id, kind: 'program' });
+    await (isProgram ? voidProgramPayment : voidPayment)(req.params.id);
     res.json({ success: true });
   }),
 );

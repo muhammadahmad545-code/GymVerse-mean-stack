@@ -3,15 +3,18 @@
  * enrolling, ticking off sessions and reviews.
  */
 const express = require('express');
+const rateLimit = require('express-rate-limit');
 const { body } = require('express-validator');
+const env = require('../config/env');
 const Program = require('../models/Program');
 const Trainer = require('../models/Trainer');
 const Enrollment = require('../models/Enrollment');
+const ProgramRequest = require('../models/ProgramRequest');
 const User = require('../models/User');
 const { protect, optionalAuth, allow, keepPublic } = require('../middlewares/auth');
 const { validate } = require('../middlewares/validate');
 const { addReviewRoutes } = require('../services/reviews');
-const { notify } = require('../services/notify');
+const { paidFor, openRequests, enroll, requestProgram } = require('../services/programs');
 const { handle, paging, pageMeta, searchRegex, pickSort, notFound, badRequest, forbidden, isId, ownImage } = require('../utils/http');
 
 const router = express.Router();
@@ -42,6 +45,16 @@ const programRules = (optional) => {
     body('sessions.*._id').optional().custom(isId),
   ];
 };
+
+// Asking for a paid program sends an email, so one account cannot do it over and over.
+const enrollLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: env.isTest ? 1000 : 30,
+  keyGenerator: (req) => String(req.user._id),
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, message: 'You have asked for many programs. Please try again in an hour.' },
+});
 
 /** Sessions must fit inside the program's length. */
 function checkSessions(program) {
@@ -128,6 +141,19 @@ router.get(
   }),
 );
 
+/** Programs the member asked for and still has to pay for. */
+router.get(
+  '/waiting',
+  protect,
+  handle(async (req, res) => {
+    const requests = await ProgramRequest.find({ user: req.user._id, ...(await openRequests()) })
+      .sort({ createdAt: -1 })
+      .populate('program', 'title price')
+      .lean();
+    res.json({ success: true, data: requests.map((r) => ({ _id: r._id, createdAt: r.createdAt, program: r.program })) });
+  }),
+);
+
 router.get(
   '/:id',
   optionalAuth,
@@ -142,7 +168,13 @@ router.get(
     }
     if (program.status !== 'published' && !isOwner && req.user?.role !== 'admin') throw notFound('Program');
     const enrollment = req.user ? await Enrollment.findOne({ user: req.user._id, program: program._id }).lean() : null;
-    res.json({ success: true, data: { ...program, isOwner, enrollment } });
+    // Without paying, a priced program shows its outline but not what to do in each session.
+    const priced = program.price > 0;
+    const paid = Boolean(priced && req.user && (await paidFor(req.user._id, program._id)));
+    const locked = priced && !enrollment && !paid && !isOwner && req.user?.role !== 'admin';
+    const requested = Boolean(priced && !enrollment && !paid && req.user && (await ProgramRequest.exists({ user: req.user._id, program: program._id })));
+    const sessions = locked ? program.sessions.map(({ focus, ...session }) => session) : program.sessions;
+    res.json({ success: true, data: { ...program, sessions, isOwner, enrollment, locked, requested, paid } });
   }),
 );
 
@@ -206,6 +238,7 @@ router.delete(
     keepPublic(req, program);
     await Promise.all([
       Enrollment.deleteMany({ program: program._id }),
+      ProgramRequest.deleteMany({ program: program._id }),
       require('../models/Review').deleteMany({ targetType: 'Program', target: program._id }),
       User.updateMany({}, { $pull: { favoritePrograms: program._id } }),
     ]);
@@ -214,29 +247,39 @@ router.delete(
   }),
 );
 
+/** Starts a free program. For a priced one that is not paid yet, it writes down the request instead. */
 router.post(
   '/:id/enroll',
   protect,
+  enrollLimiter,
   handle(async (req, res) => {
     if (!isId(req.params.id)) throw notFound('Program');
     const program = await Program.findOne({ _id: req.params.id, status: 'published' }).populate('trainer', 'user');
     if (!program) throw notFound('Program');
     if (String(program.trainer.user) === String(req.user._id)) throw badRequest('You cannot enroll in your own program.');
-    const existing = await Enrollment.findOne({ user: req.user._id, program: program._id });
+    const key = { user: req.user._id, program: program._id };
+    const existing = await Enrollment.findOne(key);
     if (existing) return res.json({ success: true, data: existing });
-    const enrollment = await Enrollment.create({ user: req.user._id, program: program._id });
-    await Program.updateOne({ _id: program._id }, { $inc: { enrolledCount: 1 } });
-    await notify(program.trainer.user, 'New student', `${req.user.name} started "${program.title}".`, '/studio');
+    if (program.price > 0 && !(await paidFor(req.user._id, program._id))) {
+      await requestProgram(req.user, program);
+      return res.status(202).json({ success: true, data: { pending: true } });
+    }
+    const { enrollment } = await enroll(req.user, program);
+    await ProgramRequest.deleteOne(key);
     res.status(201).json({ success: true, data: enrollment });
   }),
 );
 
+/** Leaves a program, or takes back a request that is not paid yet. */
 router.delete(
   '/:id/enroll',
   protect,
   handle(async (req, res) => {
-    const removed = await Enrollment.findOneAndDelete({ user: req.user._id, program: req.params.id });
+    if (!isId(req.params.id)) throw notFound('Program');
+    const key = { user: req.user._id, program: req.params.id };
+    const removed = await Enrollment.findOneAndDelete(key);
     if (removed) await Program.updateOne({ _id: req.params.id, enrolledCount: { $gt: 0 } }, { $inc: { enrolledCount: -1 } });
+    await ProgramRequest.deleteOne(key);
     res.json({ success: true });
   }),
 );

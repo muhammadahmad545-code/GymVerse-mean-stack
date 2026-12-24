@@ -9,6 +9,8 @@ const User = require('../models/User');
 const Trainer = require('../models/Trainer');
 const Program = require('../models/Program');
 const Enrollment = require('../models/Enrollment');
+const ProgramRequest = require('../models/ProgramRequest');
+const { openRequests } = require('../services/programs');
 const Review = require('../models/Review');
 const Message = require('../models/Message');
 const Post = require('../models/Post');
@@ -48,7 +50,7 @@ async function signupsByMonth() {
 router.get(
   '/overview',
   handle(async (req, res) => {
-    const [members, trainers, admins, pendingTrainers, programs, publishedPrograms, enrollments, newMessages, pendingPosts, pendingPhotos, subscribers, plans, activeByPlan, recentUsers, waitingPayments, received] =
+    const [members, trainers, admins, pendingTrainers, programs, publishedPrograms, enrollments, newMessages, pendingPosts, pendingPhotos, subscribers, plans, activeByPlan, recentUsers, waitingMembers, received, waitingPrograms] =
       await Promise.all([
         User.countDocuments({ role: 'member' }),
         User.countDocuments({ role: 'trainer' }),
@@ -66,6 +68,7 @@ router.get(
         User.find().sort({ createdAt: -1 }).limit(6).select('name email role createdAt').lean(),
         User.countDocuments({ $or: [{ 'membership.status': 'pending' }, { 'membership.next.plan': { $ne: null } }] }),
         Payment.receivedThisMonth(),
+        openRequests().then((open) => ProgramRequest.countDocuments(open)),
       ]);
 
     // Expected income per month from memberships that are running now (yearly plans counted as 1/12).
@@ -84,7 +87,7 @@ router.get(
     res.json({
       success: true,
       data: {
-        counts: { members, trainers, admins, pendingTrainers, programs, publishedPrograms, enrollments, newMessages, pendingPosts, pendingPhotos, subscribers, activeMemberships, waitingPayments },
+        counts: { members, trainers, admins, pendingTrainers, programs, publishedPrograms, enrollments, newMessages, pendingPosts, pendingPhotos, subscribers, activeMemberships, waitingPayments: waitingMembers + waitingPrograms },
         receivedThisMonth: received,
         monthlyIncome: Math.round(monthlyIncome),
         currency: plans[0]?.currency || 'PKR',
@@ -152,6 +155,7 @@ router.delete(
       const programIds = (await Program.find({ trainer: trainer._id }).select('_id').lean()).map((p) => p._id);
       await Promise.all([
         Enrollment.deleteMany({ program: { $in: programIds } }),
+        ProgramRequest.deleteMany({ program: { $in: programIds } }),
         Review.deleteMany({ $or: [{ targetType: 'Program', target: { $in: programIds } }, { targetType: 'Trainer', target: trainer._id }] }),
         Program.deleteMany({ trainer: trainer._id }),
         ExercisePlan.deleteMany({ trainer: trainer._id }),
@@ -171,6 +175,7 @@ router.delete(
     ]);
     await Promise.all([
       Enrollment.deleteMany({ user: user._id }),
+      ProgramRequest.deleteMany({ user: user._id }),
       Review.deleteMany({ user: user._id }),
       Notification.deleteMany({ user: user._id }),
       Referral.deleteMany({ $or: [{ referrer: user._id }, { referred: user._id }] }),

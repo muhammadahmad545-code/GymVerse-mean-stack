@@ -4,21 +4,29 @@ const mongoose = require('mongoose');
  * Money the gym took at the front desk, written down by an admin. Records are never removed, so the
  * income history stays true; a mistake is "voided", which also puts the membership back as it was.
  */
+/** A membership payment covers a stretch of time; a program payment opens one program for good. */
+function forMembership() {
+  return this.kind !== 'program';
+}
+
 const paymentSchema = new mongoose.Schema(
   {
+    kind: { type: String, enum: ['membership', 'program'], default: 'membership' },
     user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
     // Kept here too, so the books still make sense after an account is deleted.
     memberName: { type: String, required: true },
-    plan: { type: mongoose.Schema.Types.ObjectId, ref: 'MembershipPlan', required: true },
+    plan: { type: mongoose.Schema.Types.ObjectId, ref: 'MembershipPlan', required: forMembership },
+    program: { type: mongoose.Schema.Types.ObjectId, ref: 'Program' },
+    // What was paid for: the plan's name, or the program's title.
     planName: { type: String, required: true },
-    billing: { type: String, enum: ['monthly', 'yearly'], required: true },
+    billing: { type: String, enum: ['monthly', 'yearly'], required: forMembership },
     amount: { type: Number, required: true, min: 0 },
     currency: { type: String, required: true },
     method: { type: String, enum: ['cash', 'card', 'bank', 'other'], required: true },
     note: { type: String, trim: true, maxlength: 200 },
-    // The time this payment covers.
-    from: { type: Date, required: true },
-    until: { type: Date, required: true },
+    // The time a membership payment covers.
+    from: { type: Date, required: forMembership },
+    until: { type: Date, required: forMembership },
     freeDays: { type: Number, default: 0 },
     // The member's membership just before this payment, restored if it is voided.
     before: { type: mongoose.Schema.Types.Mixed, select: false },

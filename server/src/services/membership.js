@@ -81,11 +81,11 @@ async function recordPayment({ user, plan, billing, amount, method, note, until,
   return payment;
 }
 
-/** Undoes the newest payment of a member. */
+/** Undoes the newest membership payment of a member. */
 async function voidPayment(id) {
   const payment = await Payment.findById(id).select('+before');
-  if (!payment || payment.voidedAt) throw badRequest('This payment cannot be voided.');
-  const latest = await Payment.findOne({ user: payment.user, voidedAt: null }).sort({ createdAt: -1, _id: -1 }).select('_id');
+  if (!payment || payment.kind === 'program' || payment.voidedAt) throw badRequest('This payment cannot be voided.');
+  const latest = await Payment.findOne({ user: payment.user, kind: { $ne: 'program' }, voidedAt: null }).sort({ createdAt: -1, _id: -1 }).select('_id');
   if (String(latest._id) !== String(payment._id)) throw badRequest('Void the newer payment of this member first.');
   // Claim it first, so two clicks cannot give the free days back twice.
   const claimed = await Payment.updateOne({ _id: payment._id, voidedAt: null }, { voidedAt: new Date() });

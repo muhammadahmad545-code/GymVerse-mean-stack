@@ -27,6 +27,14 @@ interface Row extends Payment {
   voidable: boolean;
 }
 
+/** A member who asked for a program with a price. */
+interface ProgramRequest {
+  _id: string;
+  createdAt: string;
+  user: { _id: string; name: string; email: string; phone: string };
+  program: { _id: string; title: string; price: number };
+}
+
 interface Summary {
   waiting: number;
   active: number;
@@ -153,6 +161,38 @@ const tomorrow = () => new Date(Date.now() + 86_400_000).toISOString().slice(0, 
       </form>
     }
 
+    @if (payingFor(); as r) {
+      <form #formEl class="card-pad mb-6" (ngSubmit)="recordProgram(r)" novalidate aria-labelledby="program-pay-title">
+        <h2 id="program-pay-title" class="text-lg font-semibold">Record a payment from {{ r.user.name }}</h2>
+        <p class="mt-1 text-sm text-ink-600">For the program "{{ r.program.title }}". It opens for them once you save this.</p>
+        <div class="mt-5 grid gap-5 sm:grid-cols-3">
+          <div>
+            <label for="program-amount" class="label">Amount received ({{ currency() }})</label>
+            <input id="program-amount" name="amount" type="number" min="0" max="10000000" step="1" inputmode="numeric" class="input" [class.invalid]="errors()['amount']" [(ngModel)]="payment.amount" />
+            @if (errors()['amount']) { <p class="field-error">{{ errors()['amount'] }}</p> }
+          </div>
+          <div>
+            <label for="program-method" class="label">Paid by</label>
+            <select id="program-method" name="method" class="input" [(ngModel)]="payment.method">
+              @for (m of methodList; track m[0]) {
+                <option [value]="m[0]">{{ m[1] }}</option>
+              }
+            </select>
+          </div>
+          <div>
+            <label for="program-note" class="label">Note <span class="font-normal text-ink-500">(optional)</span></label>
+            <input id="program-note" name="note" class="input" [(ngModel)]="payment.note" maxlength="200" placeholder="For example: receipt 142" />
+          </div>
+        </div>
+        <div class="mt-6 flex flex-wrap gap-2">
+          <button type="submit" class="btn-primary" [disabled]="saving()">
+            @if (saving()) { <app-spinner [size]="16" /> Saving } @else { Record payment }
+          </button>
+          <button type="button" class="btn-ghost" [disabled]="saving()" (click)="close()">Cancel</button>
+        </div>
+      </form>
+    }
+
     <nav appSlide class="tabs mb-5 overflow-x-auto" aria-label="Members">
       @for (t of tabs; track t.value) {
         <a class="tab whitespace-nowrap" [class.active]="tab() === t.value" [routerLink]="[]" [queryParams]="{ view: t.value, page: null }" [attr.aria-current]="tab() === t.value ? 'page' : null">
@@ -176,7 +216,7 @@ const tomorrow = () => new Date(Date.now() + 86_400_000).toISOString().slice(0, 
                 <tr>
                   <th scope="col">Date</th>
                   <th scope="col">Member</th>
-                  <th scope="col">Plan</th>
+                  <th scope="col">For</th>
                   <th scope="col">Amount</th>
                   <th scope="col">Paid by</th>
                   <th scope="col">Valid until</th>
@@ -189,10 +229,10 @@ const tomorrow = () => new Date(Date.now() + 86_400_000).toISOString().slice(0, 
                   <tr [class.opacity-50]="p.voidedAt">
                     <td class="whitespace-nowrap">{{ p.createdAt | date: 'd MMM y' }}</td>
                     <td class="whitespace-nowrap font-medium text-ink-900">{{ p.memberName }}</td>
-                    <td class="whitespace-nowrap">{{ p.planName }} <span class="text-xs text-ink-500">({{ p.billing }})</span></td>
+                    <td class="whitespace-nowrap">{{ p.planName }} <span class="text-xs text-ink-500">({{ p.kind === 'program' ? 'program' : p.billing }})</span></td>
                     <td class="whitespace-nowrap font-semibold" [class.line-through]="p.voidedAt">{{ p.amount | money: p.currency }}</td>
                     <td class="whitespace-nowrap">{{ methods[p.method] }}</td>
-                    <td class="whitespace-nowrap">{{ p.until | date: 'd MMM y' }}</td>
+                    <td class="whitespace-nowrap">{{ p.kind === 'program' ? 'No end date' : (p.until | date: 'd MMM y') }}</td>
                     <td class="whitespace-nowrap">{{ p.recordedBy?.name || 'Former admin' }}</td>
                     <td class="text-right">
                       @if (p.voidedAt) {
@@ -222,6 +262,35 @@ const tomorrow = () => new Date(Date.now() + 86_400_000).toISOString().slice(0, 
         </div>
       </div>
 
+      @if (tab() === 'waiting' && requests().length) {
+        <section class="mb-6" aria-labelledby="requests-title">
+          <h2 id="requests-title" class="mb-2 text-sm font-semibold text-ink-700">Programs to be paid</h2>
+          <ul class="card divide-y divide-ink-100">
+            @for (r of requests(); track r._id) {
+              <li class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-5">
+                <div class="min-w-0 sm:flex-1">
+                  <p class="truncate font-medium text-ink-900">{{ r.user.name }}</p>
+                  <p class="truncate text-xs text-ink-500">{{ r.user.email }}@if (r.user.phone) { · {{ r.user.phone }} }</p>
+                </div>
+                <div class="text-sm sm:w-64">
+                  <p class="font-semibold">{{ r.program.title }}</p>
+                  <p class="mt-1 text-xs text-ink-500">{{ r.program.price | money: currency() }} · asked {{ r.createdAt | date: 'd MMM y' }}</p>
+                </div>
+                <div class="flex shrink-0 flex-wrap gap-2 sm:w-64 sm:justify-end">
+                  <button type="button" class="btn-ghost btn-sm" [disabled]="!!busy()" (click)="removeRequest(r)">
+                    @if (busy() === r._id) { <app-spinner [size]="12" /> } Remove
+                  </button>
+                  <button type="button" class="btn-outline btn-sm" (click)="startProgramPayment(r)" [attr.aria-label]="'Record a payment from ' + r.user.name + ' for ' + r.program.title">Record payment</button>
+                </div>
+              </li>
+            }
+          </ul>
+        </section>
+        @if (members.data()?.items?.length) {
+          <h2 class="mb-2 text-sm font-semibold text-ink-700">Memberships to be paid</h2>
+        }
+      }
+
       @if (members.error()) {
         <app-error [message]="members.error()!" (retry)="members.load(true)" />
       } @else if (!members.data()) {
@@ -248,7 +317,7 @@ const tomorrow = () => new Date(Date.now() + 86_400_000).toISOString().slice(0, 
                     <p class="mt-1 text-xs font-medium text-ink-800">Wants to switch to {{ planName(next.plan) }} ({{ next.billing }})</p>
                   }
                 </div>
-                <div class="flex shrink-0 flex-wrap gap-2 sm:w-60 sm:justify-end">
+                <div class="flex shrink-0 flex-wrap gap-2 sm:w-64 sm:justify-end">
                   @if (m.membership.state === 'active' || m.membership.state === 'pending') {
                     <button type="button" class="btn-ghost btn-sm" [disabled]="!!busy()" (click)="end(m)">
                       @if (busy() === m._id) { <app-spinner [size]="12" /> } {{ m.membership.state === 'pending' ? 'Remove' : 'End' }}
@@ -260,7 +329,7 @@ const tomorrow = () => new Date(Date.now() + 86_400_000).toISOString().slice(0, 
             }
           </ul>
           <app-pager [meta]="list.meta" (go)="goTo($event)" />
-        } @else {
+        } @else if (tab() !== 'waiting' || !requests().length || q()) {
           <div class="card">
             <app-empty icon="users" [title]="empty().title" [text]="empty().text">
               @if (tab() !== 'all') { <a class="btn-outline btn-sm" [routerLink]="[]" [queryParams]="{ view: 'all', page: null }">Show everyone</a> }
@@ -301,6 +370,8 @@ export class AdminMembersPage implements OnDestroy {
   readonly search = signal('');
   readonly adding = signal(false);
   readonly paying = signal<Member | null>(null);
+  readonly payingFor = signal<ProgramRequest | null>(null);
+  readonly requests = signal<ProgramRequest[]>([]);
   readonly saving = signal(false);
   readonly busy = signal<string | null>(null);
   readonly errors = signal<Record<string, string>>({});
@@ -326,7 +397,7 @@ export class AdminMembersPage implements OnDestroy {
   readonly empty = computed(() => {
     if (this.q()) return { title: 'No one matches', text: 'Try another name, email or phone number.' };
     switch (this.tab()) {
-      case 'waiting': return { title: 'No one is waiting to pay', text: 'When someone picks a plan on the website, they appear here.' };
+      case 'waiting': return { title: 'No one is waiting to pay', text: 'When someone picks a plan or a paid program on the website, they appear here.' };
       case 'ending': return { title: 'Nothing ends this week', text: 'Memberships ending in the next seven days appear here.' };
       case 'ended': return { title: 'No ended memberships', text: 'Memberships that run out or are cancelled appear here.' };
       default: return { title: 'No members yet', text: 'Add someone, or wait for the first sign-up.' };
@@ -336,6 +407,7 @@ export class AdminMembersPage implements OnDestroy {
   constructor() {
     this.plans.load();
     this.loadSummary();
+    this.loadRequests();
     effect(() => {
       const tab = this.tab();
       this.q();
@@ -378,6 +450,11 @@ export class AdminMembersPage implements OnDestroy {
     this.open(null, true);
   }
 
+  startProgramPayment(request: ProgramRequest): void {
+    this.payment = { ...this.payment, amount: request.program.price, method: 'cash', note: '' };
+    this.open(null, false, request);
+  }
+
   startPayment(member: Member): void {
     const m = member.membership;
     const wanted = m.next ?? m;
@@ -387,10 +464,11 @@ export class AdminMembersPage implements OnDestroy {
     this.open(member, false);
   }
 
-  private open(member: Member | null, adding: boolean): void {
+  private open(member: Member | null, adding: boolean, request: ProgramRequest | null = null): void {
     this.errors.set({});
     this.adding.set(adding);
     this.paying.set(member);
+    this.payingFor.set(request);
     setTimeout(() => {
       const form = this.formEl()?.nativeElement;
       form?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -401,6 +479,7 @@ export class AdminMembersPage implements OnDestroy {
   close(): void {
     this.adding.set(false);
     this.paying.set(null);
+    this.payingFor.set(null);
     this.errors.set({});
   }
 
@@ -444,6 +523,43 @@ export class AdminMembersPage implements OnDestroy {
     });
   }
 
+  async recordProgram(request: ProgramRequest): Promise<void> {
+    const { amount, method, note } = this.payment;
+    if (amount === null || !Number.isInteger(amount) || amount < 0) {
+      this.errors.set({ amount: 'Enter the amount in whole numbers.' });
+      return;
+    }
+    const question = `Record ${this.currency()} ${amount.toLocaleString('en-US')} from ${request.user.name} for "${request.program.title}"?`;
+    if (!await this.dialog.ask(question, 'Record payment')) return;
+    this.saving.set(true);
+    this.api.post(`/admin/billing/programs/${request._id}/payments`, { amount, method, note }).subscribe({
+      next: () => {
+        this.saving.set(false);
+        this.close();
+        this.toasts.success(`Payment recorded. The program is open for ${request.user.name}.`);
+        this.refresh();
+      },
+      error: (err) => this.failed(err, 'The payment could not be saved.'),
+    });
+  }
+
+  async removeRequest(request: ProgramRequest): Promise<void> {
+    if (!await this.dialog.ask(`Remove ${request.user.name}'s request for "${request.program.title}"?`, 'Remove')) return;
+    this.busy.set(request._id);
+    this.api.delete(`/admin/billing/programs/${request._id}`).subscribe({
+      next: () => {
+        this.busy.set(null);
+        this.toasts.success('The request was removed.');
+        this.refresh();
+      },
+      error: (err) => {
+        this.busy.set(null);
+        this.toasts.error(errorMessage(err));
+        this.refresh();
+      },
+    });
+  }
+
   async end(member: Member): Promise<void> {
     const pending = member.membership.state === 'pending';
     const question = pending
@@ -465,7 +581,8 @@ export class AdminMembersPage implements OnDestroy {
   }
 
   async undo(p: Row): Promise<void> {
-    const question = `Take back the ${p.currency} ${p.amount.toLocaleString('en-US')} payment from ${p.memberName}? Their membership goes back to how it was before it.`;
+    const after = p.kind === 'program' ? 'The program locks again until a payment is recorded.' : 'Their membership goes back to how it was before it.';
+    const question = `Take back the ${p.currency} ${p.amount.toLocaleString('en-US')} payment from ${p.memberName}? ${after}`;
     if (!await this.dialog.ask(question, 'Void payment')) return;
     this.busy.set(p._id);
     this.api.post(`/admin/billing/payments/${p._id}/void`).subscribe({
@@ -491,9 +608,14 @@ export class AdminMembersPage implements OnDestroy {
     this.api.get<Summary>('/admin/billing/summary').subscribe({ next: (s) => this.summary.set(s), error: () => undefined });
   }
 
+  private loadRequests(): void {
+    this.api.get<ProgramRequest[]>('/admin/billing/programs').subscribe({ next: (list) => this.requests.set(list), error: () => undefined });
+  }
+
   /** The figures, the list in view and the number in the side menu, after something changed. */
   private refresh(): void {
     this.loadSummary();
+    this.loadRequests();
     this.counts.refresh();
     if (this.tab() === 'payments') this.payments.load(true);
     else this.members.load(true);

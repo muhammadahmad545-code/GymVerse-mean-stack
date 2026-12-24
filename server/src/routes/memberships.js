@@ -45,7 +45,7 @@ router.get(
     const payments = await Payment.find({ user: req.user._id, voidedAt: null })
       .sort({ createdAt: -1 })
       .limit(24)
-      .select('planName billing amount currency method from until createdAt')
+      .select('kind program planName billing amount currency method from until createdAt')
       .lean();
     res.json({ success: true, data: { ...(await load(req.user._id)), payments } });
   }),

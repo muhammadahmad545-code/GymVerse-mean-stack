@@ -67,7 +67,7 @@ export class AdminShell {
     { path: '/admin/programs', text: 'Programs', icon: 'dumbbell' },
     { path: '/admin/posts', text: 'Blog review', icon: 'newspaper', count: 'pendingPosts', countLabel: 'posts waiting' },
     { path: '/admin/gallery', text: 'Gallery review', icon: 'image', count: 'pendingPhotos', countLabel: 'photos waiting' },
-    { path: '/admin/members', text: 'Payments', icon: 'credit-card', count: 'waitingPayments', countLabel: 'members waiting to pay' },
+    { path: '/admin/members', text: 'Payments', icon: 'credit-card', count: 'waitingPayments', countLabel: 'payments waiting at the desk' },
     { path: '/admin/memberships', text: 'Membership plans', icon: 'list' },
     { path: '/admin/messages', text: 'Inbox', icon: 'inbox', count: 'newMessages', countLabel: 'new messages' },
     { path: '/admin/newsletter', text: 'Newsletter', icon: 'mail' },

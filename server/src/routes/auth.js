@@ -298,7 +298,7 @@ router.get(
   protect,
   handle(async (req, res) => {
     const user = await User.findById(req.user._id)
-      .populate({ path: 'favoritePrograms', match: { status: 'published' }, populate: { path: 'trainer', select: PUBLIC_TRAINER, populate: { path: 'user', select: 'name' } } })
+      .populate({ path: 'favoritePrograms', match: { status: 'published' }, select: '-sessions -description', populate: { path: 'trainer', select: PUBLIC_TRAINER, populate: { path: 'user', select: 'name' } } })
       .populate({ path: 'favoriteTrainers', select: PUBLIC_TRAINER, match: { status: 'approved' }, populate: { path: 'user', select: 'name avatar' } });
     res.json({ success: true, data: { programs: user.favoritePrograms, trainers: user.favoriteTrainers } });
   }),

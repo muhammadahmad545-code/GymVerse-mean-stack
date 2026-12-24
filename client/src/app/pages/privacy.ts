@@ -37,7 +37,7 @@ export class PrivacyPage {
         'Your account: name, email, and a scrambled form of your password that nobody can read back.',
         'What you choose to add: phone number, photo, a few words about you and your training goal.',
         'Your membership and the payments you make at the front desk. We never ask for card details on this site.',
-        'What you do here: programs you follow, plans you save, reviews, comments, likes and messages.',
+        'What you do here: programs you follow or ask to buy, plans you save, reviews, comments, likes and messages.',
         'If you only use the contact form or the newsletter: what you typed there.',
       ],
     },

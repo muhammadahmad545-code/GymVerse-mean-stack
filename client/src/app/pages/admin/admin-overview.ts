@@ -154,7 +154,7 @@ export class AdminOverview implements OnInit, OnDestroy {
     return [
       { label: 'Members', value: n(c.members), icon: 'users', note: `${n(c.admins)} admin${c.admins === 1 ? '' : 's'} not counted` },
       { label: 'Trainers', value: n(c.trainers), icon: 'shield', note: c.pendingTrainers ? `${n(c.pendingTrainers)} waiting for approval` : 'No applications waiting' },
-      { label: 'Active memberships', value: n(c.activeMemberships), icon: 'credit-card', note: c.waitingPayments ? `${n(c.waitingPayments)} waiting to pay` : 'Paid time still running' },
+      { label: 'Active memberships', value: n(c.activeMemberships), icon: 'credit-card', note: c.waitingPayments ? `${n(c.waitingPayments)} ${c.waitingPayments === 1 ? 'payment' : 'payments'} waiting` : 'Paid time still running' },
       { label: 'Received this month', value: `${d.currency} ${n(d.receivedThisMonth)}`, icon: 'trophy', note: `Expected a month: ${d.currency} ${n(d.monthlyIncome)}` },
       { label: 'Programs', value: `${n(c.publishedPrograms)} / ${n(c.programs)}`, icon: 'dumbbell', note: 'Published of all' },
       { label: 'Enrollments', value: n(c.enrollments), icon: 'activity', note: 'Members following a program' },
@@ -167,7 +167,7 @@ export class AdminOverview implements OnInit, OnDestroy {
     const c = this.data.data()?.counts;
     if (!c) return [];
     const items = [
-      { count: c.waitingPayments, text: c.waitingPayments === 1 ? 'member waiting to pay' : 'members waiting to pay', link: '/admin/members', icon: 'credit-card' },
+      { count: c.waitingPayments, text: c.waitingPayments === 1 ? 'payment waiting at the desk' : 'payments waiting at the desk', link: '/admin/members', icon: 'credit-card' },
       { count: c.pendingTrainers, text: c.pendingTrainers === 1 ? 'trainer application to review' : 'trainer applications to review', link: '/admin/trainers', icon: 'shield' },
       { count: c.pendingPosts, text: c.pendingPosts === 1 ? 'blog post waiting for review' : 'blog posts waiting for review', link: '/admin/posts', icon: 'newspaper' },
       { count: c.pendingPhotos, text: c.pendingPhotos === 1 ? 'gallery photo to approve' : 'gallery photos to approve', link: '/admin/gallery', icon: 'image' },

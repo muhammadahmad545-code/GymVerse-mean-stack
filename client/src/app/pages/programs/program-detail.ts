@@ -3,6 +3,7 @@ import { Title } from '@angular/platform-browser';
 import { Router, RouterLink } from '@angular/router';
 import { Api, errorMessage } from '../../core/api';
 import { Auth } from '../../core/auth';
+import { money } from '../../core/labels';
 import { Enrollment, Program, ProgramSession, Rating } from '../../core/models';
 import { setTitle } from '../../core/titles';
 import { Toasts } from '../../core/toast';
@@ -104,6 +105,8 @@ import { Dialog } from '../../shared/dialog';
               <h2 class="display text-2xl">Weekly schedule</h2>
               @if (enrollment()) {
                 <p class="text-sm text-ink-500">Tick a session when you finish it.</p>
+              } @else if (p.locked) {
+                <p class="text-sm text-ink-500">What to do in each session shows once you have paid.</p>
               }
             </div>
             @if (enrollment(); as e) {
@@ -192,7 +195,7 @@ import { Dialog } from '../../shared/dialog';
           <div class="card-pad">
             <p class="display text-3xl">{{ p.price | money }}</p>
             @if (p.price) {
-              <p class="mt-1 text-sm text-ink-500">Paid at the gym's front desk. No card details are taken online.</p>
+              <p class="mt-1 text-sm text-ink-500">Paid once at the gym's front desk, and it opens when your payment is recorded. No card details are taken online.</p>
             } @else {
               <p class="mt-1 text-sm text-ink-500">Free for everyone with an account.</p>
             }
@@ -203,13 +206,22 @@ import { Dialog } from '../../shared/dialog';
               } @else if (enrollment()) {
                 <p class="flex items-center gap-2 rounded-lg bg-emerald-50 px-3 py-2 text-sm font-medium text-emerald-800"><app-icon name="check-circle" [size]="16" /> You are enrolled</p>
                 <button type="button" class="btn-danger w-full" [disabled]="busy()" (click)="leave()">Leave program</button>
+              } @else if (p.requested) {
+                <div class="rounded-lg border border-ink-200 p-3">
+                  <span class="badge-amber">Waiting to pay</span>
+                  <p class="mt-2 text-sm text-ink-600">Pay {{ p.price | money }} at the front desk and the program opens.</p>
+                </div>
+                <button type="button" class="btn-ghost w-full" [disabled]="busy()" (click)="cancelRequest()">Cancel request</button>
               } @else {
                 <button type="button" class="btn-primary btn-lg w-full" [disabled]="busy() || p.status !== 'published'" (click)="enroll()">
                   @if (busy()) {
                     <app-spinner [size]="16" />
                   }
-                  Enroll in this program
+                  {{ mustPay() ? 'Get this program' : 'Enroll in this program' }}
                 </button>
+                @if (p.price && p.paid) {
+                  <p class="hint text-center">You already paid for this program.</p>
+                }
               }
               <button type="button" class="btn-outline w-full" [disabled]="favBusy()" [attr.aria-pressed]="favorite()" (click)="toggleFavorite()">
                 <app-icon name="heart" [size]="16" [filled]="favorite()" [class.text-brand-600]="favorite()" />
@@ -239,14 +251,18 @@ import { Dialog } from '../../shared/dialog';
           <div class="fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t border-white/10 bg-ink-950/95 px-4 py-3 shadow-2xl backdrop-blur lg:hidden" style="padding-bottom: max(0.75rem, env(safe-area-inset-bottom))">
             <div class="min-w-0 flex-1">
               <p class="display text-xl leading-none text-white">{{ p.price | money }}</p>
-              <p class="truncate text-xs text-ink-300">{{ p.weeks }} weeks, {{ p.sessionsPerWeek }} a week</p>
+              <p class="truncate text-xs text-ink-300">{{ p.requested ? 'Pay at the front desk' : p.weeks + ' weeks, ' + p.sessionsPerWeek + ' a week' }}</p>
             </div>
-            <button type="button" class="btn-primary shrink-0" [disabled]="busy()" (click)="enroll()">
-              @if (busy()) {
-                <app-spinner [size]="16" />
-              }
-              Enroll now
-            </button>
+            @if (p.requested) {
+              <span class="badge-amber shrink-0">Waiting to pay</span>
+            } @else {
+              <button type="button" class="btn-primary shrink-0" [disabled]="busy()" (click)="enroll()">
+                @if (busy()) {
+                  <app-spinner [size]="16" />
+                }
+                {{ mustPay() ? 'Get program' : 'Enroll now' }}
+              </button>
+            }
           </div>
         }
       </div>
@@ -269,6 +285,8 @@ export class ProgramDetailPage {
   readonly busySession = signal<string | null>(null);
 
   readonly enrollment = computed(() => this.program.data()?.enrollment ?? null);
+  /** It has a price the member has not paid yet. */
+  readonly mustPay = computed(() => !!this.program.data()?.price && !this.program.data()?.paid);
   readonly shot = computed(() => programShot(this.program.data()?.category || '', this.program.data()?._id));
   readonly tone = computed(() => coverTone(this.program.data()?.category || ''));
   readonly paragraphs = computed(() => (this.program.data()?.description || '').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean));
@@ -328,14 +346,21 @@ export class ProgramDetailPage {
     return sessions.filter((s) => this.isDone(s)).length;
   }
 
-  enroll(): void {
+  async enroll(): Promise<void> {
     if (this.needAccount()) return;
+    const price = money(this.program.data()!.price);
+    if (this.mustPay() && !await this.dialog.ask(`Get "${this.program.data()!.title}"? It opens when you pay ${price} at the front desk.`, 'Get program')) return;
     this.busy.set(true);
-    this.api.post<Enrollment>(`/programs/${this.id()}/enroll`).subscribe({
-      next: (enrollment) => {
+    this.api.post<Enrollment | { pending: true }>(`/programs/${this.id()}/enroll`).subscribe({
+      next: (result) => {
         this.busy.set(false);
+        if ('pending' in result) {
+          this.patch({ requested: true });
+          this.toasts.success(`Almost there. Pay ${price} at the front desk.`);
+          return;
+        }
         const p = this.program.data()!;
-        this.patch({ enrollment, enrolledCount: p.enrollment ? p.enrolledCount : p.enrolledCount + 1 });
+        this.patch({ enrollment: result, requested: false, enrolledCount: p.enrollment ? p.enrolledCount : p.enrolledCount + 1 });
         this.toasts.success('You are enrolled. Tick off each session as you finish it.');
       },
       error: (err) => {
@@ -345,8 +370,26 @@ export class ProgramDetailPage {
     });
   }
 
+  async cancelRequest(): Promise<void> {
+    if (!await this.dialog.ask('Cancel your request for this program?')) return;
+    this.busy.set(true);
+    this.api.delete(`/programs/${this.id()}/enroll`).subscribe({
+      next: () => {
+        this.busy.set(false);
+        this.patch({ requested: false });
+        this.toasts.success('Your request is cancelled.');
+      },
+      error: (err) => {
+        this.busy.set(false);
+        this.toasts.error(errorMessage(err, 'Your request could not be cancelled.'));
+      },
+    });
+  }
+
   async leave(): Promise<void> {
-    if (!await this.dialog.ask('Leave this program? Your ticked-off sessions will be lost.')) return;
+    // Someone who joined while it was free would have to pay to come back.
+    const warning = this.mustPay() ? ' It has a price now, so coming back needs a payment.' : '';
+    if (!await this.dialog.ask(`Leave this program? Your ticked-off sessions will be lost.${warning}`)) return;
     this.busy.set(true);
     this.api.delete(`/programs/${this.id()}/enroll`).subscribe({
       next: () => {

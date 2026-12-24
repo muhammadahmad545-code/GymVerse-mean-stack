@@ -36,6 +36,20 @@ export function planOf(m: Membership | null | undefined): MembershipPlan | null 
             <app-error [message]="enrolled.error()!" (retry)="enrolled.load()" />
           } @else if (enrolled.data(); as list) {
             <ul class="mt-4 space-y-3">
+              @for (w of waiting.data() ?? []; track w._id) {
+                <li class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-ink-200 p-3 sm:p-4">
+                  <div class="min-w-0">
+                    <p class="flex flex-wrap items-center gap-2">
+                      <a [routerLink]="['/programs', w.program._id]" class="font-semibold leading-snug hover:text-brand-700">{{ w.program.title }}</a>
+                      <span class="badge-amber">Waiting to pay</span>
+                    </p>
+                    <p class="mt-1 text-sm text-ink-600">Pay {{ w.program.price | money }} at the front desk and it opens.</p>
+                  </div>
+                  <a [routerLink]="['/programs', w.program._id]" class="inline-flex items-center gap-1 text-sm font-medium text-brand-700 hover:underline">
+                    View <app-icon name="arrow-right" [size]="14" />
+                  </a>
+                </li>
+              }
               @for (e of list; track e._id) {
                 <li class="flex gap-4 rounded-xl border border-ink-200 p-3 sm:p-4">
                   <a [routerLink]="['/programs', e.program._id]" class="group hidden h-20 w-20 shrink-0 overflow-hidden rounded-full sm:block" tabindex="-1" aria-hidden="true">
@@ -70,11 +84,13 @@ export function planOf(m: Membership | null | undefined): MembershipPlan | null 
                   </div>
                 </li>
               } @empty {
-                <li class="rounded-xl border border-dashed border-ink-300 p-6 text-center">
-                  <p class="font-medium">You are not following a program yet</p>
-                  <p class="mt-1 text-sm text-ink-500">Pick one from our trainers and tick off each session here.</p>
-                  <a routerLink="/programs" class="btn-primary btn-sm mt-4">Browse programs</a>
-                </li>
+                @if (!waiting.data()?.length) {
+                  <li class="rounded-xl border border-dashed border-ink-300 p-6 text-center">
+                    <p class="font-medium">You are not following a program yet</p>
+                    <p class="mt-1 text-sm text-ink-500">Pick one from our trainers and tick off each session here.</p>
+                    <a routerLink="/programs" class="btn-primary btn-sm mt-4">Browse programs</a>
+                  </li>
+                }
               }
             </ul>
           }
@@ -176,6 +192,7 @@ export class DashboardOverview implements OnInit {
   private auth = inject(Auth);
   readonly membership = new Loader(() => this.api.get<MyMembership>('/memberships/mine'));
   readonly enrolled = new Loader(() => this.api.get<EnrolledProgram[]>('/programs/enrolled'));
+  readonly waiting = new Loader(() => this.api.get<{ _id: string; program: { _id: string; title: string; price: number } }[]>('/programs/waiting'));
   readonly notes = new Loader(() => this.api.get<AppNotification[]>('/notifications', { limit: 5 }));
 
   readonly quick = [
@@ -204,6 +221,7 @@ export class DashboardOverview implements OnInit {
   ngOnInit(): void {
     this.membership.load();
     this.enrolled.load();
+    this.waiting.load();
     this.notes.load();
   }
 }

@@ -13,6 +13,7 @@ const User = require('../src/models/User');
 const Trainer = require('../src/models/Trainer');
 const Program = require('../src/models/Program');
 const Enrollment = require('../src/models/Enrollment');
+const ProgramRequest = require('../src/models/ProgramRequest');
 const Review = require('../src/models/Review');
 const MembershipPlan = require('../src/models/MembershipPlan');
 const Payment = require('../src/models/Payment');
@@ -188,6 +189,13 @@ async function seed({ log = console.log } = {}) {
       }
     }
   }
+  // One member who asked for a paid program, so the front desk page has something to record.
+  const wanted = programByTitle['Hypertrophy block: upper/lower split'];
+  const asking = members[3];
+  if (!(await Enrollment.exists({ user: asking._id, program: wanted._id }))) {
+    await ProgramRequest.updateOne({ user: asking._id, program: wanted._id }, { $setOnInsert: { user: asking._id, program: wanted._id } }, { upsert: true });
+  }
+
   for (const program of Object.values(programByTitle)) await Review.refreshRating('Program', program._id);
   for (const trainer of Object.values(trainerByKey)) await Review.refreshRating('Trainer', trainer._id);
 

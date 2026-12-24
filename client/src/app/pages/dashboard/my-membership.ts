@@ -158,12 +158,14 @@ import { Slide } from '../../shared/fx';
             @for (paid of m.payments; track paid._id) {
               <li class="flex items-start justify-between gap-4 p-4">
                 <div>
-                  <p class="font-semibold">{{ paid.planName }} <span class="text-xs font-normal text-ink-500">({{ paid.billing }})</span></p>
+                  <p class="font-semibold">{{ paid.planName }} <span class="text-xs font-normal text-ink-500">({{ paid.kind === 'program' ? 'program' : paid.billing }})</span></p>
                   <p class="mt-1 text-xs text-ink-500">Paid {{ paid.createdAt | date: 'd MMM y' }}</p>
                 </div>
-                <div class="text-right">
+                <div class="shrink-0 whitespace-nowrap text-right">
                   <p class="font-semibold">{{ paid.amount | money: paid.currency }}</p>
-                  <p class="mt-1 text-xs text-ink-500">Valid until {{ paid.until | date: 'd MMM y' }}</p>
+                  @if (paid.until) {
+                    <p class="mt-1 text-xs text-ink-500">Valid until {{ paid.until | date: 'd MMM y' }}</p>
+                  }
                 </div>
               </li>
             }

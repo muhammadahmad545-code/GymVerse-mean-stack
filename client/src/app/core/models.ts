@@ -54,13 +54,16 @@ export interface Membership {
 
 export interface Payment {
   _id: string;
+  /** A membership payment covers a stretch of time; a program payment opens one program. */
+  kind?: 'membership' | 'program';
+  program?: string;
   planName: string;
-  billing: Billing;
+  billing?: Billing;
   amount: number;
   currency: string;
   method: 'cash' | 'card' | 'bank' | 'other';
-  from: string;
-  until: string;
+  from?: string;
+  until?: string;
   createdAt: string;
 }
 
@@ -162,6 +165,10 @@ export interface Program {
   updatedAt: string;
   isOwner?: boolean;
   enrollment?: Enrollment | null;
+  /** For a program with a price: notes hidden until paid, asked for and waiting, or already paid. */
+  locked?: boolean;
+  requested?: boolean;
+  paid?: boolean;
 }
 
 export interface EnrolledProgram {

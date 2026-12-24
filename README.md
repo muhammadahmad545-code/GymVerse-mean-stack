@@ -36,7 +36,7 @@ The numbers, programs and names come from the seed data in `server/scripts/seed-
 **Members**
 - Sign up, confirm their email, and reset a forgotten password by email.
 - Choose a membership plan online and pay at the front desk (no card details are taken on the site). See payments, the end date and a reminder before it, and cancel.
-- Enroll in programs, tick off each session, and see progress and the next session on their dashboard.
+- Enroll in programs, tick off each session, and see progress and the next session on their dashboard. A program with a price stays locked until the member pays at the front desk (they pay once; its session notes stay hidden until then).
 - Save workout and diet plans, favourite programs and trainers, and review programs they followed.
 - Message trainers and read their replies; get in-app notifications.
 - Invite friends with a referral code: both people get 14 free membership days.
@@ -52,7 +52,7 @@ The numbers, programs and names come from the seed data in `server/scripts/seed-
 - Overview with real counts, expected monthly income and sign-ups per month.
 - Manage users, trainer applications, programs, blog review, gallery review and membership plans.
 - Delete any review.
-- Run the front desk: see who is waiting to pay, ending soon or ended, add walk-in members, record payments (a mistake can be voided) and see what came in this month.
+- Run the front desk: see who is waiting to pay, ending soon or ended, add walk-in members, record payments for memberships and paid programs (a mistake can be voided) and see what came in this month.
 - Read and answer the gym inbox, send the newsletter, and see every email the site sent.
 - Edit the gym's own details from Site settings: tagline, address, city, opening hours, time zone and the map pin. The footer, About and Contact pages update straight away.
 

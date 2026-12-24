@@ -25,7 +25,7 @@ const programSchema = new mongoose.Schema(
     level: { type: String, enum: LEVELS, required: true },
     weeks: { type: Number, required: true, min: 1, max: 52 },
     sessionsPerWeek: { type: Number, required: true, min: 1, max: 7 },
-    // Shown as a price; members pay the trainer or the gym in person. 0 means free.
+    // 0 means free. With a price, the program stays locked until the gym records the member's payment.
     price: { type: Number, min: 0, max: 1000000, default: 0 },
     cover: { type: mongoose.Schema.Types.ObjectId, ref: 'Image' },
     goals: [{ type: String, trim: true, maxlength: 120 }],

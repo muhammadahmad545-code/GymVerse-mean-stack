@@ -1,9 +1,10 @@
 /**
  * Review routes shared by trainers and programs: list, write or update your own, delete your own.
+ * An admin can also delete anyone's review, for abusive or made-up ones.
  */
 const { body } = require('express-validator');
 const Review = require('../models/Review');
-const { protect } = require('../middlewares/auth');
+const { protect, allow } = require('../middlewares/auth');
 const { validate } = require('../middlewares/validate');
 const { handle, paging, pageMeta, notFound, forbidden, isId } = require('../utils/http');
 
@@ -72,6 +73,21 @@ function addReviewRoutes(router, { targetType, Model, visible, canReview, afterR
     handle(async (req, res) => {
       const target = await load(req.params.id);
       await Review.deleteOne({ user: req.user._id, targetType, target: target._id });
+      const rating = await Review.refreshRating(targetType, target._id);
+      res.json({ success: true, data: { rating } });
+    }),
+  );
+
+  // Declared after /mine, so "mine" is never taken for a review's id.
+  router.delete(
+    '/:id/reviews/:reviewId',
+    protect,
+    allow('admin'),
+    handle(async (req, res) => {
+      const target = await load(req.params.id);
+      if (!isId(req.params.reviewId)) throw notFound('Review');
+      const gone = await Review.findOneAndDelete({ _id: req.params.reviewId, targetType, target: target._id });
+      if (!gone) throw notFound('Review');
       const rating = await Review.refreshRating(targetType, target._id);
       res.json({ success: true, data: { rating } });
     }),

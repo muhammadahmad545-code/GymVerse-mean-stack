@@ -111,6 +111,9 @@ import { Dialog } from '../../shared/dialog';
                     @if (r.comment) {
                       <p class="mt-2 whitespace-pre-line text-sm text-ink-700">{{ r.comment }}</p>
                     }
+                    @if (auth.user()?.role === 'admin' && r.user._id !== auth.user()?.id) {
+                      <button type="button" class="btn-ghost btn-sm -ml-3 mt-2 text-red-600" (click)="removeAsAdmin(r)"><app-icon name="trash" [size]="14" /> Delete review</button>
+                    }
                   </div>
                 </div>
               </li>
@@ -198,6 +201,19 @@ export class Reviews {
         this.errors.set(fieldErrors(err));
         this.toasts.error(errorMessage(err, 'Your review could not be saved.'));
       },
+    });
+  }
+
+  async removeAsAdmin(review: Review): Promise<void> {
+    if (!await this.dialog.ask(`Delete the review by ${review.user.name}? This cannot be undone.`, 'Delete review')) return;
+    this.api.delete<{ rating: Rating }>(`${this.base()}/reviews/${review._id}`).subscribe({
+      next: (res) => {
+        this.toasts.success('The review was deleted.');
+        this.rated.emit(res.rating);
+        this.page.set(1);
+        this.list.load(true);
+      },
+      error: (err) => this.toasts.error(errorMessage(err, 'The review could not be deleted.')),
     });
   }
 

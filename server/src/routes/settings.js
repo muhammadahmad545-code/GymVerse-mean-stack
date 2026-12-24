@@ -18,7 +18,7 @@ const isTimezone = (value) => {
 
 const router = express.Router();
 
-const shape = (s) => ({ tagline: s.tagline, city: s.city, area: s.area, hours: s.hours, map: s.map, timezone: s.timezone, updatedAt: s.updatedBy ? s.updatedAt : null });
+const shape = (s) => ({ tagline: s.tagline, city: s.city, area: s.area, hours: s.hours, map: s.map, timezone: s.timezone, updatedAt: s.updatedBy ? s.updatedAt : null, demoLogin: process.env.DEMO_LOGIN !== 'off' });
 
 router.get(
   '/',

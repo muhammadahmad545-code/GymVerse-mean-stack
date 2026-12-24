@@ -67,8 +67,8 @@ import { Quotes } from './quotes';
     @if (stats.loading()) {
       <div class="page py-20"><app-skeleton-grid [count]="3" /></div>
     } @else if (stats.data(); as s) {
-      <app-program-reel [programs]="s.featuredPrograms" />
-      <app-coach-showcase [trainers]="s.featuredTrainers" />
+      @if (s.featuredPrograms.length) { <app-program-reel [programs]="s.featuredPrograms" /> }
+      @if (s.featuredTrainers.length) { <app-coach-showcase [trainers]="s.featuredTrainers" /> }
     }
 
     <!-- The hall: where it is, and whether it is open right now -->
@@ -101,37 +101,39 @@ import { Quotes } from './quotes';
       }
     }
 
-    <!-- Memberships: the popular plan takes the stage, the others line up beside it -->
-    <section class="relative isolate overflow-hidden bg-ink-950 py-24 sm:py-36" aria-labelledby="plans-title">
-      <p class="plans-ghost display outline-text" aria-hidden="true">Membership</p>
-      <div class="page">
-        <p class="kicker">Membership</p>
-        <h2 id="plans-title" class="display mt-4 max-w-4xl text-5xl sm:text-7xl xl:text-8xl"><app-words text="Join online, pay at the front desk" /></h2>
-        <p class="mt-6 max-w-lg text-lg text-ink-600">You pay in person on your first visit, so no card details are ever taken here.</p>
-        @if (plans.data(); as list) {
-          <div class="pricing mt-14">
-            @for (plan of list; track plan._id; let i = $index) {
-              <div appSpotlight class="price" [class.is-star]="plan.highlighted" [appReveal]="i * 120">
-                <div class="price-head">
-                  <h3 class="display text-4xl sm:text-5xl">{{ plan.name }}</h3>
-                  <app-loaded-bar class="w-32 shrink-0" [count]="i + 1" />
+    @if (plans.data()?.length !== 0) {
+      <!-- Memberships: the popular plan takes the stage, the others line up beside it -->
+      <section class="relative isolate overflow-hidden bg-ink-950 py-24 sm:py-36" aria-labelledby="plans-title">
+        <p class="plans-ghost display outline-text" aria-hidden="true">Membership</p>
+        <div class="page">
+          <p class="kicker">Membership</p>
+          <h2 id="plans-title" class="display mt-4 max-w-4xl text-5xl sm:text-7xl xl:text-8xl"><app-words text="Join online, pay at the front desk" /></h2>
+          <p class="mt-6 max-w-lg text-lg text-ink-600">You pay in person on your first visit, so no card details are ever taken here.</p>
+          @if (plans.data(); as list) {
+            <div class="pricing mt-14">
+              @for (plan of list; track plan._id; let i = $index) {
+                <div appSpotlight class="price" [class.is-star]="plan.highlighted" [appReveal]="i * 120">
+                  <div class="price-head">
+                    <h3 class="display text-4xl sm:text-5xl">{{ plan.name }}</h3>
+                    <app-loaded-bar class="w-32 shrink-0" [count]="i + 1" />
+                  </div>
+                  <p class="price-sum">
+                    @if (plan.monthlyPrice) { <app-flow class="price-money display" [value]="plan.monthlyPrice" [from]="0" [prefix]="plan.currency + ' '" /> } @else { <span class="price-money display">Free</span> }
+                    <span class="kicker !text-current">a month</span>
+                  </p>
+                  <ul class="price-list">
+                    @for (f of plan.features; track f) { <li class="flex gap-2.5"><app-icon name="check" [size]="16" class="mt-1 shrink-0" /> {{ f }}</li> }
+                  </ul>
+                  <a routerLink="/memberships" class="price-go">Choose {{ plan.name }} <app-icon name="arrow-right" [size]="18" /></a>
                 </div>
-                <p class="price-sum">
-                  @if (plan.monthlyPrice) { <app-flow class="price-money display" [value]="plan.monthlyPrice" [from]="0" [prefix]="plan.currency + ' '" /> } @else { <span class="price-money display">Free</span> }
-                  <span class="kicker !text-current">a month</span>
-                </p>
-                <ul class="price-list">
-                  @for (f of plan.features; track f) { <li class="flex gap-2.5"><app-icon name="check" [size]="16" class="mt-1 shrink-0" /> {{ f }}</li> }
-                </ul>
-                <a routerLink="/memberships" class="price-go">Choose {{ plan.name }} <app-icon name="arrow-right" [size]="18" /></a>
-              </div>
-            }
-          </div>
-        } @else if (plans.loading()) {
-          <div class="mt-14"><app-skeleton-grid [count]="3" /></div>
-        }
-      </div>
-    </section>
+              }
+            </div>
+          } @else if (plans.loading()) {
+            <div class="mt-14"><app-skeleton-grid [count]="3" /></div>
+          }
+        </div>
+      </section>
+    }
 
     <!-- For coaches -->
     <section class="bg-white" aria-labelledby="coach-title">

@@ -69,7 +69,7 @@ const SORTS = [
           </div>
           @if (!res.items.length) {
             <div class="card">
-              <app-empty icon="users" title="No trainers match" text="Try another specialty or clear your search.">
+              <app-empty icon="users" [title]="filtered() ? 'No trainers match' : 'No trainers yet'" [text]="filtered() ? 'Try another specialty or clear your search.' : 'Trainer profiles appear here once the gym approves them.'">
                 @if (filtered()) {
                   <button type="button" class="btn-outline btn-sm" (click)="clear()">Clear filters</button>
                 }

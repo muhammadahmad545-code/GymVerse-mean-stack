@@ -75,7 +75,7 @@ import { Spinner } from '../shared/ui';
       <div class="border-t border-white/10">
         <div class="page flex flex-wrap items-center justify-between gap-2 py-6 text-xs text-ink-400">
           <p>&copy; {{ year }} GymVerse. Built by Muhammad Ahmad.</p>
-          <p>Members pay at the front desk. No card details are ever collected online.</p>
+          <p>Members pay at the front desk. No card details are ever collected online. <a routerLink="/privacy" class="underline underline-offset-4 hover:text-white">Privacy</a></p>
         </div>
       </div>
     </footer>

@@ -46,6 +46,7 @@ import { Shot, Sparks } from '../../shared/scenery';
       </div>
 
       @if (stats(); as s) {
+        @if (s.programs || s.trainers) {
         <dl class="hero-stats">
           <div><dt>Members</dt><dd><app-flow [value]="s.members" [from]="0" /></dd></div>
           <div><dt>Coaches</dt><dd><app-flow [value]="s.trainers" [from]="0" /></dd></div>
@@ -54,6 +55,7 @@ import { Shot, Sparks } from '../../shared/scenery';
             <div><dt>{{ s.reviews }} reviews</dt><dd><app-flow [value]="s.averageRating" [from]="0" [decimals]="1" /><app-icon name="star" [size]="18" [filled]="true" class="ml-1.5 text-brand-500" /></dd></div>
           }
         </dl>
+        }
       }
     </section>
   `,

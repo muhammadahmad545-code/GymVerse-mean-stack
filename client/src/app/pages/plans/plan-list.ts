@@ -94,7 +94,7 @@ const TEXT: Record<Kind, { title: string; text: string; noun: string; other: str
           </div>
           @if (!res.items.length) {
             <div class="card">
-              <app-empty [icon]="kind() === 'diet' ? 'apple' : 'dumbbell'" [title]="'No ' + copy().noun + 's match'" text="Try another goal or level, or clear your search.">
+              <app-empty [icon]="kind() === 'diet' ? 'apple' : 'dumbbell'" [title]="'No ' + copy().noun + (filtered() ? 's match' : 's yet')" [text]="filtered() ? 'Try another goal or level, or clear your search.' : 'Our trainers have not published one yet. Please check back soon.'">
                 @if (filtered()) {
                   <button type="button" class="btn-outline btn-sm" (click)="clear()">Clear filters</button>
                 }

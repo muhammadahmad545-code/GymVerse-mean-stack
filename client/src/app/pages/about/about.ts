@@ -25,30 +25,32 @@ import { Loader, UI } from '../../shared/ui';
       </div>
     </section>
 
-    <!-- Live numbers -->
-    <section class="border-b border-ink-200 bg-white">
-      <div class="page py-12">
-        @if (stats.error()) {
-          <app-error [message]="stats.error()!" (retry)="stats.load()" />
-        } @else {
-          <dl class="grid grid-cols-2 gap-6 md:grid-cols-4">
-            @for (n of numbers(); track n.label) {
-              <div class="flex flex-col-reverse">
-                <dt class="mt-2 text-sm text-ink-600">{{ n.label }}</dt>
-                <dd class="narrow text-6xl leading-none text-ink-900 sm:text-8xl">
-                  @if (stats.data()) {
-                    <app-flow [value]="n.value" [from]="0" [decimals]="n.decimals" />
-                  } @else {
-                    <span class="skeleton inline-block h-16 w-20 align-middle"></span>
-                  }
-                </dd>
-              </div>
-            }
-          </dl>
-          <p class="mt-4 text-xs text-ink-500">Counted live from the site's records.</p>
-        }
-      </div>
-    </section>
+    @if (!isNew()) {
+      <!-- Live numbers -->
+      <section class="border-b border-ink-200 bg-white">
+        <div class="page py-12">
+          @if (stats.error()) {
+            <app-error [message]="stats.error()!" (retry)="stats.load()" />
+          } @else {
+            <dl class="grid grid-cols-2 gap-6 md:grid-cols-4">
+              @for (n of numbers(); track n.label) {
+                <div class="flex flex-col-reverse">
+                  <dt class="mt-2 text-sm text-ink-600">{{ n.label }}</dt>
+                  <dd class="narrow text-6xl leading-none text-ink-900 sm:text-8xl">
+                    @if (stats.data()) {
+                      <app-flow [value]="n.value" [from]="0" [decimals]="n.decimals" />
+                    } @else {
+                      <span class="skeleton inline-block h-16 w-20 align-middle"></span>
+                    }
+                  </dd>
+                </div>
+              }
+            </dl>
+            <p class="mt-4 text-xs text-ink-500">Counted live from the site's records.</p>
+          }
+        </div>
+      </section>
+    }
 
     <!-- Values -->
     <section class="page py-16 sm:py-20">
@@ -134,6 +136,12 @@ export class AboutPage implements OnInit {
   readonly auth = inject(Auth);
   readonly gym = inject(Gym);
   readonly stats = new Loader(() => this.api.get<PublicStats>('/stats'));
+
+  /** A gym that has only just opened the site has nothing to count yet. */
+  readonly isNew = computed(() => {
+    const s = this.stats.data();
+    return !!s && !s.programs && !s.trainers;
+  });
 
   readonly numbers = computed(() => {
     const s = this.stats.data();

@@ -83,7 +83,7 @@ const SORTS = [
           </div>
           @if (!res.items.length) {
             <div class="card">
-              <app-empty icon="search" title="No programs match" text="Try another category or level, or clear your search.">
+              <app-empty icon="search" [title]="filtered() ? 'No programs match' : 'No programs yet'" [text]="filtered() ? 'Try another category or level, or clear your search.' : 'Our trainers have not published a program yet. Please check back soon.'">
                 @if (filtered()) {
                   <button type="button" class="btn-outline btn-sm" (click)="clear()">Clear filters</button>
                 }

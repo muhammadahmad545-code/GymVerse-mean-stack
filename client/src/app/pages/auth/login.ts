@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angu
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { errorMessage, fieldErrors } from '../../core/api';
+import { Gym } from '../../core/gym';
 import { Auth } from '../../core/auth';
 import { Role } from '../../core/models';
 import { Toasts } from '../../core/toast';
@@ -77,33 +78,36 @@ export function safeNext(next: string | null | undefined): string | null {
           </p>
         </form>
 
-        <div class="card-pad">
-          <h2 class="text-base font-semibold">Try a demo account</h2>
-          <p class="mt-1 text-sm text-ink-600">
-            Look around without signing up. Demo accounts are shared, so please keep things friendly. The password for all three is
-            <code class="rounded bg-ink-100 px-1.5 py-0.5 text-xs">GymVerse123</code>.
-          </p>
-          <ul class="mt-4 space-y-3">
-            @for (d of demos; track d.role) {
-              <li class="flex items-center gap-3 rounded-xl border border-ink-200 p-3">
-                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ink-900 text-white"><app-icon [name]="d.icon" /></span>
-                <div class="min-w-0 flex-1">
-                  <p class="text-sm font-semibold">{{ d.name }}</p>
-                  <p class="text-xs text-ink-500">{{ d.text }}</p>
-                </div>
-                <button type="button" class="btn-dark btn-sm shrink-0" [disabled]="busy()" (click)="demo(d.role)" [attr.aria-label]="'Sign in as the demo ' + d.name.toLowerCase()">
-                  @if (busy() === d.role) { <app-spinner [size]="12" /> } @else { Sign in }
-                </button>
-              </li>
-            }
-          </ul>
-        </div>
+        @if (gym.demoLogin()) {
+          <div class="card-pad">
+            <h2 class="text-base font-semibold">Try a demo account</h2>
+            <p class="mt-1 text-sm text-ink-600">
+              Look around without signing up. Demo accounts are shared, so please keep things friendly. The password for all three is
+              <code class="rounded bg-ink-100 px-1.5 py-0.5 text-xs">GymVerse123</code>.
+            </p>
+            <ul class="mt-4 space-y-3">
+              @for (d of demos; track d.role) {
+                <li class="flex items-center gap-3 rounded-xl border border-ink-200 p-3">
+                  <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ink-900 text-white"><app-icon [name]="d.icon" /></span>
+                  <div class="min-w-0 flex-1">
+                    <p class="text-sm font-semibold">{{ d.name }}</p>
+                    <p class="text-xs text-ink-500">{{ d.text }}</p>
+                  </div>
+                  <button type="button" class="btn-dark btn-sm shrink-0" [disabled]="busy()" (click)="demo(d.role)" [attr.aria-label]="'Sign in as the demo ' + d.name.toLowerCase()">
+                    @if (busy() === d.role) { <app-spinner [size]="12" /> } @else { Sign in }
+                  </button>
+                </li>
+              }
+            </ul>
+          </div>
+        }
       </div>
     </section>
   `,
 })
 export class LoginPage {
   private auth = inject(Auth);
+  readonly gym = inject(Gym);
   private router = inject(Router);
   private toasts = inject(Toasts);
   readonly next = input<string>();

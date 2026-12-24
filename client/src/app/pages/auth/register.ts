@@ -120,6 +120,7 @@ interface CodeCheck {
           Already have an account?
           <a routerLink="/auth/login" [queryParams]="next() ? { next: next() } : {}" class="font-semibold text-brand-700 hover:underline">Sign in</a>
         </p>
+        <p class="mt-2 text-center text-xs text-ink-500">What we keep about you is on our <a routerLink="/privacy" class="underline underline-offset-4">privacy page</a>.</p>
       </form>
     </section>
   `,

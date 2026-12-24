@@ -19,6 +19,8 @@ export interface SiteSettings {
   updatedAt?: string | null;
   /** False while no gallery photo is approved; the menu then hides the Gallery link. */
   hasGallery?: boolean;
+  /** True while the server offers the one-click demo accounts. */
+  demoLogin?: boolean;
 }
 
 /** Shown only if the API cannot be reached when the site starts. */
@@ -53,6 +55,7 @@ export class Gym {
   readonly hours = computed(() => this.settings().hours);
   readonly mapUrl = computed(() => mapEmbedUrl(this.settings().map));
   readonly hasGallery = computed(() => this.settings().hasGallery !== false);
+  readonly demoLogin = computed(() => this.settings().demoLogin === true);
 
   /**
    * Loads the settings in the background at start-up. The page never waits for it: it shows the last

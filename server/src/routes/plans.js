@@ -7,7 +7,7 @@ const { body } = require('express-validator');
 const { ExercisePlan, DietPlan, LEVELS, GOALS } = require('../models/Plan');
 const Trainer = require('../models/Trainer');
 const User = require('../models/User');
-const { protect, optionalAuth, allow } = require('../middlewares/auth');
+const { protect, optionalAuth, allow, keepPublic } = require('../middlewares/auth');
 const { validate } = require('../middlewares/validate');
 const { handle, paging, pageMeta, searchRegex, pickSort, notFound, forbidden, isId } = require('../utils/http');
 
@@ -146,6 +146,7 @@ function planRouter({ Model, rules, label, savedField, extraFilter }) {
     validate,
     handle(async (req, res) => {
       const plan = await loadOwned(req);
+      keepPublic(req, plan);
       Object.assign(plan, req.valid);
       await plan.save();
       res.json({ success: true, data: plan });
@@ -172,6 +173,7 @@ function planRouter({ Model, rules, label, savedField, extraFilter }) {
     allow('trainer', 'admin'),
     handle(async (req, res) => {
       const plan = await loadOwned(req);
+      keepPublic(req, plan);
       await User.updateMany({}, { $pull: { [savedField]: plan._id } });
       await plan.deleteOne();
       res.json({ success: true });
@@ -215,5 +217,4 @@ module.exports = {
       if (DIETS.includes(q.diet) && q.diet !== 'any') filter.diet = q.diet;
     },
   }),
-  DIETS,
 };

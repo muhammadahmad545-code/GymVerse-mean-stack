@@ -38,7 +38,6 @@ import { ImagePicker, LabelPipe, Spinner } from '../../shared/ui';
           <div class="sm:col-span-2">
             <label class="label" for="goal">Main goal</label>
             <select id="goal" name="goal" class="input" [class.invalid]="pErrors()['goal']" [(ngModel)]="profile.goal">
-              <option value="">Not set</option>
               @for (g of goals; track g) {
                 <option [value]="g">{{ g | label }}</option>
               }

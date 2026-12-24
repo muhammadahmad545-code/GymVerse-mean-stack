@@ -6,12 +6,15 @@ const express = require('express');
 const { Image } = require('../models/misc');
 const { protect } = require('../middlewares/auth');
 const { singleImage } = require('../middlewares/upload');
-const { handle, notFound, forbidden, isId } = require('../utils/http');
+const { handle, notFound, forbidden, badRequest, isId } = require('../utils/http');
 
 const rateLimit = require('express-rate-limit');
 const env = require('../config/env');
 
 const router = express.Router();
+
+// Pictures live in the database, so one account cannot keep adding them for ever.
+const MAX_IMAGES_PER_ACCOUNT = 200;
 
 // Each account may upload a limited number of images an hour, so nobody can fill the database.
 const uploadLimiter = rateLimit({
@@ -29,6 +32,9 @@ router.post(
   uploadLimiter,
   singleImage,
   handle(async (req, res) => {
+    if (req.user.role !== 'admin' && (await Image.countDocuments({ owner: req.user._id })) >= MAX_IMAGES_PER_ACCOUNT) {
+      throw badRequest('This account has reached its picture limit. Please contact the gym.');
+    }
     const image = await Image.create({
       owner: req.user._id,
       contentType: req.file.detectedType,

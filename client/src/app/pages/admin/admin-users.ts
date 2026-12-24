@@ -8,7 +8,8 @@ import { Paged, Role } from '../../core/models';
 import { Toasts } from '../../core/toast';
 import { Icon } from '../../shared/icon';
 import { Avatar, Empty, ErrorBox, LabelPipe, Loader, Pager, Spinner } from '../../shared/ui';
-import { AdminHead, DEMO_EMAILS, badgeClass } from './admin-shared';
+import { DEMO_EMAILS } from '../../core/auth';
+import { AdminHead, badgeClass } from './admin-shared';
 import { Dialog } from '../../shared/dialog';
 
 interface AdminUser {
@@ -181,7 +182,8 @@ export class AdminUsersPage implements OnDestroy {
       this.status();
       this.page();
       untracked(() => {
-        this.search.set(this.q() || '');
+        const q = this.q() || '';
+        if (q !== this.search().trim()) this.search.set(q);
         this.users.load(true);
       });
     });
@@ -208,6 +210,7 @@ export class AdminUsersPage implements OnDestroy {
   }
 
   clearFilters(): void {
+    if (this.timer) clearTimeout(this.timer);
     this.search.set('');
     this.navigate({ q: null, role: null, status: null, page: null });
   }

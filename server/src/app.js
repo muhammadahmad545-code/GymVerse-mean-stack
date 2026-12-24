@@ -12,7 +12,13 @@ const env = require('./config/env');
 const { notFoundRoute, errorHandler } = require('./middlewares/errors');
 const { emailEnabled } = require('./services/email');
 
+/** Reset and confirm links are keys to an account, so they never go into the request log. */
+const logSafeUrl = (url = '') => url.replace(/(\/(?:reset-password|verify-email)\/)[^/?#\s]+/gi, '$1[hidden]');
+morgan.token('url', (req) => logSafeUrl(req.originalUrl || req.url));
+morgan.token('referrer', (req) => logSafeUrl(req.headers.referer));
+
 const app = express();
+app.logSafeUrl = logSafeUrl;
 app.set('trust proxy', env.trustProxy);
 app.disable('x-powered-by');
 

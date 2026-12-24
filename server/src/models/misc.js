@@ -43,7 +43,7 @@ const Notification = mongoose.model(
   'Notification',
   new mongoose.Schema(
     {
-      user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+      user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
       title: { type: String, required: true, maxlength: 120 },
       body: { type: String, maxlength: 300 },
       link: { type: String, maxlength: 200 },
@@ -86,7 +86,7 @@ const Referral = mongoose.model(
   'Referral',
   new mongoose.Schema(
     {
-      referrer: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+      referrer: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
       referred: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, unique: true },
       rewardDays: { type: Number, required: true },
     },

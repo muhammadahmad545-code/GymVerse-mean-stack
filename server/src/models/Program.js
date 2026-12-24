@@ -40,7 +40,6 @@ const programSchema = new mongoose.Schema(
 
 programSchema.index({ status: 1, createdAt: -1 });
 programSchema.index({ trainer: 1, createdAt: -1 });
-programSchema.index({ title: 'text', summary: 'text', description: 'text' });
 
 const Program = mongoose.model('Program', programSchema);
 Program.CATEGORIES = CATEGORIES;

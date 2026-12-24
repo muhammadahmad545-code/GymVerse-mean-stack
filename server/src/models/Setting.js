@@ -41,9 +41,8 @@ schema.statics.site = async function site() {
   // Nearly always it exists already: a plain read is cheaper than a write on every page view.
   const found = await this.findOne({ key: 'site' });
   if (found) return found;
-  return this.findOneAndUpdate({ key: 'site' }, { $setOnInsert: { key: 'site' } }, { upsert: true, new: true, setDefaultsOnInsert: true });
+  return this.findOneAndUpdate({ key: 'site' }, { $setOnInsert: { key: 'site' } }, { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true });
 };
 
 const Setting = mongoose.model('Setting', schema);
-Setting.DEFAULTS = DEFAULTS;
 module.exports = Setting;

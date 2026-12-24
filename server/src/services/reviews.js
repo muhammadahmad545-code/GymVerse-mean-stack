@@ -35,6 +35,16 @@ function addReviewRoutes(router, { targetType, Model, visible, canReview, afterR
     }),
   );
 
+  // The signed-in person's own review, however many newer ones there are.
+  router.get(
+    '/:id/reviews/mine',
+    protect,
+    handle(async (req, res) => {
+      const target = await load(req.params.id);
+      res.json({ success: true, data: await Review.findOne({ user: req.user._id, targetType, target: target._id }).lean() });
+    }),
+  );
+
   router.post(
     '/:id/reviews',
     protect,
@@ -48,7 +58,7 @@ function addReviewRoutes(router, { targetType, Model, visible, canReview, afterR
       const review = await Review.findOneAndUpdate(
         { user: req.user._id, targetType, target: target._id },
         { rating: req.valid.rating, comment: req.valid.comment || '' },
-        { upsert: true, new: true, runValidators: true, setDefaultsOnInsert: true },
+        { upsert: true, returnDocument: 'after', runValidators: true, setDefaultsOnInsert: true },
       );
       const rating = await Review.refreshRating(targetType, target._id);
       if (afterReview) await afterReview(req, target, review);

@@ -11,9 +11,8 @@ import { Loader, UI } from '../../shared/ui';
 
 type Kind = 'exercise' | 'diet';
 
-const TEXT: Record<Kind, { eyebrow: string; title: string; text: string; noun: string; other: string; otherLink: string }> = {
+const TEXT: Record<Kind, { title: string; text: string; noun: string; other: string; otherLink: string }> = {
   exercise: {
-    eyebrow: 'Workout plans',
     title: 'Exercise plans',
     text: 'Weekly workouts from our trainers, laid out day by day with sets, reps and rest. Save the ones you like to your account.',
     noun: 'workout plan',
@@ -21,7 +20,6 @@ const TEXT: Record<Kind, { eyebrow: string; title: string; text: string; noun: s
     otherLink: '/diet-plans',
   },
   diet: {
-    eyebrow: 'Nutrition',
     title: 'Diet plans',
     text: 'A full day of meals with calories and macros, written by our trainers. Filter by goal or diet type and save what suits you.',
     noun: 'diet plan',
@@ -88,6 +86,7 @@ const TEXT: Record<Kind, { eyebrow: string; title: string; text: string; noun: s
         } @else if (list.error()) {
           <app-error [message]="list.error()!" (retry)="list.load()" />
         } @else if (list.data(); as res) {
+          <h2 class="sr-only">Plans</h2>
           <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3" [class.opacity-60]="list.loading()">
             @for (p of res.items; track p._id; let i = $index) {
               <app-plan-card [plan]="p" [kind]="kind()" [appReveal]="(i % 3) * 90" />
@@ -148,7 +147,8 @@ export class PlanListPage implements OnDestroy {
     });
     effect(() => {
       const q = this.q() || '';
-      untracked(() => this.search.set(q));
+      // Only when the address really differs, so a space being typed is not taken away.
+      untracked(() => q !== this.search().trim() && this.search.set(q));
     });
   }
 
@@ -167,6 +167,7 @@ export class PlanListPage implements OnDestroy {
   }
 
   clear(): void {
+    clearTimeout(this.timer);
     this.search.set('');
     this.router.navigate([], { queryParams: {} });
   }

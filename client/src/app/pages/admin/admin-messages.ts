@@ -4,6 +4,7 @@ import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Api, errorMessage, fieldErrors } from '../../core/api';
+import { Subscription } from 'rxjs';
 import { Message } from '../../core/models';
 import { Toasts } from '../../core/toast';
 import { Icon } from '../../shared/icon';
@@ -199,7 +200,11 @@ export class AdminMessagesPage {
     this.router.navigate([], { queryParams: { page: page > 1 ? page : null }, queryParamsHandling: 'merge' });
   }
 
+  /** The message being fetched; opening another one drops it, so a slow answer cannot take its place. */
+  private opening?: Subscription;
+
   open(m: Message): void {
+    this.opening?.unsubscribe();
     if (this.openId() !== m._id) {
       this.replyText.set('');
       this.replyError.set('');
@@ -207,7 +212,7 @@ export class AdminMessagesPage {
     this.openId.set(m._id);
     this.detail.data.set(null);
     this.detail.error.set(null);
-    this.api.get<Message>(`/messages/${m._id}`).subscribe({
+    this.opening = this.api.get<Message>(`/messages/${m._id}`).subscribe({
       next: (full) => {
         this.detail.data.set(full);
         this.patch(full);
@@ -231,8 +236,10 @@ export class AdminMessagesPage {
     this.api.post<Message>(`/messages/${m._id}/reply`, { body }).subscribe({
       next: (updated) => {
         this.sending.set(false);
-        this.replyText.set('');
-        this.detail.data.set(updated);
+        if (this.openId() === updated._id) {
+          this.replyText.set('');
+          this.detail.data.set(updated);
+        }
         this.patch(updated);
         this.toasts.success(`Reply sent to ${m.email}.`);
       },
@@ -250,7 +257,7 @@ export class AdminMessagesPage {
     this.api.put<Message>(`/messages/${m._id}/status`, { status }).subscribe({
       next: (updated) => {
         this.busy.set(false);
-        this.detail.data.set(updated);
+        if (this.openId() === updated._id) this.detail.data.set(updated);
         const leavesList = status === 'archived' ? this.status() !== 'archived' : this.status() === 'archived';
         if (leavesList || (this.status() && this.status() !== status)) this.drop(m._id);
         else this.patch(updated);

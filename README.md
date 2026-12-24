@@ -73,11 +73,11 @@ The gym hall, dumbbell rack, barbell and kettlebell pictures are this project's 
 | Database | MongoDB (images are stored in MongoDB too, so no file storage service is needed) |
 | Tests | Jest + Supertest on an in-memory MongoDB for the API, Playwright for the website in a real browser; GitHub Actions runs both on every push |
 
-Security work in the API: hashed passwords, account lockout after 5 wrong passwords, rate limits, Helmet headers, a CORS allow-list, validation on every input, escaped search, uploads checked by their real file type, and demo accounts that cannot be taken over.
+Security work in the API: hashed passwords, a 15-minute pause message after 5 wrong passwords (the right password still works, so a stranger cannot lock anyone out), rate limits, Helmet headers, a CORS allow-list, validation on every input, escaped search, uploads checked by their real file type, reset links kept out of the logs, and demo accounts that cannot be taken over or used to change what visitors see.
 
 ## Run it on your computer
 
-You need Node.js 20. You do not need MongoDB or any account: the API can run with a temporary in-memory database filled with starting content.
+You need Node.js 20.19 or newer. You do not need MongoDB or any account: the API can run with a temporary in-memory database filled with starting content.
 
 ```bash
 cd server
@@ -96,6 +96,14 @@ npm start
 Open http://localhost:4200. The login page has one-click demo accounts for a member, a trainer and an admin (password `GymVerse123`).
 
 To keep your data between runs, install MongoDB (or create a free MongoDB Atlas cluster), copy `server/.env.example` to `server/.env`, set `MONGODB_URI`, then run `npm run seed` once and `npm run dev`.
+
+## Before going live
+
+- Set `NODE_ENV=production`, a long random `JWT_SECRET`, `CLIENT_URL` (your website's address) and `TRUST_PROXY=1` on most hosts. The server warns at startup when something is missing.
+- Add the SMTP settings (below), or nobody can confirm their email or reset a password.
+- The shared demo admin only looks around on a live site. To run the gym, register your own account on the site, then make it an admin: `npm run make-admin -- you@example.com` (in `server`, with `MONGODB_URI` pointing at the live database).
+- Set `DEMO_LOGIN=off` if you do not want the public demo accounts at all.
+- Only the three demo accounts have the public password. The other sample people in the seed data get random passwords; delete them when you add real members.
 
 ## Tests
 
@@ -118,7 +126,7 @@ They cover sign-up and sign-in, a member enrolling and ticking off sessions, a t
 
 ## Email
 
-Without SMTP settings, every email (welcome, confirm email, password reset, replies, newsletter) is kept in the admin's email outbox instead of being sent, so every flow still works. To send real email, add the SMTP settings in `server/.env`; free options are Brevo (300 emails a day) or a Gmail app password.
+Without SMTP settings, every email (welcome, confirm email, password reset, replies, newsletter) is kept in the admin's email outbox instead of being sent. On your own machine you can open the links there; on a live site the outbox hides reset and confirm links, so set up email before going live. To send real email, add the SMTP settings in `server/.env`; free options are Brevo (300 emails a day) or a Gmail app password.
 
 ## Project layout
 
@@ -141,6 +149,6 @@ client/
 
 Not online yet. It will be hosted on free plans only (MongoDB Atlas M0 for the database and free tiers for the API and website).
 
-The background photo `hero.jpg` in `client/src/assets/images` came with the first version of the project; replace it with one of the gym's own photos before going live.
+The background photo `hero.webp` (and its smaller copy `hero-1000.webp`) in `client/src/assets/images` came with the first version of the project; replace it with one of the gym's own photos before going live.
 
 The photo gallery starts empty on purpose: it holds no stock photos. Trainers and admins upload the gym's own photos from the trainer studio (`/studio/gallery`), and an admin approves them before they appear.

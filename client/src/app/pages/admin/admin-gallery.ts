@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@ang
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Api, errorMessage } from '../../core/api';
-import { GalleryPhoto, Paged } from '../../core/models';
+import { GalleryPhoto } from '../../core/models';
 import { Toasts } from '../../core/toast';
 import { Icon } from '../../shared/icon';
 import { Empty, ErrorBox, ImgPipe, LabelPipe, Loader, Pager, Spinner } from '../../shared/ui';
@@ -165,8 +165,9 @@ export class AdminGalleryPage implements OnInit {
           this.pending.data.update((list) => (list || []).filter((p) => p._id !== photo._id));
           this.counts.refresh();
         } else {
-          const page = this.approved.data();
-          if (page) this.approved.data.set({ ...page, items: page.items.filter((p) => p._id !== photo._id), meta: { ...page.meta, total: page.meta.total - 1 } } as Paged<GalleryPhoto>);
+          // Ask again, stepping back if that was the last photo on this page.
+          if (this.approved.data()?.items.length === 1 && this.page > 1) this.page -= 1;
+          this.approved.load(true);
         }
         this.toasts.success('The photo was deleted.');
       },

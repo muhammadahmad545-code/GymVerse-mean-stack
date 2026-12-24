@@ -61,6 +61,7 @@ const SORTS = [
         } @else if (list.error()) {
           <app-error [message]="list.error()!" (retry)="list.load()" />
         } @else if (list.data(); as res) {
+          <h2 class="sr-only">Trainers</h2>
           <div class="stagger-4 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4" [class.opacity-60]="list.loading()">
             @for (t of res.items; track t._id; let i = $index) {
               <app-trainer-card [trainer]="t" [appReveal]="(i % 3) * 90" />
@@ -106,7 +107,8 @@ export class TrainerListPage implements OnInit, OnDestroy {
     });
     effect(() => {
       const q = this.q() || '';
-      untracked(() => this.search.set(q));
+      // Only when the address really differs, so a space being typed is not taken away.
+      untracked(() => q !== this.search().trim() && this.search.set(q));
     });
   }
 
@@ -129,6 +131,7 @@ export class TrainerListPage implements OnInit, OnDestroy {
   }
 
   clear(): void {
+    clearTimeout(this.timer);
     this.search.set('');
     this.router.navigate([], { queryParams: {} });
   }

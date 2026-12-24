@@ -3,6 +3,8 @@
  * There is no online payment: members pay at the front desk, so the site needs no paid service.
  */
 const express = require('express');
+const rateLimit = require('express-rate-limit');
+const env = require('../config/env');
 const { body } = require('express-validator');
 const MembershipPlan = require('../models/MembershipPlan');
 const User = require('../models/User');
@@ -13,6 +15,16 @@ const { notify } = require('../services/notify');
 const { handle, notFound, badRequest, isId } = require('../utils/http');
 
 const router = express.Router();
+
+// Joining sends an email, so one account cannot do it over and over.
+const joinLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: env.isTest ? 1000 : 10,
+  keyGenerator: (req) => String(req.user._id),
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, message: 'You have changed your membership many times. Please try again in an hour.' },
+});
 const DAY = 24 * 60 * 60 * 1000;
 
 router.get(
@@ -39,6 +51,7 @@ router.get(
 router.post(
   '/join',
   protect,
+  joinLimiter,
   body('plan').custom(isId).withMessage('Choose a plan.'),
   body('billing').isIn(['monthly', 'yearly']).withMessage('Choose monthly or yearly.'),
   validate,
@@ -55,13 +68,12 @@ router.post(
     if (active && String(current.plan) === String(plan._id) && current.billing === req.valid.billing) {
       throw badRequest('You already have this membership.');
     }
-    const leftMs = 0;
     user.membership = {
       plan: plan._id,
       billing: req.valid.billing,
       status: 'active',
       startedAt: now,
-      renewsAt: new Date(now.getTime() + leftMs + (periodDays + user.rewardDays) * DAY),
+      renewsAt: new Date(now.getTime() + (periodDays + user.rewardDays) * DAY),
     };
     const usedDays = user.rewardDays;
     user.rewardDays = 0;
@@ -140,7 +152,7 @@ router.put(
   validate,
   handle(async (req, res) => {
     if (!isId(req.params.id)) throw notFound('Membership plan');
-    const plan = await MembershipPlan.findByIdAndUpdate(req.params.id, req.valid, { new: true, runValidators: true });
+    const plan = await MembershipPlan.findByIdAndUpdate(req.params.id, req.valid, { returnDocument: 'after', runValidators: true });
     if (!plan) throw notFound('Membership plan');
     res.json({ success: true, data: plan });
   }),

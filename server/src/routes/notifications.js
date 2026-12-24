@@ -1,7 +1,8 @@
 /** In-app notifications for the logged-in user. */
 const express = require('express');
 const { Notification } = require('../models/misc');
-const { protect } = require('../middlewares/auth');
+const env = require('../config/env');
+const { protect, isDemo } = require('../middlewares/auth');
 const { handle, paging, pageMeta, notFound, isId } = require('../utils/http');
 
 const router = express.Router();
@@ -17,7 +18,10 @@ router.get(
       Notification.countDocuments(filter),
       Notification.countDocuments({ ...filter, read: false }),
     ]);
-    res.json({ success: true, data: items, meta: { ...pageMeta(total, p), unread } });
+    // Admin alerts quote contact messages and applications, which strangers using the demo must not read.
+    const hide = !env.demoWrites && req.user.role === 'admin' && isDemo(req.user);
+    const shown = hide ? items.map((n) => ({ ...n, body: n.body && 'Hidden in the shared demo.' })) : items;
+    res.json({ success: true, data: shown, meta: { ...pageMeta(total, p), unread } });
   }),
 );
 
@@ -40,7 +44,7 @@ router.put(
   '/:id/read',
   handle(async (req, res) => {
     if (!isId(req.params.id)) throw notFound('Notification');
-    const n = await Notification.findOneAndUpdate({ _id: req.params.id, user: req.user._id }, { read: true }, { new: true });
+    const n = await Notification.findOneAndUpdate({ _id: req.params.id, user: req.user._id }, { read: true }, { returnDocument: 'after' });
     if (!n) throw notFound('Notification');
     res.json({ success: true, data: n });
   }),

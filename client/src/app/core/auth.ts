@@ -6,7 +6,7 @@ import { Role, Session, User } from './models';
 
 const TOKEN_KEY = 'gymverse.token';
 // The three shared demo logins (same list as the server). They cannot change their password.
-const DEMO_EMAILS = ['member@gymverse.demo', 'trainer@gymverse.demo', 'admin@gymverse.demo'];
+export const DEMO_EMAILS = ['member@gymverse.demo', 'trainer@gymverse.demo', 'admin@gymverse.demo'];
 
 /** Who is signed in. The token lives in localStorage; the user is refreshed from the API on start. */
 @Injectable({ providedIn: 'root' })

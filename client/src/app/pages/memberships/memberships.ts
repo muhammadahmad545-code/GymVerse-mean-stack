@@ -11,13 +11,14 @@ import { Toasts } from '../../core/toast';
 import { LoadedBar } from '../../shared/plate';
 import { Loader, UI } from '../../shared/ui';
 import { Dialog } from '../../shared/dialog';
+import { RadioKeys } from '../../shared/radio-keys';
 
 type Billing = 'monthly' | 'yearly';
 type Mine = Membership & { rewardDays: number };
 
 @Component({
   selector: 'app-memberships-page',
-  imports: [Slide, Spotlight, Flow, RouterLink, DatePipe, LoadedBar, ...UI],
+  imports: [Slide, Spotlight, Flow, RouterLink, DatePipe, LoadedBar, ...UI, RadioKeys],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-page-head shot="cable" at="50% 22%" title="Join the gym" text="Choose a plan and join online in a minute. You pay at the front desk on your first visit, so no card details are taken here." />
@@ -53,9 +54,13 @@ type Mine = Membership & { rewardDays: number };
         </div>
       }
 
+      @if (auth.signedIn() && mine.error()) {
+        <app-error class="mb-8 block" [message]="mine.error()!" (retry)="mine.load()" />
+      }
+
       <!-- Billing toggle -->
       <div class="flex flex-col items-center gap-2">
-        <div appSlide class="switch" role="radiogroup" aria-label="Billing period">
+        <div appSlide class="switch" appRadioKeys role="radiogroup" aria-label="Billing period">
           @for (b of billings; track b) {
             <button
               type="button"
@@ -102,14 +107,14 @@ type Mine = Membership & { rewardDays: number };
                   }
                 </p>
                 <ul class="price-list mb-8 flex-1 content-start">
-                  @for (f of plan.features; track f) {
+                  @for (f of plan.features; track $index) {
                     <li class="flex gap-2.5"><app-icon name="check" [size]="16" class="mt-0.5" /> {{ f }}</li>
                   }
                 </ul>
                 @if (isCurrent(plan)) {
                   <p class="mt-6 flex items-center justify-center gap-2 rounded-lg bg-emerald-50 py-2.5 text-sm font-semibold text-emerald-800"><app-icon name="check" [size]="16" /> Your current plan</p>
                 } @else {
-                  <button type="button" [class]="plan.highlighted ? 'btn btn-lg w-full !bg-coal !text-white hover:!bg-coal/85' : 'btn-outline btn-lg w-full'" [disabled]="!!joining()" (click)="join(plan)">
+                  <button type="button" [class]="plan.highlighted ? 'btn btn-lg w-full !bg-coal !text-white hover:!bg-coal/85' : 'btn-outline btn-lg w-full'" [disabled]="!!joining() || mine.loading() || !!mine.error()" (click)="join(plan)">
                     @if (joining() === plan._id) {
                       <app-spinner [size]="14" />
                     }

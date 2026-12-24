@@ -54,6 +54,10 @@ function errorHandler(err, req, res, next) {
   } else if (err.type === 'entity.too.large') {
     status = 413;
     message = 'The request is too large.';
+  } else if (err.status >= 400 && err.status < 500) {
+    // For example an address that cannot be decoded.
+    status = err.status;
+    message = 'That request could not be understood.';
   }
 
   if (status >= 500 && !env.isTest) console.error(err);

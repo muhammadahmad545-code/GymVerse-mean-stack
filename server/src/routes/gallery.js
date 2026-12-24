@@ -33,7 +33,7 @@ router.get(
   protect,
   allow('trainer', 'admin'),
   handle(async (req, res) => {
-    res.json({ success: true, data: await GalleryPhoto.find({ uploadedBy: req.user._id }).sort({ createdAt: -1 }).lean() });
+    res.json({ success: true, data: await GalleryPhoto.find({ uploadedBy: req.user._id }).sort({ createdAt: -1 }).limit(500).lean() });
   }),
 );
 
@@ -44,7 +44,7 @@ router.get(
   allow('admin'),
   handle(async (req, res) => {
     const status = ['pending', 'approved', 'rejected'].includes(req.query.status) ? req.query.status : 'pending';
-    res.json({ success: true, data: await GalleryPhoto.find({ status }).sort({ createdAt: -1 }).populate('uploadedBy', 'name role').lean() });
+    res.json({ success: true, data: await GalleryPhoto.find({ status }).sort({ createdAt: -1 }).limit(500).populate('uploadedBy', 'name role').lean() });
   }),
 );
 
@@ -75,7 +75,7 @@ router.put(
   validate,
   handle(async (req, res) => {
     if (!isId(req.params.id)) throw notFound('Photo');
-    const photo = await GalleryPhoto.findByIdAndUpdate(req.params.id, { status: req.valid.status }, { new: true });
+    const photo = await GalleryPhoto.findByIdAndUpdate(req.params.id, { status: req.valid.status }, { returnDocument: 'after' });
     if (!photo) throw notFound('Photo');
     await notify(photo.uploadedBy, req.valid.status === 'approved' ? 'Your photo is in the gallery' : 'Your photo was not approved', photo.caption, '/gallery');
     res.json({ success: true, data: photo });

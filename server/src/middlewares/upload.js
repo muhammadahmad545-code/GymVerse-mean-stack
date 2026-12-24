@@ -8,7 +8,8 @@ const { badRequest } = require('../utils/http');
 
 const imageUpload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: env.maxImageBytes, files: 1 },
+  // One picture and no other form fields, so a request cannot fill the server's memory with text.
+  limits: { fileSize: env.maxImageBytes, files: 1, fields: 0 },
 });
 
 /** Detects JPEG, PNG and WebP from the file's signature. */
@@ -21,8 +22,13 @@ function sniffImageType(buffer) {
 }
 
 /** Accepts one image in the `image` field and checks it really is an image. */
+const receive = imageUpload.single('image');
 const singleImage = [
-  imageUpload.single('image'),
+  (req, res, next) =>
+    receive(req, res, (err) => {
+      if (!err) return next();
+      next(err instanceof multer.MulterError ? err : badRequest('That upload could not be read.'));
+    }),
   (req, res, next) => {
     if (!req.file) return next(badRequest('Choose an image to upload.'));
     const type = sniffImageType(req.file.buffer);
@@ -32,4 +38,4 @@ const singleImage = [
   },
 ];
 
-module.exports = { singleImage, sniffImageType };
+module.exports = { singleImage };

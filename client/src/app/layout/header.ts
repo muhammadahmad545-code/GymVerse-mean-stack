@@ -108,15 +108,6 @@ export class Header {
     ].filter((l) => l.path !== '/gallery' || this.gym.hasGallery()),
   );
 
-  readonly menu = computed(() => {
-    const role = this.auth.role();
-    const items = [{ path: '/dashboard', label: 'My dashboard', icon: 'home' }];
-    if (role === 'trainer' || role === 'admin') items.push({ path: '/studio', label: 'Trainer studio', icon: 'dumbbell' });
-    if (role === 'admin') items.push({ path: '/admin', label: 'Admin', icon: 'shield' });
-    items.push({ path: '/dashboard/messages', label: 'Messages', icon: 'message' }, { path: '/dashboard/settings', label: 'Settings', icon: 'settings' });
-    return items;
-  });
-
   constructor() {
     const zone = inject(NgZone);
     const check = () => scrollY > 24 !== this.scrolled() && zone.run(() => this.scrolled.set(scrollY > 24));

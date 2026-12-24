@@ -70,7 +70,9 @@ const PAGES: [title: string, path: string, words: string][] = [
             <app-icon name="arrow-right" [size]="16" />
           </button>
         } @empty {
-          <p class="px-5 py-8 text-center text-sm text-ink-600">Nothing matches “{{ term() }}”. Try a kind of training, such as strength or yoga.</p>
+          <p class="px-5 py-8 text-center text-sm text-ink-600">
+            {{ searching() ? 'Searching…' : 'Nothing matches “' + term() + '”. Try a kind of training, such as strength or yoga.' }}
+          </p>
         }
       </div>
     </dialog>
@@ -113,6 +115,8 @@ export class Search {
     ),
     { initialValue: { q: '', hits: [] as Hit[] } },
   );
+
+  readonly searching = computed(() => this.term().trim().length >= 2 && this.found().q.toLowerCase() !== this.term().trim().toLowerCase());
 
   readonly hits = computed<Hit[]>(() => {
     const q = this.term().trim().toLowerCase();

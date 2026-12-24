@@ -43,6 +43,12 @@ async function signupsByMonth() {
   return months;
 }
 
+/** The shared demo admin sees real people's names but not how to contact them. */
+function hideContact(req, person) {
+  if (!isDemo(req.user) || isDemo(person)) return person;
+  return { ...person, email: maskEmail(person.email), ...(person.phone ? { phone: '•••' } : {}) };
+}
+
 router.get(
   '/overview',
   handle(async (req, res) => {
@@ -85,7 +91,7 @@ router.get(
         currency: plans[0]?.currency || 'PKR',
         membershipsByPlan,
         signupsByMonth: await signupsByMonth(),
-        recentUsers,
+        recentUsers: recentUsers.map((u) => hideContact(req, u)),
       },
     });
   }),
@@ -106,7 +112,7 @@ router.get(
       User.find(filter).sort({ createdAt: -1 }).skip(p.skip).limit(p.limit).populate('membership.plan', 'name').lean(),
       User.countDocuments(filter),
     ]);
-    const shown = items.map(({ password, ...u }) => (demo && !isDemo(u) ? { ...u, email: maskEmail(u.email), phone: u.phone ? '•••' : u.phone } : u));
+    const shown = items.map(({ password, ...u }) => hideContact(req, u));
     res.json({ success: true, data: shown, meta: pageMeta(total, p) });
   }),
 );
@@ -184,8 +190,8 @@ router.get(
   '/trainers',
   handle(async (req, res) => {
     const status = ['pending', 'approved', 'rejected', 'suspended'].includes(req.query.status) ? req.query.status : 'pending';
-    const items = await Trainer.find({ status }).sort({ updatedAt: -1 }).populate('user', 'name email avatar createdAt').lean();
-    res.json({ success: true, data: items });
+    const items = await Trainer.find({ status }).sort({ updatedAt: -1 }).limit(500).populate('user', 'name email avatar createdAt').lean();
+    res.json({ success: true, data: items.map((t) => (t.user ? { ...t, user: hideContact(req, t.user) } : t)) });
   }),
 );
 
@@ -260,7 +266,7 @@ router.get(
   '/posts',
   handle(async (req, res) => {
     const filter = ['draft', 'pending', 'published', 'rejected'].includes(req.query.status) ? { status: req.query.status } : { status: 'pending' };
-    res.json({ success: true, data: await Post.find(filter).sort({ updatedAt: -1 }).select('-comments').populate('author', 'name role').lean() });
+    res.json({ success: true, data: await Post.find(filter).sort({ updatedAt: -1 }).limit(500).select('-comments').populate('author', 'name role').lean() });
   }),
 );
 

@@ -72,13 +72,13 @@ import { Loader, UI } from '../../shared/ui';
 
     <!-- Lightbox -->
     @if (current(); as photo) {
-      <div class="fixed inset-0 z-50 flex flex-col bg-ink-950/95" role="dialog" aria-modal="true" [attr.aria-label]="photo.caption" (click)="close()">
+      <div class="fixed inset-0 z-50 flex flex-col bg-ink-950/95" role="dialog" aria-modal="true" [attr.aria-label]="photo.caption" tabindex="-1" (click)="backdrop($event)" (keydown.escape)="close()">
         <div class="flex items-center justify-between gap-4 p-4 text-sm text-ink-300">
           <span>{{ index()! + 1 }} of {{ items().length }}</span>
           <button #closeButton type="button" class="rounded-full p-2 text-white hover:bg-paper/10" (click)="close()" aria-label="Close"><app-icon name="x" [size]="24" /></button>
         </div>
         <div class="relative flex min-h-0 flex-1 items-center justify-center px-4 sm:px-16">
-          <img [src]="photo.image | img" [alt]="photo.caption" class="max-h-full max-w-full rounded-lg object-contain" (click)="$event.stopPropagation()" />
+          <img [src]="photo.image | img" [alt]="photo.caption" class="max-h-full max-w-full rounded-lg object-contain" />
           @if (items().length > 1) {
             <button type="button" class="absolute left-2 top-1/2 -translate-y-1/2 rounded-full bg-paper/10 p-3 text-white hover:bg-paper/20 sm:left-4" (click)="move(-1, $event)" aria-label="Previous photo">
               <app-icon name="chevron-left" [size]="24" />
@@ -88,7 +88,7 @@ import { Loader, UI } from '../../shared/ui';
             </button>
           }
         </div>
-        <div class="p-4 text-center" (click)="$event.stopPropagation()">
+        <div class="p-4 text-center" data-keep>
           <p class="font-medium text-white">{{ photo.caption }}</p>
           <p class="mt-1 text-xs text-ink-500">
             {{ photo.category | label }}
@@ -159,6 +159,11 @@ export class GalleryPage implements OnInit, OnDestroy {
     document.body.style.overflow = '';
     this.opener?.focus();
     this.opener = null;
+  }
+
+  /** A click on the dark area around the photo closes it; Escape does the same from the keyboard. */
+  backdrop(event: Event): void {
+    if (!(event.target as Element).closest('img, button, [data-keep]')) this.close();
   }
 
   move(step: number, event?: Event): void {

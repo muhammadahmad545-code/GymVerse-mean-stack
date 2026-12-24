@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, Injectable, effect, inject, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, Injectable, effect, inject, signal, viewChild, afterNextRender } from '@angular/core';
 import { Icon } from './icon';
 
 interface Ask {
@@ -46,7 +46,6 @@ export class Dialog {
       class="dialog-box m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border-0 bg-white p-0 shadow-2xl backdrop:bg-ink-950/70 backdrop:backdrop-blur-sm"
       aria-labelledby="dialog-text"
       (cancel)="$event.preventDefault(); dialog.answer(false)"
-      (click)="backdrop($event)"
     >
       @if (dialog.current(); as c) {
         <div class="flex gap-4 p-6">
@@ -69,6 +68,11 @@ export class DialogHost {
   private readonly ok = viewChild<ElementRef<HTMLButtonElement>>('ok');
 
   constructor() {
+    // A click on the dark area around the box counts as "no" (Escape does the same from the keyboard).
+    afterNextRender(() => {
+      const el = this.box().nativeElement;
+      el.addEventListener('click', (e) => e.target === el && this.dialog.answer(false));
+    });
     effect(() => {
       const open = !!this.dialog.current();
       const el = this.box().nativeElement;
@@ -78,10 +82,5 @@ export class DialogHost {
         queueMicrotask(() => (this.dialog.current()?.danger ? el.querySelector<HTMLButtonElement>('.btn-outline') : this.ok()?.nativeElement)?.focus());
       } else if (!open && el.open) el.close();
     });
-  }
-
-  /** A click on the dark area around the box counts as "no". */
-  backdrop(e: MouseEvent): void {
-    if (e.target === this.box().nativeElement) this.dialog.answer(false);
   }
 }

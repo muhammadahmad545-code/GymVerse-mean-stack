@@ -5,7 +5,7 @@
 const express = require('express');
 const { body } = require('express-validator');
 const Post = require('../models/Post');
-const { protect, optionalAuth, allow } = require('../middlewares/auth');
+const { protect, optionalAuth, allow, keepPublic } = require('../middlewares/auth');
 const { validate } = require('../middlewares/validate');
 const { notify, notifyAdmins } = require('../services/notify');
 const { handle, paging, pageMeta, searchRegex, notFound, forbidden, badRequest, isId, slugify, ownImage } = require('../utils/http');
@@ -131,6 +131,7 @@ router.put(
     if (!isId(req.params.id)) throw notFound('Post');
     const post = await Post.findById(req.params.id);
     if (!post || !canEdit(req.user, post)) throw notFound('Post');
+    keepPublic(req, post);
     if (req.valid.title && req.valid.title !== post.title && post.status !== 'published') post.slug = await uniqueSlug(req.valid.title, post._id);
     Object.assign(post, req.valid);
     // A trainer editing a published post sends it back for review.
@@ -207,6 +208,7 @@ router.delete(
     if (!isId(req.params.id)) throw notFound('Post');
     const post = await Post.findById(req.params.id);
     if (!post || !canEdit(req.user, post)) throw notFound('Post');
+    keepPublic(req, post);
     await post.deleteOne();
     res.json({ success: true });
   }),

@@ -8,7 +8,7 @@ const Program = require('../models/Program');
 const Trainer = require('../models/Trainer');
 const Enrollment = require('../models/Enrollment');
 const User = require('../models/User');
-const { protect, optionalAuth, allow } = require('../middlewares/auth');
+const { protect, optionalAuth, allow, keepPublic } = require('../middlewares/auth');
 const { validate } = require('../middlewares/validate');
 const { addReviewRoutes } = require('../services/reviews');
 const { notify } = require('../services/notify');
@@ -169,6 +169,7 @@ router.put(
   validate,
   handle(async (req, res) => {
     const program = await loadOwned(req);
+    keepPublic(req, program);
     Object.assign(program, req.valid);
     checkSessions(program);
     if (program.status === 'published' && program.sessions.length === 0) throw badRequest('A published program needs at least one session.');
@@ -202,6 +203,7 @@ router.delete(
   allow('trainer', 'admin'),
   handle(async (req, res) => {
     const program = await loadOwned(req);
+    keepPublic(req, program);
     await Promise.all([
       Enrollment.deleteMany({ program: program._id }),
       require('../models/Review').deleteMany({ targetType: 'Program', target: program._id }),

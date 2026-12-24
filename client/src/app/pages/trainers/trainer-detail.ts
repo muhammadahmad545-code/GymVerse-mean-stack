@@ -265,7 +265,15 @@ export class TrainerDetailPage {
   constructor() {
     effect(() => {
       this.id();
-      untracked(() => this.trainer.load());
+      untracked(() => {
+        // Nothing typed for one trainer is carried over to the next.
+        this.subject.set('');
+        this.body.set('');
+        this.sent.set(false);
+        this.errors.set({});
+        this.favBusy.set(false);
+        this.trainer.load();
+      });
     });
     effect(() => {
       const t = this.trainer.data();

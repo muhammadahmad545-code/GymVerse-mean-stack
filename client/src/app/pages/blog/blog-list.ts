@@ -127,7 +127,8 @@ export class BlogListPage implements OnInit, OnDestroy {
     });
     effect(() => {
       const q = this.q() || '';
-      untracked(() => this.search.set(q));
+      // Only when the address really differs, so a space being typed is not taken away.
+      untracked(() => q !== this.search().trim() && this.search.set(q));
     });
   }
 
@@ -151,6 +152,7 @@ export class BlogListPage implements OnInit, OnDestroy {
   }
 
   clear(): void {
+    clearTimeout(this.timer);
     this.search.set('');
     this.router.navigate([], { queryParams: {} });
   }

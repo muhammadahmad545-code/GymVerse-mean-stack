@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/c
 import { FormsModule } from '@angular/forms';
 import { Icon } from './icon';
 import { Flow } from './flow';
+import { RadioKeys } from './radio-keys';
 
 /** Real plate sizes, drawn at 435 units to the metre. */
 const DISCS = [
@@ -34,7 +35,7 @@ const step = (kg: number) => Math.round(kg / 2.5) * 2.5;
 /** Choose a weight and see which plates go on the bar, with warm-up sets on the way there. */
 @Component({
   selector: 'app-plate-calculator',
-  imports: [FormsModule, Icon, Flow],
+  imports: [FormsModule, Icon, Flow, RadioKeys],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },
   template: `
@@ -51,7 +52,7 @@ const step = (kg: number) => Math.round(kg / 2.5) * 2.5;
           <input type="range" class="weight-slider" [min]="bar()" max="260" step="2.5" [ngModel]="goal()" (ngModelChange)="set($event)" [style.--fill]="fill()" aria-label="Weight in kilograms" [attr.aria-valuetext]="goal() + ' kilograms'" />
           <button type="button" class="round-btn" (click)="nudge(2.5)" [disabled]="goal() >= 260" aria-label="2.5 kg more"><app-icon name="plus" [size]="20" /></button>
         </div>
-        <div class="mt-5 flex flex-wrap items-center gap-2" role="radiogroup" aria-label="Bar">
+        <div class="mt-5 flex flex-wrap items-center gap-2" appRadioKeys role="radiogroup" aria-label="Bar">
           @for (b of [20, 15]; track b) {
             <button type="button" role="radio" class="chip" [class.active]="bar() === b" [attr.aria-checked]="bar() === b" (click)="useBar(b)">{{ b }} kg bar</button>
           }
@@ -94,7 +95,7 @@ const step = (kg: number) => Math.round(kg / 2.5) * 2.5;
     </div>
 
     <div class="page mt-10">
-      <h3 class="font-semibold">Work up to it</h3>
+      <h2 class="font-semibold">Work up to it</h2>
       <ol class="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-ink-300 bg-ink-300 sm:grid-cols-5">
         @for (s of ladder(); track $index) {
           <li class="bg-ink-50 max-sm:last:col-span-2">

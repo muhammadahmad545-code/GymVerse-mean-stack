@@ -2,10 +2,11 @@ import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, OnInit, comp
 import { DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { BarController, BarElement, CategoryScale, Chart, LinearScale, Tooltip } from 'chart.js';
+import { tap } from 'rxjs';
 import { Api } from '../../core/api';
 import { Icon } from '../../shared/icon';
 import { AgoPipe, Avatar, ErrorBox, LabelPipe, Loader } from '../../shared/ui';
-import { AdminHead, AdminOverviewData, badgeClass } from './admin-shared';
+import { AdminCounts, AdminHead, AdminOverviewData, badgeClass } from './admin-shared';
 
 Chart.register(BarController, BarElement, CategoryScale, LinearScale, Tooltip);
 
@@ -140,7 +141,8 @@ Chart.register(BarController, BarElement, CategoryScale, LinearScale, Tooltip);
 })
 export class AdminOverview implements OnInit, OnDestroy {
   private api = inject(Api);
-  readonly data = new Loader(() => this.api.get<AdminOverviewData>('/admin/overview'));
+  private counts = inject(AdminCounts);
+  readonly data = new Loader(() => this.api.get<AdminOverviewData>('/admin/overview').pipe(tap((d) => this.counts.counts.set(d.counts))));
   private canvas = viewChild<ElementRef<HTMLCanvasElement>>('chart');
   private chart: Chart | null = null;
 

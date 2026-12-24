@@ -208,7 +208,11 @@ export class BlogPostPage {
   constructor() {
     effect(() => {
       this.slug();
-      untracked(() => this.post.load());
+      untracked(() => {
+        this.draft.set('');
+        this.commentError.set('');
+        this.post.load();
+      });
     });
     effect(() => {
       const p = this.post.data();

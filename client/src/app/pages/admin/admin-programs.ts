@@ -138,7 +138,8 @@ export class AdminProgramsPage implements OnDestroy {
       this.status();
       this.page();
       untracked(() => {
-        this.search.set(this.q() || '');
+        const q = this.q() || '';
+        if (q !== this.search().trim()) this.search.set(q);
         this.programs.load(true);
       });
     });

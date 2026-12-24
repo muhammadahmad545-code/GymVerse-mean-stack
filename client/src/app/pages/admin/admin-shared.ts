@@ -26,9 +26,6 @@ export interface AdminOverviewData {
   recentUsers: { _id: string; name: string; email: string; role: string; createdAt: string }[];
 }
 
-/** The shared demo accounts the server refuses to change (see server/src/config/env.js). */
-export const DEMO_EMAILS = ['member@gymverse.demo', 'trainer@gymverse.demo', 'admin@gymverse.demo'];
-
 /** Queue counts for the admin side navigation. Pages call refresh() after changing a queue. */
 @Injectable({ providedIn: 'root' })
 export class AdminCounts {

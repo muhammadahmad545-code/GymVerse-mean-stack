@@ -12,9 +12,19 @@ const { protect, optionalAuth, allow } = require('../middlewares/auth');
 const { validate } = require('../middlewares/validate');
 const { sendEmail, layout } = require('../services/email');
 const { notify, notifyAdmins } = require('../services/notify');
-const { handle, paging, pageMeta, notFound, forbidden, isId } = require('../utils/http');
+const { handle, paging, pageMeta, notFound, forbidden, badRequest, isId } = require('../utils/http');
 
 const router = express.Router();
+const MAX_REPLIES = 100;
+// Each reply can send an email.
+const replyLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: env.isTest ? 1000 : 30,
+  keyGenerator: (req) => String(req.user._id),
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, message: 'You have sent a lot of replies. Please try again later.' },
+});
 const contactLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: env.isTest ? 1000 : 10, message: { success: false, message: 'You have sent a lot of messages. Please try again later.' } });
 
 router.post(
@@ -22,7 +32,7 @@ router.post(
   contactLimiter,
   optionalAuth,
   body('name').isString().trim().isLength({ min: 2, max: 60 }).withMessage('Enter your name.'),
-  body('email').isEmail().withMessage('Enter a valid email address.').isLength({ max: 120 }).withMessage('Use an email address under 120 characters.').normalizeEmail({ gmail_remove_dots: false }),
+  body('email').isString().withMessage('Enter a valid email address.').isEmail().withMessage('Enter a valid email address.').isLength({ max: 120 }).withMessage('Use an email address under 120 characters.').normalizeEmail({ gmail_remove_dots: false }),
   body('subject').isString().trim().isLength({ min: 3, max: 120 }).withMessage('Write a subject of 3 to 120 characters.'),
   body('body').isString().trim().isLength({ min: 10, max: 3000 }).withMessage('Write 10 to 3000 characters.'),
   validate,
@@ -36,7 +46,7 @@ router.post(
 /** Which messages a user may read as the recipient: admins get the gym's, trainers their own. */
 async function inboxFilter(user) {
   if (user.role === 'admin') return { to: 'gym' };
-  const trainer = await Trainer.findOne({ user: user._id }).select('_id');
+  const trainer = await Trainer.findOne({ user: user._id, status: 'approved' }).select('_id');
   if (!trainer) throw forbidden();
   return { to: 'trainer', trainer: trainer._id };
 }
@@ -65,6 +75,7 @@ router.get(
   handle(async (req, res) => {
     const items = await Message.find({ from: req.user._id })
       .sort({ updatedAt: -1 })
+      .limit(200)
       .populate({ path: 'trainer', select: 'user', populate: { path: 'user', select: 'name' } })
       .lean();
     res.json({ success: true, data: items });
@@ -80,7 +91,8 @@ async function loadMessage(req) {
   let isRecipient = false;
   if (message.to === 'gym') isRecipient = req.user.role === 'admin';
   else {
-    const trainer = await Trainer.findOne({ user: req.user._id }).select('_id');
+    // A suspended or rejected trainer can no longer read or answer members.
+    const trainer = await Trainer.findOne({ user: req.user._id, status: 'approved' }).select('_id');
     isRecipient = Boolean(trainer && String(trainer._id) === String(message.trainer));
   }
   if (!isSender && !isRecipient) throw notFound('Message');
@@ -107,10 +119,12 @@ router.get(
 router.post(
   '/:id/reply',
   protect,
+  replyLimiter,
   body('body').isString().trim().isLength({ min: 2, max: 3000 }).withMessage('Write 2 to 3000 characters.'),
   validate,
   handle(async (req, res) => {
     const { message, isRecipient } = await loadMessage(req);
+    if (message.replies.length >= MAX_REPLIES) throw badRequest('This conversation is full. Please start a new message.');
     message.replies.push({ by: req.user._id, byName: req.user.name, body: req.valid.body });
     if (isRecipient) {
       message.status = 'replied';

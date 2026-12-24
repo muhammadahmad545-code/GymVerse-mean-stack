@@ -75,11 +75,11 @@ let nextKey = 1;
             </div>
             <div>
               <label class="label" for="goals">What members will achieve</label>
-              <app-list-input inputId="goals" placeholder="For example: Squat your body weight" [max]="8" [minLength]="3" [maxLength]="120" [(values)]="f.goals" />
+              <app-list-input inputId="goals" placeholder="For example: Squat your body weight" [max]="8" [minLength]="3" [maxLength]="120" [(values)]="f.goals" (valuesChange)="dirty.set(true)" />
             </div>
             <div>
               <label class="label" for="equipment">Equipment needed</label>
-              <app-list-input inputId="equipment" placeholder="For example: Barbell" [max]="15" [maxLength]="60" [(values)]="f.equipment" />
+              <app-list-input inputId="equipment" placeholder="For example: Barbell" [max]="15" [maxLength]="60" [(values)]="f.equipment" (valuesChange)="dirty.set(true)" />
             </div>
           </section>
 
@@ -87,7 +87,7 @@ let nextKey = 1;
             <h3 class="font-semibold">Details</h3>
             <div>
               <span class="label">Cover image</span>
-              <app-image-picker [(value)]="f.cover" />
+              <app-image-picker [(value)]="f.cover" (valueChange)="dirty.set(true)" />
             </div>
             <div class="grid grid-cols-2 gap-3">
               <div>
@@ -277,6 +277,7 @@ export class ProgramEditorPage implements OnInit {
   }
 
   addRow(): void {
+    this.dirty.set(true);
     const last = this.sessions[this.sessions.length - 1];
     const week = last ? last.week : 1;
     const day = last ? Math.min(7, Number(last.day) + 2) : 1;
@@ -284,16 +285,19 @@ export class ProgramEditorPage implements OnInit {
   }
 
   removeRow(i: number): void {
+    this.dirty.set(true);
     this.sessions = this.sessions.filter((_, x) => x !== i);
   }
 
   move(i: number, by: number): void {
+    this.dirty.set(true);
     const list = [...this.sessions];
     [list[i], list[i + by]] = [list[i + by], list[i]];
     this.sessions = list;
   }
 
   sortRows(): void {
+    this.dirty.set(true);
     this.sessions = [...this.sessions].sort((a, b) => a.week - b.week || a.day - b.day);
   }
 
@@ -307,6 +311,7 @@ export class ProgramEditorPage implements OnInit {
     const copies: SessionRow[] = [];
     for (let w = 2; w <= weeks; w++) for (const s of week1) copies.push({ ...s, key: nextKey++, _id: undefined, week: w });
     this.sessions = [...week1, ...copies];
+    this.dirty.set(true);
     this.toasts.success(`Week 1 was copied into weeks 2 to ${weeks}.`);
   }
 
@@ -382,6 +387,7 @@ export class ProgramEditorPage implements OnInit {
           if (savedId && !id) {
             // The new program was saved; only publishing failed. Continue on its edit page.
             this.toasts.error(`Saved as a draft, but not published: ${errorMessage(err)}`);
+            this.dirty.set(false);
             this.router.navigate(['/studio/programs', savedId], { replaceUrl: true });
             return;
           }

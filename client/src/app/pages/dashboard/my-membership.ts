@@ -14,10 +14,11 @@ import { Icon } from '../../shared/icon';
 import { ErrorBox, Loader, MoneyPipe, SkeletonGrid, Spinner } from '../../shared/ui';
 import { MyMembership, planOf } from './overview';
 import { Dialog } from '../../shared/dialog';
+import { RadioKeys } from '../../shared/radio-keys';
 
 @Component({
   selector: 'app-my-membership-page',
-  imports: [Slide, Flow, RouterLink, DatePipe, Icon, Logo, LoadedBar, Shot, ErrorBox, SkeletonGrid, Spinner, MoneyPipe],
+  imports: [Slide, Flow, RouterLink, DatePipe, Icon, Logo, LoadedBar, Shot, ErrorBox, SkeletonGrid, Spinner, MoneyPipe, RadioKeys],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (mine.loading()) {
@@ -54,7 +55,7 @@ import { Dialog } from '../../shared/dialog';
             </div>
           </div>
           <ul class="mt-6 grid gap-2 text-sm text-ink-700 sm:grid-cols-2">
-            @for (f of p.features; track f) {
+            @for (f of p.features; track $index) {
               <li class="flex gap-2"><app-icon name="check" [size]="16" class="mt-0.5 text-emerald-600" /> {{ f }}</li>
             }
           </ul>
@@ -85,7 +86,7 @@ import { Dialog } from '../../shared/dialog';
                 <p class="mt-2 text-sm font-medium text-brand-700"><app-icon name="gift" [size]="14" /> Your {{ m.rewardDays }} free days from referrals are added to your first period.</p>
               }
             </div>
-            <div appSlide class="switch" role="radiogroup" aria-label="Billing">
+            <div appSlide class="switch" appRadioKeys role="radiogroup" aria-label="Billing">
               @for (b of billings; track b.value) {
                 <button type="button" role="radio" [attr.aria-checked]="billing() === b.value" (click)="billing.set(b.value)">
                   {{ b.label }}
@@ -112,7 +113,7 @@ import { Dialog } from '../../shared/dialog';
                     <span class="text-sm text-ink-500"> / {{ billing() === 'yearly' ? 'year' : 'month' }}</span>
                   </p>
                   <ul class="mt-5 flex-1 space-y-2 text-sm text-ink-700">
-                    @for (f of p.features; track f) {
+                    @for (f of p.features; track $index) {
                       <li class="flex gap-2"><app-icon name="check" [size]="16" class="mt-0.5 text-emerald-600" /> {{ f }}</li>
                     }
                   </ul>
@@ -159,8 +160,10 @@ export class MyMembershipPage implements OnInit {
     this.plans.load();
   }
 
-  join(plan: MembershipPlan): void {
+  async join(plan: MembershipPlan): Promise<void> {
     const price = this.billing() === 'yearly' ? plan.yearlyPrice : plan.monthlyPrice;
+    const question = `Join ${plan.name} (${this.billing()})? You pay ${plan.currency} ${price.toLocaleString('en-US')} at the front desk on your first visit.`;
+    if (!await this.dialog.ask(question)) return;
     this.busy.set(plan._id);
     this.api.post<Membership>('/memberships/join', { plan: plan._id, billing: this.billing() }).subscribe({
       next: (m) => {

@@ -112,7 +112,7 @@ export class BarbellScene {
 
   /** Throws when the browser has no hardware WebGL, so the page can show its still version instead. */
   constructor(
-    private readonly canvas: HTMLCanvasElement,
+    canvas: HTMLCanvasElement,
     readonly state: BarState,
   ) {
     this.renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, failIfMajorPerformanceCaveat: true });

@@ -3,8 +3,10 @@
  * missing, so it never overwrites changes made on the site.
  *
  *   npm run seed            uses MONGODB_URI from .env
- *   npm run seed -- --reset empties the database first (asks no questions: never use on real data)
+ *   npm run seed -- --reset empties the database first: never use on real data. A database that is not
+ *                           on this computer also needs --yes.
  */
+const crypto = require('crypto');
 const mongoose = require('mongoose');
 const env = require('../src/config/env');
 const User = require('../src/models/User');
@@ -29,7 +31,9 @@ const daysAgo = (n) => new Date(Date.now() - n * 86400000);
 async function upsertUser(fields) {
   const existing = await User.findOne({ email: fields.email });
   if (existing) return existing;
-  return User.create({ password: DEMO_PASSWORD, emailVerified: true, ...fields });
+  // Only the three demo accounts are open to visitors. Every other sample person gets a password nobody knows.
+  const password = env.demoEmails.includes(fields.email) ? DEMO_PASSWORD : `${crypto.randomBytes(24).toString('base64url')}a1`;
+  return User.create({ password, emailVerified: true, ...fields });
 }
 
 async function seed({ log = console.log } = {}) {
@@ -175,8 +179,12 @@ module.exports = { seed, DEMO_PASSWORD };
 
 if (require.main === module) {
   (async () => {
+    const reset = process.argv.includes('--reset');
+    if (reset && !/^mongodb:\/\/(127\.0\.0\.1|localhost)[:/]/.test(env.mongoUri) && !process.argv.includes('--yes')) {
+      throw new Error('--reset would delete everything in a database that is not on this computer. Add --yes if you really mean it.');
+    }
     await mongoose.connect(env.mongoUri);
-    if (process.argv.includes('--reset')) {
+    if (reset) {
       await mongoose.connection.dropDatabase();
       console.log('Database emptied.');
     }

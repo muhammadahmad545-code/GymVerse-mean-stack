@@ -20,6 +20,8 @@ const bcrypt = require('bcryptjs');
 // A real bcrypt hash of a random string, used when an email has no account.
 const DUMMY_HASH = '$2a$12$oTmHW0cq5oJcN8/IAIe5ZuY6dzHSeg6b1XubS6iPNrnzse5y.a0zy';
 const MAX_REFERRAL_REWARDS = 20;
+// An admin's review notes about a trainer are private.
+const PUBLIC_TRAINER = '-reviewNote -reviewedBy';
 
 const router = express.Router();
 const REFERRAL_REWARD_DAYS = 14;
@@ -58,7 +60,7 @@ async function sendVerifyEmail(user) {
 
 /** Gives both people their free days once a referred friend confirms their email. Capped per referrer. */
 async function rewardReferral(user) {
-  const referral = await Referral.findOneAndUpdate({ referred: user._id, rewardDays: 0 }, { rewardDays: REFERRAL_REWARD_DAYS }, { new: true });
+  const referral = await Referral.findOneAndUpdate({ referred: user._id, rewardDays: 0 }, { rewardDays: REFERRAL_REWARD_DAYS }, { returnDocument: 'after' });
   if (!referral) return;
   const earned = await Referral.countDocuments({ referrer: referral.referrer, rewardDays: { $gt: 0 } });
   await User.updateOne({ _id: user._id }, { $inc: { rewardDays: REFERRAL_REWARD_DAYS } });
@@ -74,7 +76,7 @@ router.post(
   '/register',
   authLimiter,
   body('name').isString().trim().isLength({ min: 2, max: 60 }).withMessage('Enter your name (2 to 60 characters).'),
-  body('email').isEmail().withMessage('Enter a valid email address.').normalizeEmail({ gmail_remove_dots: false }),
+  body('email').isString().withMessage('Enter a valid email address.').isEmail().withMessage('Enter a valid email address.').normalizeEmail({ gmail_remove_dots: false }),
   password(),
   body('goal').optional().isIn(User.GOALS).withMessage('Choose a goal from the list.'),
   body('referralCode').optional({ values: 'falsy' }).isString().trim().toUpperCase().isLength({ max: 16 }),
@@ -103,10 +105,12 @@ router.post(
 router.post(
   '/login',
   authLimiter,
-  body('email').isEmail().withMessage('Enter a valid email address.').normalizeEmail({ gmail_remove_dots: false }),
+  body('email').isString().withMessage('Enter a valid email address.').isEmail().withMessage('Enter a valid email address.').normalizeEmail({ gmail_remove_dots: false }),
   body('password').isString().notEmpty().withMessage('Enter your password.'),
   validate,
   handle(async (req, res) => {
+    // Turning demo logins off must also close the published demo password.
+    if (process.env.DEMO_LOGIN === 'off' && env.demoEmails.includes(req.valid.email)) throw forbidden('Demo logins are turned off.');
     const user = await User.findOne({ email: req.valid.email }).select('+password +failedLogins +lockedUntil');
     // Compare against a dummy hash when there is no account, so the answer takes the same time either way.
     const ok = await bcrypt.compare(req.body.password, user?.password || DUMMY_HASH);
@@ -190,7 +194,7 @@ router.put(
 router.post(
   '/forgot-password',
   authLimiter,
-  body('email').isEmail().withMessage('Enter a valid email address.').normalizeEmail({ gmail_remove_dots: false }),
+  body('email').isString().withMessage('Enter a valid email address.').isEmail().withMessage('Enter a valid email address.').normalizeEmail({ gmail_remove_dots: false }),
   validate,
   handle(async (req, res) => {
     const user = await User.findOne({ email: req.valid.email });
@@ -198,12 +202,15 @@ router.post(
       const raw = user.createResetToken();
       await user.save({ validateModifiedOnly: true });
       const url = `${clientUrl()}/auth/reset-password/${raw}`;
-      await sendEmail({
+      // Sent in the background, so the answer is not slower for an email that has an account.
+      const sending = sendEmail({
         to: user.email,
         subject: 'Reset your GymVerse password',
         kind: 'reset',
         html: layout('Reset your password', ['Someone asked to reset the password for this account. The link works for one hour.', 'If it was not you, ignore this email: your password stays the same.'], { label: 'Choose a new password', url }),
       });
+      if (env.isTest) await sending;
+      else sending.catch((e) => console.error('Reset email not stored:', e.message));
     }
     res.json({ success: true, message: 'If that email has an account, a reset link is on its way.' });
   }),
@@ -291,8 +298,8 @@ router.get(
   protect,
   handle(async (req, res) => {
     const user = await User.findById(req.user._id)
-      .populate({ path: 'favoritePrograms', match: { status: 'published' }, populate: { path: 'trainer', populate: { path: 'user', select: 'name' } } })
-      .populate({ path: 'favoriteTrainers', match: { status: 'approved' }, populate: { path: 'user', select: 'name avatar' } });
+      .populate({ path: 'favoritePrograms', match: { status: 'published' }, populate: { path: 'trainer', select: PUBLIC_TRAINER, populate: { path: 'user', select: 'name' } } })
+      .populate({ path: 'favoriteTrainers', select: PUBLIC_TRAINER, match: { status: 'approved' }, populate: { path: 'user', select: 'name avatar' } });
     res.json({ success: true, data: { programs: user.favoritePrograms, trainers: user.favoriteTrainers } });
   }),
 );

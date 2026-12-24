@@ -58,6 +58,7 @@ export class AdminShell {
   private store = inject(AdminCounts);
   private router = inject(Router);
   private counts = computed(() => this.store.counts());
+  private countedFor = '';
 
   readonly links: NavLink[] = [
     { path: '/admin', text: 'Overview', icon: 'chart', exact: true },
@@ -80,7 +81,13 @@ export class AdminShell {
         filter((e): e is NavigationEnd => e instanceof NavigationEnd && e.urlAfterRedirects.startsWith('/admin')),
         takeUntilDestroyed(),
       )
-      .subscribe(() => this.store.refresh());
+      .subscribe((e) => {
+        const path = e.urlAfterRedirects.split('?')[0];
+        if (path === this.countedFor) return;
+        this.countedFor = path;
+        // The overview page asks for the same figures and shares them.
+        if (path !== '/admin') this.store.refresh();
+      });
   }
 
   badge(link: NavLink): number {

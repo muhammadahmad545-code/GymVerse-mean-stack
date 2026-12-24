@@ -8,6 +8,7 @@
     "dev": "NODE_ENV=development nodemon src/server.js",
     "dev:memory": "node scripts/dev-memory.js",
     "seed": "NODE_ENV=${NODE_ENV:-development} node scripts/seed.js",
+    "make-admin": "NODE_ENV=${NODE_ENV:-development} node scripts/make-admin.js",
     "test": "jest --runInBand"
   },
   "keywords": [
@@ -38,12 +39,12 @@
   },
   "devDependencies": {
     "jest": "^29.7.0",
-    "mongodb-memory-server": "^10.4.3",
+    "mongodb-memory-server": "^12.1.0",
     "nodemon": "^3.0.0",
     "supertest": "^7.3.2"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=20.19"
   },
   "jest": {
     "testEnvironment": "node",
@@ -53,5 +54,10 @@
     "setupFilesAfterEnv": [
       "./tests/setup.js"
     ]
+  },
+  "config": {
+    "mongodbMemoryServer": {
+      "version": "7.0.24"
+    }
   }
 }

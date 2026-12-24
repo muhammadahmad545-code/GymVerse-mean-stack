@@ -14,6 +14,8 @@ const reviewSchema = new mongoose.Schema(
 
 reviewSchema.index({ user: 1, targetType: 1, target: 1 }, { unique: true });
 reviewSchema.index({ targetType: 1, target: 1, createdAt: -1 });
+// The home page reads the newest reviews on every visit.
+reviewSchema.index({ createdAt: -1 });
 
 /** Recomputes the average and count stored on the trainer or program. */
 reviewSchema.statics.refreshRating = async function refreshRating(targetType, target) {

@@ -175,7 +175,7 @@ export class StudioInboxPage {
   }
 
   replied(m: Message): void {
-    this.detail.data.set(m);
+    if (this.openId() === m._id) this.detail.data.set(m);
     this.patch(m._id, () => m);
   }
 
@@ -184,8 +184,12 @@ export class StudioInboxPage {
     this.api.put<Message>(`/messages/${m._id}/status`, { status }).subscribe({
       next: (n) => {
         this.archiving.set(false);
-        this.detail.data.set(n);
-        this.patch(n._id, () => n);
+        // Archiving removes it from the open list, and bringing it back removes it from the archive.
+        const filter = this.status();
+        const leaves = filter === 'archived' ? status !== 'archived' : status === 'archived' || (!!filter && filter !== status);
+        if (this.openId() === n._id) this.detail.data.set(n);
+        if (leaves) this.list.data.update((res) => res && { ...res, items: res.items.filter((x) => x._id !== n._id) });
+        else this.patch(n._id, () => n);
         this.toasts.success(status === 'archived' ? 'Message archived.' : 'Message moved back to your inbox.');
       },
       error: (err) => {

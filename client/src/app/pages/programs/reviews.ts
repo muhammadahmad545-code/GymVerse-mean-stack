@@ -141,7 +141,8 @@ export class Reviews {
 
   readonly page = signal(1);
   readonly list = new Loader<Paged<Review>>(() => this.api.page<Review>(`${this.base()}/reviews`, { page: this.page(), limit: 5 }));
-  readonly mine = computed(() => this.list.data()?.items.find((r) => r.user._id === this.auth.user()?.id) ?? null);
+  private readonly own = new Loader(() => this.api.get<Review | null>(`${this.base()}/reviews/mine`));
+  readonly mine = computed(() => this.own.data());
 
   readonly stars = signal(0);
   readonly comment = signal('');
@@ -154,7 +155,17 @@ export class Reviews {
       this.page();
       untracked(() => this.list.load(true));
     });
-    // Prefill the form with the user's own review once it shows up in the list.
+    effect(() => {
+      this.base();
+      const signedIn = this.auth.signedIn();
+      untracked(() => {
+        this.stars.set(0);
+        this.comment.set('');
+        if (signedIn) this.own.load();
+        else this.own.data.set(null);
+      });
+    });
+    // Prefill the form with the user's own review.
     effect(() => {
       const mine = this.mine();
       if (mine) {
@@ -180,6 +191,7 @@ export class Reviews {
         this.rated.emit(res.rating);
         this.page.set(1);
         this.list.load(true);
+        this.own.load(true);
       },
       error: (err) => {
         this.sending.set(false);
@@ -197,6 +209,7 @@ export class Reviews {
         this.sending.set(false);
         this.stars.set(0);
         this.comment.set('');
+        this.own.data.set(null);
         this.toasts.success('Your review was removed.');
         this.rated.emit(res.rating);
         this.list.load(true);

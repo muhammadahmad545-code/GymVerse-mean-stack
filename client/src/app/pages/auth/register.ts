@@ -10,7 +10,10 @@ import { Shot, Sparks } from '../../shared/scenery';
 import { LabelPipe, Spinner } from '../../shared/ui';
 import { safeNext } from './login';
 
-type CodeCheck = { state: 'idle' | 'checking' | 'valid' | 'invalid'; firstName?: string };
+interface CodeCheck {
+  state: 'idle' | 'checking' | 'valid' | 'invalid';
+  firstName?: string;
+}
 
 @Component({
   selector: 'app-register-page',

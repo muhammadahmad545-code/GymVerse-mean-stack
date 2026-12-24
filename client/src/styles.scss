@@ -88,9 +88,6 @@
     letter-spacing: 0.02em;
     text-transform: uppercase;
   }
-  .eyebrow {
-    @apply text-sm font-semibold text-brand-700;
-  }
   /* The site's dark surface: chalk and sparks float up through it, in two layers at two speeds. */
   .bg-rubber {
     @apply relative isolate text-white;
@@ -132,9 +129,6 @@
   /* Outline button for dark bands. */
   .btn-light {
     @apply btn border border-white/30 text-white hover:border-white hover:bg-paper hover:text-coal;
-  }
-  .btn-white {
-    @apply btn bg-paper text-coal hover:bg-paper/85;
   }
   .btn-dark {
     @apply btn bg-ink-900 text-white hover:bg-ink-800;
@@ -261,10 +255,6 @@
     background: #0c0e0f;
   }
   .auth-stage::after { inset: 0 calc(50% - 50vw) -640px; }
-  .auth-stage > .eyebrow,
-  .auth-stage .text-on-dark {
-    @apply text-white;
-  }
   .auth-stage .card-pad,
   .auth-stage .card {
     @apply shadow-2xl shadow-black/40;
@@ -291,13 +281,12 @@
 @keyframes toast-in {
   from { opacity: 0; transform: translateY(12px) scale(0.97); }
 }
-.toast-in { animation: toast-in 0.28s cubic-bezier(0.2, 0.7, 0.2, 1); }
 @keyframes dialog-in {
   from { opacity: 0; transform: translateY(10px) scale(0.96); }
 }
 .dialog-box[open] { animation: dialog-in 0.22s cubic-bezier(0.2, 0.7, 0.2, 1); }
 @media (prefers-reduced-motion: reduce) {
-  .toast-in, .dialog-box[open] { animation: none; }
+  .dialog-box[open] { animation: none; }
 }
 
 /* Thin progress bar under the header that fills as you scroll. Only where the browser supports scroll timelines. */
@@ -336,22 +325,10 @@
 .load-plate {
   animation: load-plate 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
-/* The big plate in a page header rolls away as the page scrolls. */
-@supports (animation-timeline: scroll()) {
-  @keyframes roll-off {
-    to { transform: translateX(55%) rotate(100deg); }
-  }
-  .roll-off {
-    animation: roll-off linear both;
-    animation-timeline: scroll(root);
-    animation-range: 0 70vh;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .scroll-progress { display: none; }
   .roll, .group:hover .roll { transform: none; }
-  .roll-off, .load-plate { animation: none; }
+  .load-plate { animation: none; }
   .reveal { opacity: 1; transform: none; }
 }
 
@@ -425,16 +402,6 @@
 
 /* Scroll-linked effects, in browsers that support them without scripts. */
 @supports (animation-timeline: view()) {
-  .ink-fill {
-    background: linear-gradient(#f6f7f6, #f6f7f6) 0 0 / 0% 100% no-repeat, #565e62;
-    background-clip: text;
-    -webkit-background-clip: text;
-    color: transparent;
-    animation: ink-fill linear both;
-    animation-timeline: view();
-    animation-range: entry 90% cover 55%;
-  }
-  @keyframes ink-fill { to { background-size: 100% 100%, auto; } }
   .widen { animation: widen linear both; animation-timeline: view(); animation-range: entry 0% entry 95%; }
   @keyframes widen { from { clip-path: inset(6% 9% 0 9% round 1rem); } to { clip-path: inset(0 0 0 0 round 0); } }
   .drift { animation: drift linear both; animation-timeline: view(); }
@@ -442,7 +409,6 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .line > span, .widen, .drift, .menu-in, .menu-item { animation: none; }
-  .ink-fill { animation: none; background: none; color: inherit; }
 }
 
 /* Rolls in once on page load */
@@ -532,7 +498,6 @@ app-shot { display: block; position: relative; overflow: hidden; background: #0b
 app-shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .fade-left { mask-image: linear-gradient(90deg, transparent, #000 45%); }
 /* The gym's tubes catch, stutter once and stay on. */
-.lights-on { background: none; animation: lights-on 1.5s linear 0.25s both; }
 @keyframes lights-on {
   0%, 14% { opacity: 0; } 16%, 20% { opacity: 0.75; } 23%, 42% { opacity: 0.08; } 45%, 49% { opacity: 0.9; } 53%, 60% { opacity: 0.35; } 72%, 100% { opacity: 1; }
 }
@@ -560,10 +525,8 @@ app-shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-f
 }
 /* The join photo keeps a fixed height, so the whole back stays in view on a tall form. */
 .join-photo { height: min(100%, 38rem); mask-image: linear-gradient(#000 80%, transparent); }
-/* A red plate on a red card needs an edge. */
-.on-red rect { stroke: #fff; stroke-width: 1.5; }
 .dark-map { filter: invert(0.92) hue-rotate(180deg) saturate(0.6); }
-@media (prefers-reduced-motion: reduce) { .lights-on, .hall.is-visible > app-shot, .hall.is-visible .hall-glow { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .hall.is-visible > app-shot, .hall.is-visible .hall-glow { animation: none; } }
 
 /* ============================================================
    Editorial layer: one voice for every page

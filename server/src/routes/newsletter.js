@@ -19,7 +19,7 @@ const unsubscribeUrl = (email, token) => `${env.clientUrls[0]}/newsletter/unsubs
 router.post(
   '/subscribe',
   limiter,
-  body('email').isEmail().withMessage('Enter a valid email address.').normalizeEmail({ gmail_remove_dots: false }),
+  body('email').isString().withMessage('Enter a valid email address.').isEmail().withMessage('Enter a valid email address.').normalizeEmail({ gmail_remove_dots: false }),
   body('source').optional().isString().trim().isLength({ max: 40 }),
   validate,
   handle(async (req, res) => {
@@ -42,7 +42,7 @@ router.post(
 
 router.post(
   '/unsubscribe',
-  body('email').isEmail().normalizeEmail({ gmail_remove_dots: false }),
+  body('email').isString().withMessage('Enter a valid email address.').isEmail().normalizeEmail({ gmail_remove_dots: false }),
   body('token').isHexadecimal().isLength({ min: 32, max: 32 }),
   validate,
   handle(async (req, res) => {
@@ -76,7 +76,7 @@ router.get(
   protect,
   allow('admin'),
   handle(async (req, res) => {
-    res.json({ success: true, data: await Issue.find().sort({ createdAt: -1 }).populate('author', 'name').lean() });
+    res.json({ success: true, data: await Issue.find().sort({ createdAt: -1 }).limit(100).populate('author', 'name').lean() });
   }),
 );
 

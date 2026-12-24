@@ -12,7 +12,6 @@ import { ErrorBox, LabelPipe, Loader, Spinner } from '../../shared/ui';
 import { DAYS, ListInput, NoTrainerNote, StatusBadge } from './parts';
 import { UNSAVED_HOST } from '../../shared/unsaved';
 
-type Kind = 'exercise' | 'diet';
 interface ExerciseRow { key: number; day: number; name: string; sets: number | null; reps: string; restSeconds: number | null; notes: string }
 interface MealRow { key: number; name: string; time: string; foods: string[]; calories: number | null; protein: number | null; carbs: number | null; fat: number | null }
 
@@ -102,7 +101,7 @@ const n = (v: number | null | undefined) => Number(v) || 0;
                 <h3 id="meals-title" class="font-semibold">Meals <span class="text-sm font-normal text-ink-500">({{ meals.length }} of 10)</span></h3>
                 <p class="text-sm text-ink-500">One day of eating. Totals update as you type.</p>
               </div>
-              <button type="button" class="btn-dark btn-sm" [disabled]="meals.length >= 10" (click)="addMeal()"><app-icon name="plus" [size]="14" /> Add meal</button>
+              <button type="button" class="btn-dark btn-sm" [disabled]="meals.length >= 10" (click)="addMeal(); dirty.set(true)"><app-icon name="plus" [size]="14" /> Add meal</button>
             </div>
 
             <dl class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4" aria-live="polite">
@@ -137,11 +136,11 @@ const n = (v: number | null | undefined) => Number(v) || 0;
                     </div>
                     <div class="sm:col-span-6">
                       <label class="text-xs font-medium text-ink-600" [for]="'m-foods-' + m.key">Foods</label>
-                      <app-list-input [inputId]="'m-foods-' + m.key" placeholder="For example: 3 boiled eggs" [max]="15" [minLength]="1" [maxLength]="120" [(values)]="m.foods" />
+                      <app-list-input [inputId]="'m-foods-' + m.key" placeholder="For example: 3 boiled eggs" [max]="15" [minLength]="1" [maxLength]="120" [(values)]="m.foods" (valuesChange)="dirty.set(true)" />
                     </div>
                   </div>
                   <div class="mt-2 flex justify-end">
-                    <button type="button" class="btn-ghost btn-sm text-red-600" (click)="removeMeal(i)"><app-icon name="trash" [size]="14" /> Remove meal</button>
+                    <button type="button" class="btn-ghost btn-sm text-red-600" (click)="removeMeal(i); dirty.set(true)"><app-icon name="trash" [size]="14" /> Remove meal</button>
                   </div>
                 </fieldset>
               } @empty {
@@ -157,8 +156,8 @@ const n = (v: number | null | undefined) => Number(v) || 0;
                 <p class="text-sm text-ink-500">Group them by training day. Reps can be a range or a time, like "8-12" or "30 s".</p>
               </div>
               <div class="flex gap-2">
-                <button type="button" class="btn-ghost btn-sm" [disabled]="exercises.length < 2" (click)="sortExercises()">Sort by day</button>
-                <button type="button" class="btn-dark btn-sm" [disabled]="exercises.length >= 80" (click)="addExercise()"><app-icon name="plus" [size]="14" /> Add exercise</button>
+                <button type="button" class="btn-ghost btn-sm" [disabled]="exercises.length < 2" (click)="sortExercises(); dirty.set(true)">Sort by day</button>
+                <button type="button" class="btn-dark btn-sm" [disabled]="exercises.length >= 80" (click)="addExercise(); dirty.set(true)"><app-icon name="plus" [size]="14" /> Add exercise</button>
               </div>
             </div>
             <div class="mt-4 space-y-3">
@@ -193,7 +192,7 @@ const n = (v: number | null | undefined) => Number(v) || 0;
                       <input [id]="'e-notes-' + e.key" [name]="'e-notes-' + e.key" class="input" maxlength="200" [(ngModel)]="e.notes" />
                     </div>
                     <div class="flex items-end justify-end sm:col-span-2">
-                      <button type="button" class="btn-ghost btn-sm text-red-600" (click)="removeExercise(i)" [attr.aria-label]="'Remove exercise ' + (i + 1)"><app-icon name="trash" [size]="14" /> Remove</button>
+                      <button type="button" class="btn-ghost btn-sm text-red-600" (click)="removeExercise(i); dirty.set(true)" [attr.aria-label]="'Remove exercise ' + (i + 1)"><app-icon name="trash" [size]="14" /> Remove</button>
                     </div>
                   </div>
                 </fieldset>
@@ -389,6 +388,7 @@ export class PlanEditorPage implements OnInit {
           this.saving.set(false);
           if (savedId && !id) {
             this.toasts.error(`Saved as a draft, but not published: ${errorMessage(err)}`);
+            this.dirty.set(false);
             this.router.navigate(['/studio/plans', this.kind(), savedId], { replaceUrl: true });
             return;
           }

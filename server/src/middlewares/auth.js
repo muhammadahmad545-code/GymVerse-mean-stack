@@ -32,20 +32,50 @@ const READS = new Set(['GET', 'HEAD', 'OPTIONS']);
 const isDemo = (user) => Boolean(user && env.demoEmails.includes(user.email));
 
 // Private things the shared demo admin may not open: emails sent to people and messages written to the gym.
-const DEMO_ADMIN_HIDDEN = /^\/api\/(admin\/outbox|messages\/(inbox|[0-9a-f]{24}))/;
-// Things that would put a stranger's words or photos on the public site, or reach real trainers.
-const DEMO_PUBLIC_WRITES = /\/(reviews|comments|status|publish|messages)$|^\/api\/gallery$/;
+const DEMO_ADMIN_HIDDEN = /^\/api\/(admin\/outbox|messages\/(inbox|[0-9a-f]{24}))(\/|$)/;
+
+// Everything a shared demo account may change. Anything not listed is refused, so a new route stays
+// closed until someone decides it is safe for strangers to use.
+const ID = '[0-9a-f]{24}';
+const rule = (methods, pattern) => ({ methods: methods.split(' '), path: new RegExp(`^/api/${pattern.replaceAll(':id', ID)}$`) });
+const DEMO_MEMBER_WRITES = [
+  rule('POST DELETE', 'programs/:id/enroll'),
+  rule('PUT', 'programs/:id/sessions/:id'),
+  rule('POST DELETE', '(exercise|diet)-plans/:id/save'),
+  rule('POST DELETE', 'auth/favorites/(programs|trainers)/:id'),
+  rule('POST', 'blog/:id/like'),
+  rule('POST', 'memberships/(join|cancel)'),
+  rule('PUT', 'notifications/(read-all|:id/read)'),
+];
+// The demo trainer can try the studio on drafts; the handlers call `keepPublic` to protect anything already live.
+const DEMO_TRAINER_WRITES = [
+  ...DEMO_MEMBER_WRITES,
+  rule('POST', '(programs|exercise-plans|diet-plans|blog)'),
+  rule('PUT DELETE', '(programs|exercise-plans|diet-plans|blog)/:id'),
+];
+
+/** The path as Express routes it: ignoring capital letters and a closing slash. */
+const routedPath = (req) => `${req.baseUrl}${req.path}`.toLowerCase().replace(/\/+$/, '');
 
 /** Why a shared demo account may not do this, or null when it may. */
 function demoBlock(req, user) {
   if (env.demoWrites || !isDemo(user)) return null;
-  const path = req.originalUrl.split('?')[0];
+  const path = routedPath(req);
   if (user.role === 'admin') {
     if (READS.has(req.method)) return DEMO_ADMIN_HIDDEN.test(path) ? 'The demo admin cannot open private emails and messages.' : null;
-    return path.startsWith('/api/notifications') ? null : 'The demo admin can look around but not change anything. Run your own copy to try admin actions.';
+    return path.startsWith('/api/notifications/') ? null : 'The demo admin can look around but not change anything. Run your own copy to try admin actions.';
   }
-  if (!READS.has(req.method) && DEMO_PUBLIC_WRITES.test(path)) return 'Demo accounts are shared, so they cannot post on the public site. Create a free account to do this.';
-  return null;
+  if (READS.has(req.method)) return null;
+  const allowed = user.role === 'trainer' ? DEMO_TRAINER_WRITES : DEMO_MEMBER_WRITES;
+  if (allowed.some((r) => r.methods.includes(req.method) && r.path.test(path))) return null;
+  return 'Demo accounts are shared, so they cannot do this. Create a free account to try it.';
+}
+
+/** Stops a shared demo account from changing or removing content that visitors can already see. */
+function keepPublic(req, item) {
+  if (!env.demoWrites && isDemo(req.user) && item.status !== 'draft') {
+    throw forbidden('Demo accounts are shared, so they can only change drafts. Create a free account to try this.');
+  }
 }
 
 /** Hides most of an email address from the shared demo admin, e.g. sa***@gm***.com. */
@@ -89,4 +119,4 @@ const allow =
 const notDemo = (req, res, next) =>
   env.demoEmails.includes(req.user?.email) ? next(forbidden('Demo accounts are shared, so their account details cannot be changed.')) : next();
 
-module.exports = { signToken, protect, optionalAuth, allow, notDemo, isDemo, maskEmail };
+module.exports = { signToken, protect, optionalAuth, allow, notDemo, isDemo, maskEmail, keepPublic };

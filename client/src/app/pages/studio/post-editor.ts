@@ -53,9 +53,9 @@ import { UNSAVED_HOST } from '../../shared/unsaved';
               @if (errors()['excerpt']) { <p class="field-error">{{ errors()['excerpt'] }}</p> } @else { <p class="hint">Shown on the blog list. {{ f.excerpt.length }} of 300 (at least 30).</p> }
             </div>
             <div>
-              <div class="tabs" role="tablist" aria-label="Post body">
-                <button type="button" role="tab" class="tab" [class.active]="!preview()" [attr.aria-selected]="!preview()" (click)="preview.set(false)">Write</button>
-                <button type="button" role="tab" class="tab" [class.active]="preview()" [attr.aria-selected]="preview()" (click)="preview.set(true)">Preview</button>
+              <div class="tabs" role="group" aria-label="Post body">
+                <button type="button" class="tab" [class.active]="!preview()" [attr.aria-pressed]="!preview()" (click)="preview.set(false)">Write</button>
+                <button type="button" class="tab" [class.active]="preview()" [attr.aria-pressed]="preview()" (click)="preview.set(true)">Preview</button>
               </div>
               @if (preview()) {
                 <article class="min-h-72 py-5">
@@ -87,12 +87,12 @@ import { UNSAVED_HOST } from '../../shared/unsaved';
             </div>
             <div>
               <label class="label" for="tags">Tags</label>
-              <app-list-input inputId="tags" placeholder="For example: deadlift" [max]="6" [maxLength]="30" [lowercase]="true" [(values)]="f.tags" />
+              <app-list-input inputId="tags" placeholder="For example: deadlift" [max]="6" [maxLength]="30" [lowercase]="true" [(values)]="f.tags" (valuesChange)="dirty.set(true)" />
               @if (errors()['tags']) { <p class="field-error">{{ errors()['tags'] }}</p> }
             </div>
             <div>
               <span class="label">Cover image</span>
-              <app-image-picker [(value)]="f.cover" />
+              <app-image-picker [(value)]="f.cover" (valueChange)="dirty.set(true)" />
             </div>
           </section>
         </div>
@@ -207,6 +207,7 @@ export class PostEditorPage implements OnInit {
           this.saving.set(false);
           if (savedId && !id) {
             this.toasts.error(`Saved as a draft, but not sent: ${errorMessage(err)}`);
+            this.dirty.set(false);
             this.router.navigate(['/studio/posts', savedId], { replaceUrl: true });
             return;
           }

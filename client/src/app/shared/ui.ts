@@ -9,6 +9,7 @@ import { PageMeta } from '../core/models';
 import { Toasts } from '../core/toast';
 import { Icon } from './icon';
 import { Shot, ShotName } from './scenery';
+import { RadioKeys } from './radio-keys';
 
 /* ---------- Pipes ---------- */
 
@@ -134,7 +135,7 @@ export class SkeletonGrid {
       <span class="flex h-16 w-16 items-center justify-center rounded-full border-[5px] border-ink-300 bg-ink-100 text-ink-700"><app-icon [name]="icon()" [size]="24" /></span>
       <span class="h-3.5 w-1.5 rounded-sm bg-ink-400"></span><span class="h-1.5 w-14 bg-ink-300"></span>
     </div>
-    <h3 class="text-xl font-bold tracking-tight">{{ title() }}</h3>
+    <h2 class="text-xl font-bold tracking-tight">{{ title() }}</h2>
     @if (text()) {
       <p class="mt-1.5 max-w-md text-ink-600">{{ text() }}</p>
     }
@@ -220,9 +221,9 @@ export class Stars {
 /** Click-to-choose star rating for review forms. */
 @Component({
   selector: 'app-star-input',
-  imports: [Icon],
+  imports: [Icon, RadioKeys],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<div class="flex gap-1" role="radiogroup" aria-label="Your rating">
+  template: `<div appRadioKeys class="flex gap-1" role="radiogroup" aria-label="Your rating">
     @for (s of [1, 2, 3, 4, 5]; track s) {
       <button
         type="button"
@@ -279,7 +280,7 @@ export class Avatar {
       }
     </div>
     <div class="space-y-2">
-      <label class="btn-outline btn-sm cursor-pointer">
+      <label class="btn-outline btn-sm cursor-pointer focus-within:ring-2 focus-within:ring-brand-400">
         @if (busy()) {
           <app-spinner [size]="14" /> Uploading
         } @else {
@@ -287,7 +288,7 @@ export class Avatar {
         }
         <input type="file" class="sr-only" accept="image/jpeg,image/png,image/webp" (change)="pick($event)" [disabled]="busy()" />
       </label>
-      @if (value() && clearable()) {
+      @if (value()) {
         <button type="button" class="btn-ghost btn-sm text-red-600" (click)="value.set(null)">Remove</button>
       }
       <p class="hint">JPEG, PNG or WebP. Large photos are made smaller for you.</p>
@@ -299,7 +300,6 @@ export class ImagePicker {
   private toasts = inject(Toasts);
   readonly value = model<string | null>(null);
   readonly round = input(false);
-  readonly clearable = input(true);
   readonly busy = signal(false);
   readonly preview = computed(() => this.api.imageUrl(this.value()));
 
@@ -363,9 +363,6 @@ async function shrinkImage(file: File, max = 1600): Promise<File> {
   template: `<header class="banner under-nav">
     <app-shot class="banner-shot" [name]="shot()" [at]="at()" [eager]="true" sizes="max(100vw, 110vh)" />
     <div class="page banner-body">
-      @if (eyebrow()) {
-        <p class="kicker mb-4">{{ eyebrow() }}</p>
-      }
       <h1 class="display banner-title"><app-words [text]="title()" /></h1>
       <div class="banner-foot">
         @if (text()) {
@@ -380,7 +377,6 @@ export class PageHead {
   /** The photograph behind the title. */
   readonly shot = input<ShotName>('chalk');
   readonly at = input('50% 50%');
-  readonly eyebrow = input('');
   readonly title = input.required<string>();
   readonly text = input('');
 }

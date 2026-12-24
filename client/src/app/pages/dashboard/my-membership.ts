@@ -26,7 +26,13 @@ import { Slide } from '../../shared/fx';
     } @else if (mine.error()) {
       <app-error [message]="mine.error()!" (retry)="mine.load()" />
     } @else if (mine.data(); as m) {
-      @if (m.status === 'active' && plan(); as p) {
+      @if (m.state === 'active' && plan(); as p) {
+        @if (m.next; as next) {
+          <div class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+            <p>You asked to switch to <strong>{{ nextName() }} ({{ next.billing }})</strong>. Pay {{ nextPrice() | money: p.currency }} at the front desk. Your current plan stays until then.</p>
+            <button type="button" class="btn-outline btn-sm" [disabled]="busy()" (click)="withdraw()">Cancel request</button>
+          </div>
+        }
         <section class="card-pad">
           <div class="grid items-center gap-8 lg:grid-cols-[25rem_1fr] lg:gap-12">
             <div class="bg-rubber flex aspect-[1.586] max-w-md flex-col justify-between overflow-hidden rounded-2xl p-5 shadow-lift ring-1 ring-inset ring-white/15 sm:p-6">
@@ -50,7 +56,7 @@ import { Slide } from '../../shared/fx';
                 <div class="flex justify-between gap-4 py-3"><dt class="text-ink-600">Billing</dt><dd class="font-semibold">{{ m.billing === 'yearly' ? 'Yearly' : 'Monthly' }}</dd></div>
                 <div class="flex justify-between gap-4 py-3"><dt class="text-ink-600">Price</dt><dd class="font-semibold">{{ (m.billing === 'yearly' ? p.yearlyPrice : p.monthlyPrice) | money: p.currency }}</dd></div>
                 <div class="flex justify-between gap-4 py-3"><dt class="text-ink-600">Started</dt><dd class="font-semibold">{{ m.startedAt | date: 'd MMM y' }}</dd></div>
-                <div class="flex justify-between gap-4 py-3"><dt class="text-ink-600">Renews</dt><dd class="font-semibold">{{ m.renewsAt | date: 'd MMM y' }}</dd></div>
+                <div class="flex justify-between gap-4 py-3"><dt class="text-ink-600">Valid until</dt><dd class="font-semibold">{{ m.renewsAt | date: 'd MMM y' }}</dd></div>
               </dl>
             </div>
           </div>
@@ -60,7 +66,7 @@ import { Slide } from '../../shared/fx';
             }
           </ul>
           <div class="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-ink-100 pt-5">
-            <p class="text-sm text-ink-500">You pay at the front desk. Questions about billing? <a routerLink="/contact" class="font-medium text-brand-700 hover:underline">Contact the gym</a>.</p>
+            <p class="text-sm text-ink-500">Pay at the front desk to add more time. Questions about billing? <a routerLink="/contact" class="font-medium text-brand-700 hover:underline">Contact the gym</a>.</p>
             <button type="button" class="btn-danger btn-sm" [disabled]="busy()" (click)="cancel()">
               @if (busy() === 'cancel') { <app-spinner [size]="12" /> } Cancel membership
             </button>
@@ -68,22 +74,37 @@ import { Slide } from '../../shared/fx';
         </section>
         @if (m.rewardDays) {
           <p class="mt-4 rounded-xl bg-brand-50 p-4 text-sm text-brand-900">
-            You have <strong>{{ m.rewardDays }} free days</strong> from referrals. They are added to your next membership period when you renew.
+            You have <strong>{{ m.rewardDays }} free days</strong> from referrals. They are added when your next payment is recorded.
           </p>
         }
       } @else {
         <section>
-          @if (m.status === 'cancelled') {
+          @if (m.state === 'pending' && plan(); as p) {
+            <div class="card-pad mb-8 flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <span class="badge-amber">Waiting for your payment</span>
+                <h2 class="display mt-3 text-2xl">{{ p.name }} ({{ m.billing }})</h2>
+                <p class="mt-1 text-sm text-ink-600">Pay <strong>{{ (m.billing === 'yearly' ? p.yearlyPrice : p.monthlyPrice) | money: p.currency }}</strong> at the front desk. Your membership starts when we record it.</p>
+              </div>
+              <button type="button" class="btn-outline btn-sm" [disabled]="busy()" (click)="withdraw()">
+                @if (busy() === 'cancel') { <app-spinner [size]="12" /> } Cancel request
+              </button>
+            </div>
+          } @else if (m.state === 'expired') {
+            <div class="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+              Your {{ plan()?.name }} membership ended on {{ m.renewsAt | date: 'd MMM y' }}. Choose a plan below, then pay at the front desk to renew.
+            </div>
+          } @else if (m.state === 'cancelled') {
             <div class="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
               Your {{ plan()?.name }} membership was cancelled. Join again below whenever you like.
             </div>
           }
           <div class="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <h2 class="display text-2xl">Choose a membership</h2>
-              <p class="mt-1 max-w-xl text-sm text-ink-600">Join online now and pay at the front desk on your first visit. No card details are taken here.</p>
+              <h2 class="display text-2xl">{{ m.state === 'pending' ? 'Or choose another plan' : 'Choose a membership' }}</h2>
+              <p class="mt-1 max-w-xl text-sm text-ink-600">Choose online and pay at the front desk. No card details are taken here.</p>
               @if (m.rewardDays) {
-                <p class="mt-2 text-sm font-medium text-brand-700"><app-icon name="gift" [size]="14" /> Your {{ m.rewardDays }} free days from referrals are added to your first period.</p>
+                <p class="mt-2 text-sm font-medium text-brand-700"><app-icon name="gift" [size]="14" /> Your {{ m.rewardDays }} free days from referrals are added when your payment is recorded.</p>
               }
             </div>
             <div appSlide class="switch" appRadioKeys role="radiogroup" aria-label="Billing">
@@ -117,16 +138,36 @@ import { Slide } from '../../shared/fx';
                       <li class="flex gap-2"><app-icon name="check" [size]="16" class="mt-0.5 text-emerald-600" /> {{ f }}</li>
                     }
                   </ul>
-                  <button type="button" class="mt-6" [class]="p.highlighted ? 'btn-primary' : 'btn-outline'" [disabled]="busy()" (click)="join(p)">
-                    @if (busy() === p._id) { <app-spinner [size]="14" /> Joining } @else { Join {{ p.name }} }
+                  <button type="button" class="mt-6" [class]="p.highlighted ? 'btn-primary' : 'btn-outline'" [disabled]="busy() || isAsked(p)" (click)="join(p)">
+                    @if (busy() === p._id) { <app-spinner [size]="14" /> Joining } @else if (isAsked(p)) { Waiting for payment } @else { Join {{ p.name }} }
                   </button>
                 </div>
               } @empty {
                 <p class="text-sm text-ink-500">The gym has no membership plans open right now. Please check back soon.</p>
               }
             </div>
-            <p class="mt-6 text-center text-sm text-ink-500">Pay at the front desk on your first visit. You can cancel any time from this page.</p>
+            <p class="mt-6 text-center text-sm text-ink-500">Pay at the front desk. You can cancel any time from this page.</p>
           }
+        </section>
+      }
+
+      @if (m.payments?.length) {
+        <section class="mt-10" aria-labelledby="paid-title">
+          <h2 id="paid-title" class="display text-2xl">Your payments</h2>
+          <ul class="card mt-4 divide-y divide-ink-100">
+            @for (paid of m.payments; track paid._id) {
+              <li class="flex items-start justify-between gap-4 p-4">
+                <div>
+                  <p class="font-semibold">{{ paid.planName }} <span class="text-xs font-normal text-ink-500">({{ paid.billing }})</span></p>
+                  <p class="mt-1 text-xs text-ink-500">Paid {{ paid.createdAt | date: 'd MMM y' }}</p>
+                </div>
+                <div class="text-right">
+                  <p class="font-semibold">{{ paid.amount | money: paid.currency }}</p>
+                  <p class="mt-1 text-xs text-ink-500">Valid until {{ paid.until | date: 'd MMM y' }}</p>
+                </div>
+              </li>
+            }
+          </ul>
         </section>
       }
     }
@@ -160,41 +201,75 @@ export class MyMembershipPage implements OnInit {
     this.plans.load();
   }
 
+  isAsked(plan: MembershipPlan): boolean {
+    const m = this.mine.data();
+    return m?.state === 'pending' && this.plan()?._id === plan._id && m.billing === this.billing();
+  }
+
+  nextName(): string {
+    const plan = this.mine.data()?.next?.plan;
+    return plan && typeof plan === 'object' ? plan.name : '';
+  }
+
+  nextPrice(): number {
+    const next = this.mine.data()?.next;
+    const plan = next?.plan;
+    if (!plan || typeof plan !== 'object') return 0;
+    return next.billing === 'yearly' ? plan.yearlyPrice : plan.monthlyPrice;
+  }
+
   async join(plan: MembershipPlan): Promise<void> {
     const price = this.billing() === 'yearly' ? plan.yearlyPrice : plan.monthlyPrice;
-    const question = `Join ${plan.name} (${this.billing()})? You pay ${plan.currency} ${price.toLocaleString('en-US')} at the front desk on your first visit.`;
+    const amount = `${plan.currency} ${price.toLocaleString('en-US')}`;
+    const running = this.mine.data()?.state === 'active';
+    const question = running
+      ? `Switch to ${plan.name} (${this.billing()})? Your current plan stays until you pay ${amount} at the front desk.`
+      : `Join ${plan.name} (${this.billing()})? It starts when you pay ${amount} at the front desk.`;
     if (!await this.dialog.ask(question)) return;
     this.busy.set(plan._id);
     this.api.post<Membership>('/memberships/join', { plan: plan._id, billing: this.billing() }).subscribe({
-      next: (m) => {
-        this.busy.set(false);
-        this.mine.data.set({ ...m, rewardDays: 0 });
-        this.toasts.success(`You joined ${plan.name}. Please pay ${plan.currency} ${price.toLocaleString('en-US')} at the front desk on your first visit.`);
-        this.auth.refresh().subscribe({ error: () => undefined });
+      next: () => {
+        this.toasts.success(`Almost there. Pay ${amount} at the front desk.`);
+        this.changed();
       },
       error: (err) => {
         this.busy.set(false);
-        this.toasts.error(errorMessage(err, 'Could not join this plan. Please try again.'));
+        this.toasts.error(errorMessage(err, 'Could not choose this plan. Please try again.'));
       },
     });
+  }
+
+  /** Takes back a request that has not been paid yet. */
+  async withdraw(): Promise<void> {
+    if (!await this.dialog.ask('Cancel your request for this plan?')) return;
+    this.stop('Your request is cancelled.');
   }
 
   async cancel(): Promise<void> {
     const name = this.plan()?.name || 'your';
     if (!await this.dialog.ask(`Cancel your ${name} membership? You can join again at any time.`)) return;
+    // A waiting switch is taken back first, so one click here ends the membership itself.
+    if (this.mine.data()?.next) this.api.post('/memberships/cancel').subscribe({ next: () => this.stop('Your membership is cancelled.'), error: (err) => this.toasts.error(errorMessage(err)) });
+    else this.stop('Your membership is cancelled.');
+  }
+
+  private stop(done: string): void {
     this.busy.set('cancel');
     this.api.post<Membership>('/memberships/cancel').subscribe({
-      next: (m) => {
-        this.busy.set(false);
-        const old = this.mine.data();
-        if (old) this.mine.data.set({ ...old, status: m.status });
-        this.toasts.success('Your membership is cancelled.');
-        this.auth.refresh().subscribe({ error: () => undefined });
+      next: () => {
+        this.toasts.success(done);
+        this.changed();
       },
       error: (err) => {
         this.busy.set(false);
         this.toasts.error(errorMessage(err));
       },
     });
+  }
+
+  private changed(): void {
+    this.busy.set(false);
+    this.mine.load(true);
+    this.auth.refresh().subscribe({ error: () => undefined });
   }
 }

@@ -85,6 +85,12 @@ function maskEmail(email = '') {
   return `${name.slice(0, 2)}***@${host.slice(0, 2)}***.${rest.join('.') || 'com'}`;
 }
 
+/** The shared demo admin sees real people's names but not how to contact them. */
+function hideContact(req, person) {
+  if (!isDemo(req.user) || isDemo(person)) return person;
+  return { ...person, email: maskEmail(person.email), ...(person.phone ? { phone: '•••' } : {}) };
+}
+
 /** Requires a logged-in user. */
 const protect = (req, res, next) =>
   userFromRequest(req)
@@ -119,4 +125,4 @@ const allow =
 const notDemo = (req, res, next) =>
   env.demoEmails.includes(req.user?.email) ? next(forbidden('Demo accounts are shared, so their account details cannot be changed.')) : next();
 
-module.exports = { signToken, protect, optionalAuth, allow, notDemo, isDemo, maskEmail, keepPublic };
+module.exports = { signToken, protect, optionalAuth, allow, notDemo, isDemo, maskEmail, hideContact, keepPublic };

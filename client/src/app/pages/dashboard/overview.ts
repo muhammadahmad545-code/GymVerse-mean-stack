@@ -3,12 +3,12 @@ import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Api } from '../../core/api';
 import { Auth } from '../../core/auth';
-import { AppNotification, EnrolledProgram, Membership, MembershipPlan } from '../../core/models';
+import { AppNotification, EnrolledProgram, Membership, MembershipPlan, MembershipState, Payment } from '../../core/models';
 import { Plate, plateColor } from '../../shared/plate';
 import { Icon } from '../../shared/icon';
 import { AgoPipe, ErrorBox, ImgPipe, LabelPipe, Loader, MoneyPipe } from '../../shared/ui';
 
-export type MyMembership = Membership & { rewardDays: number };
+export type MyMembership = Membership & { state: MembershipState; rewardDays: number; payments?: Payment[] };
 
 /** The populated plan of a membership, if the API sent it. */
 export function planOf(m: Membership | null | undefined): MembershipPlan | null {
@@ -131,18 +131,26 @@ export function planOf(m: Membership | null | undefined): MembershipPlan | null 
           } @else if (membership.error()) {
             <app-error [message]="membership.error()!" (retry)="membership.load()" />
           } @else if (membership.data(); as m) {
-            @if (m.status === 'active' && plan(); as p) {
+            @if (m.state === 'active' && plan(); as p) {
               <p class="mt-3 flex items-center gap-2">
                 <span class="display text-xl">{{ p.name }}</span>
                 <span class="badge-green">Active</span>
               </p>
               <p class="mt-1 text-sm text-ink-600">{{ (m.billing === 'yearly' ? p.yearlyPrice : p.monthlyPrice) | money: p.currency }} {{ m.billing === 'yearly' ? 'a year' : 'a month' }}</p>
-              <p class="mt-3 text-sm text-ink-600">Renews on <strong>{{ m.renewsAt | date: 'd MMM y' }}</strong></p>
+              <p class="mt-3 text-sm text-ink-600">Valid until <strong>{{ m.renewsAt | date: 'd MMM y' }}</strong></p>
+              @if (m.next) { <p class="mt-1 text-sm text-ink-600">A plan switch is waiting for your payment.</p> }
+              <a routerLink="/dashboard/membership" class="btn-outline btn-sm mt-4">Manage membership</a>
+            } @else if (m.state === 'pending' && plan(); as p) {
+              <p class="mt-3 flex flex-wrap items-center gap-2">
+                <span class="display text-xl">{{ p.name }}</span>
+                <span class="badge-amber">Waiting to pay</span>
+              </p>
+              <p class="mt-2 text-sm text-ink-600">Pay {{ (m.billing === 'yearly' ? p.yearlyPrice : p.monthlyPrice) | money: p.currency }} at the front desk to start it.</p>
               <a routerLink="/dashboard/membership" class="btn-outline btn-sm mt-4">Manage membership</a>
             } @else {
               <p class="mt-2 text-sm text-ink-600">
-                {{ m.status === 'cancelled' ? 'Your membership is cancelled.' : 'You do not have a membership yet.' }}
-                Join online and pay at the front desk on your first visit.
+                {{ m.state === 'expired' ? 'Your membership has ended.' : m.state === 'cancelled' ? 'Your membership is cancelled.' : 'You do not have a membership yet.' }}
+                Choose a plan online and pay at the front desk.
               </p>
               <a routerLink="/dashboard/membership" class="btn-primary btn-sm mt-4">Choose a plan</a>
             }
@@ -150,7 +158,7 @@ export function planOf(m: Membership | null | undefined): MembershipPlan | null 
               <app-icon name="gift" class="text-brand-700" />
               <p class="text-sm text-brand-900">
                 @if (m.rewardDays) {
-                  <strong>{{ m.rewardDays }} free days</strong> waiting from referrals. They are added when you next join or renew.
+                  <strong>{{ m.rewardDays }} free days</strong> waiting from referrals. They are added when your next payment is recorded.
                 } @else {
                   Invite a friend and you both get 14 free days.
                 }

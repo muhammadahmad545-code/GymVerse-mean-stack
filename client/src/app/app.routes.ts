@@ -82,6 +82,7 @@ export const routes: Routes = [
       { path: 'programs', title: 'All programs', loadComponent: () => import('./pages/admin/admin-programs').then((m) => m.AdminProgramsPage) },
       { path: 'posts', title: 'Blog review', loadComponent: () => import('./pages/admin/admin-posts').then((m) => m.AdminPostsPage) },
       { path: 'gallery', title: 'Gallery review', loadComponent: () => import('./pages/admin/admin-gallery').then((m) => m.AdminGalleryPage) },
+      { path: 'members', title: 'Members and payments', loadComponent: () => import('./pages/admin/admin-members').then((m) => m.AdminMembersPage) },
       { path: 'memberships', title: 'Membership plans', loadComponent: () => import('./pages/admin/admin-memberships').then((m) => m.AdminMembershipsPage) },
       { path: 'messages', title: 'Gym inbox', loadComponent: () => import('./pages/admin/admin-messages').then((m) => m.AdminMessagesPage) },
       { path: 'newsletter', title: 'Newsletter', loadComponent: () => import('./pages/admin/admin-newsletter').then((m) => m.AdminNewsletterPage) },

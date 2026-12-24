@@ -83,6 +83,7 @@ app.use('/api/newsletter', require('./routes/newsletter'));
 app.use('/api/referrals', require('./routes/referrals'));
 app.use('/api/gallery', require('./routes/gallery'));
 app.use('/api/notifications', require('./routes/notifications'));
+app.use('/api/admin/billing', require('./routes/billing'));
 app.use('/api/admin', require('./routes/admin'));
 app.use('/api/stats', require('./routes/stats'));
 app.use('/api/settings', require('./routes/settings'));

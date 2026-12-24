@@ -15,6 +15,7 @@ const Program = require('../src/models/Program');
 const Enrollment = require('../src/models/Enrollment');
 const Review = require('../src/models/Review');
 const MembershipPlan = require('../src/models/MembershipPlan');
+const Payment = require('../src/models/Payment');
 const Message = require('../src/models/Message');
 const Post = require('../src/models/Post');
 const { ExercisePlan, DietPlan } = require('../src/models/Plan');
@@ -27,6 +28,41 @@ const DEMO_PASSWORD = 'GymVerse123';
 
 const slug = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const daysAgo = (n) => new Date(Date.now() - n * 86400000);
+
+/** Most sample members have paid; one is waiting to pay, one ends in two days and one has ended. */
+function sampleMembership(i, plan) {
+  const billing = i % 2 ? 'yearly' : 'monthly';
+  if (i === 5) return { plan, billing, status: 'pending' };
+  const renewsAt = i === 4 ? daysAgo(5) : i === 2 ? daysAgo(-2) : daysAgo(-20 - i);
+  return { plan, billing, status: 'active', startedAt: daysAgo(40 + i * 7), renewsAt };
+}
+
+/** Writes the payment behind each paid sample membership, once. */
+async function samplePayments(people, plans, admin) {
+  const byId = new Map(Object.values(plans).map((p) => [String(p._id), p]));
+  for (const [i, person] of people.entries()) {
+    const { plan: planId, billing, status, renewsAt } = person.membership || {};
+    const plan = byId.get(String(planId));
+    if (status !== 'active' || !plan || (await Payment.exists({ user: person._id }))) continue;
+    const from = new Date(renewsAt.getTime() - (billing === 'yearly' ? 365 : 30) * 86400000);
+    const created = daysAgo(i + 1);
+    await Payment.create({
+      user: person._id,
+      memberName: person.name,
+      plan: plan._id,
+      planName: plan.name,
+      billing,
+      amount: billing === 'yearly' ? plan.yearlyPrice : plan.monthlyPrice,
+      currency: plan.currency,
+      method: i % 3 === 2 ? 'bank' : 'cash',
+      from,
+      until: renewsAt,
+      recordedBy: admin._id,
+      createdAt: created,
+      updatedAt: created,
+    });
+  }
+}
 
 async function upsertUser(fields) {
   const existing = await User.findOne({ email: fields.email });
@@ -112,7 +148,7 @@ async function seed({ log = console.log } = {}) {
         email,
         goal: ['lose-weight', 'build-muscle', 'stay-healthy'][i % 3],
         referredBy: i === 0 ? member._id : undefined,
-        membership: { plan: plans[planName]._id, billing: i % 2 ? 'yearly' : 'monthly', status: 'active', startedAt: daysAgo(40 + i * 7), renewsAt: daysAgo(-20 - i) },
+        membership: sampleMembership(i, plans[planName]._id),
       }),
     );
   }
@@ -120,6 +156,8 @@ async function seed({ log = console.log } = {}) {
     await Referral.create({ referrer: member._id, referred: members[1]._id, rewardDays: 14 });
     await User.updateOne({ _id: member._id }, { $inc: { rewardDays: 14 } });
   }
+
+  await samplePayments(members, plans, admin);
 
   const reviewsText = [
     [5, 'Clear plan, and I finally did my first pull-up in week seven.'],

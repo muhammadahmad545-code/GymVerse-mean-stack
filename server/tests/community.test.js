@@ -16,33 +16,6 @@ const postBody = {
 };
 
 describe('memberships', () => {
-  test('a member joins a plan, referral days are added once, and an email confirms it', async () => {
-    const plan = await MembershipPlan.create({ name: 'Standard', monthlyPrice: 5000, yearlyPrice: 50000, features: ['Gym floor'] });
-    const { auth, user } = await makeUser({ rewardDays: 14 });
-    const res = await api().post('/api/memberships/join').set(auth).send({ plan: plan._id, billing: 'monthly' });
-    expect(res.status).toBe(200);
-    expect(res.body.data.status).toBe('active');
-    expect(res.body.data.plan.name).toBe('Standard');
-    const days = (new Date(res.body.data.renewsAt) - new Date(res.body.data.startedAt)) / 86400000;
-    expect(Math.round(days)).toBe(44);
-    expect((await User.findById(user._id)).rewardDays).toBe(0);
-    expect(await Email.countDocuments({ to: user.email, kind: 'membership' })).toBe(1);
-
-    // Joining the same plan again is refused, so nobody can pile up free time.
-    expect((await api().post('/api/memberships/join').set(auth).send({ plan: plan._id, billing: 'monthly' })).status).toBe(400);
-    // Switching to yearly starts one fresh year from today; it never adds to the days already left.
-    const yearly = await api().post('/api/memberships/join').set(auth).send({ plan: plan._id, billing: 'yearly' });
-    const yearDays = (new Date(yearly.body.data.renewsAt) - new Date(yearly.body.data.startedAt)) / 86400000;
-    expect(Math.round(yearDays)).toBe(365);
-    const again = await api().post('/api/memberships/join').set(auth).send({ plan: plan._id, billing: 'monthly' });
-    expect(Math.round((new Date(again.body.data.renewsAt) - new Date(again.body.data.startedAt)) / 86400000)).toBe(30);
-
-    const cancel = await api().post('/api/memberships/cancel').set(auth);
-    expect(cancel.body.data.plan.name).toBe('Standard');
-    expect(cancel.body.data.status).toBe('cancelled');
-    expect((await api().post('/api/memberships/cancel').set(auth)).status).toBe(400);
-  });
-
   test('admins manage plans; a plan in use is hidden instead of deleted', async () => {
     const { auth } = await makeAdmin();
     const member = await makeUser();
@@ -50,6 +23,9 @@ describe('memberships', () => {
     expect(create.status).toBe(201);
     expect((await api().post('/api/memberships').set(member.auth).send({ name: 'Hack', monthlyPrice: 1, yearlyPrice: 1 })).status).toBe(403);
     await api().post('/api/memberships/join').set(member.auth).send({ plan: create.body.data._id, billing: 'yearly' });
+    // Asking is not paying: nobody counts as a member until the money is written down.
+    expect((await api().get('/api/memberships/all').set(auth)).body.data[0].activeMembers).toBe(0);
+    await api().post(`/api/admin/billing/members/${member.user._id}/payments`).set(auth).send({ plan: create.body.data._id, billing: 'yearly', amount: 90000, method: 'cash' });
     const all = await api().get('/api/memberships/all').set(auth);
     expect(all.body.data[0].activeMembers).toBe(1);
     const del = await api().delete(`/api/memberships/${create.body.data._id}`).set(auth);

@@ -2,7 +2,7 @@
 
 A full-stack gym website built with the MEAN stack: MongoDB, Express, Angular and Node.js.
 
-Members join, pick a membership, follow trainer-written programs session by session, save workout and diet plans, and message their coach. Trainers apply, get approved by an admin, and publish programs, plans, articles and photos. Admins run the gym from one dashboard.
+Members join, pick a membership, follow trainer-written programs session by session, save workout and diet plans, and message their coach. Trainers apply, get approved by an admin, and publish programs, plans, articles and photos. Admins run the gym from one dashboard, including who has paid.
 
 Every page reads and writes real data through the API. There is no hard-coded content in the website.
 
@@ -35,7 +35,7 @@ The numbers, programs and names come from the seed data in `server/scripts/seed-
 
 **Members**
 - Sign up, confirm their email, and reset a forgotten password by email.
-- Join a membership plan (paid at the front desk, so no card details are taken online) and cancel it.
+- Choose a membership plan online and pay at the front desk (no card details are taken on the site). See payments, the end date and a reminder before it, and cancel.
 - Enroll in programs, tick off each session, and see progress and the next session on their dashboard.
 - Save workout and diet plans, favourite programs and trainers, and review programs they followed.
 - Message trainers and read their replies; get in-app notifications.
@@ -51,6 +51,7 @@ The numbers, programs and names come from the seed data in `server/scripts/seed-
 **Admins**
 - Overview with real counts, expected monthly income and sign-ups per month.
 - Manage users, trainer applications, programs, blog review, gallery review and membership plans.
+- Run the front desk: see who is waiting to pay, ending soon or ended, add walk-in members, record payments (a mistake can be voided) and see what came in this month.
 - Read and answer the gym inbox, send the newsletter, and see every email the site sent.
 - Edit the gym's own details from Site settings: tagline, address, city, opening hours, time zone and the map pin. The footer, About and Contact pages update straight away.
 

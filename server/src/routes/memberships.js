@@ -1,6 +1,6 @@
 /**
- * Memberships: the plans the gym offers, joining one, cancelling, and admins managing the plans.
- * There is no online payment: members pay at the front desk, so the site needs no paid service.
+ * Memberships: the plans the gym offers, asking for one, cancelling, and admins managing the plans.
+ * There is no online payment: members pay at the front desk (see billing.js), so the site needs no paid service.
  */
 const express = require('express');
 const rateLimit = require('express-rate-limit');
@@ -8,10 +8,12 @@ const env = require('../config/env');
 const { body } = require('express-validator');
 const MembershipPlan = require('../models/MembershipPlan');
 const User = require('../models/User');
-const { protect, allow } = require('../middlewares/auth');
+const Payment = require('../models/Payment');
+const { protect, allow, isDemo } = require('../middlewares/auth');
 const { validate } = require('../middlewares/validate');
 const { sendEmail, layout } = require('../services/email');
-const { notify } = require('../services/notify');
+const { notify, notifyAdmins } = require('../services/notify');
+const { stateOf, running, view, end } = require('../services/membership');
 const { handle, notFound, badRequest, isId } = require('../utils/http');
 
 const router = express.Router();
@@ -25,8 +27,6 @@ const joinLimiter = rateLimit({
   legacyHeaders: false,
   message: { success: false, message: 'You have changed your membership many times. Please try again in an hour.' },
 });
-const DAY = 24 * 60 * 60 * 1000;
-
 router.get(
   '/',
   handle(async (req, res) => {
@@ -35,18 +35,25 @@ router.get(
   }),
 );
 
+const PLANS = [{ path: 'membership.plan' }, { path: 'membership.next.plan' }];
+const load = async (id) => view(await User.findById(id).populate(PLANS));
+
 router.get(
   '/mine',
   protect,
   handle(async (req, res) => {
-    const user = await User.findById(req.user._id).populate('membership.plan');
-    res.json({ success: true, data: { ...user.membership.toObject(), rewardDays: user.rewardDays } });
+    const payments = await Payment.find({ user: req.user._id, voidedAt: null })
+      .sort({ createdAt: -1 })
+      .limit(24)
+      .select('planName billing amount currency method from until createdAt')
+      .lean();
+    res.json({ success: true, data: { ...(await load(req.user._id)), payments } });
   }),
 );
 
 /**
- * Joins (or switches to) a plan. Free days earned from referrals are added to the first period
- * and then used up.
+ * Asks for a plan. Nothing starts until an admin records the payment. Someone whose time is still
+ * running keeps it, and the new plan waits beside it.
  */
 router.post(
   '/join',
@@ -59,49 +66,43 @@ router.post(
     const plan = await MembershipPlan.findOne({ _id: req.valid.plan, active: true });
     if (!plan) throw notFound('Membership plan');
     const user = req.user;
-    const now = new Date();
-    const periodDays = req.valid.billing === 'yearly' ? 365 : 30;
-    // Joining again cannot pile up free time: the same plan is refused, and a switch starts one
-    // fresh period from today instead of adding to the days already left.
+    const { billing } = req.valid;
     const current = user.membership;
-    const active = current?.status === 'active' && current.renewsAt > now;
-    if (active && String(current.plan) === String(plan._id) && current.billing === req.valid.billing) {
-      throw badRequest('You already have this membership.');
+    const state = stateOf(current);
+    const same = (m) => String(m?.plan) === String(plan._id) && m?.billing === billing;
+    if (state === 'active') {
+      if (same(current)) throw badRequest('You already have this membership.');
+      if (same(current.next)) throw badRequest('You already asked for this plan. Pay at the front desk to switch.');
+      current.next = { plan: plan._id, billing };
+    } else {
+      if (state === 'pending' && same(current)) throw badRequest('You already asked for this plan. Pay at the front desk to start it.');
+      user.membership = { plan: plan._id, billing, status: 'pending' };
     }
-    user.membership = {
-      plan: plan._id,
-      billing: req.valid.billing,
-      status: 'active',
-      startedAt: now,
-      renewsAt: new Date(now.getTime() + (periodDays + user.rewardDays) * DAY),
-    };
-    const usedDays = user.rewardDays;
-    user.rewardDays = 0;
     await user.save();
 
-    const price = req.valid.billing === 'yearly' ? plan.yearlyPrice : plan.monthlyPrice;
+    const price = billing === 'yearly' ? plan.yearlyPrice : plan.monthlyPrice;
+    const pay = `Please pay ${plan.currency} ${price.toLocaleString('en-US')} at the front desk.`;
     const lines = [
-      `You joined the ${plan.name} membership (${req.valid.billing}).`,
-      `Please pay ${plan.currency} ${price.toLocaleString('en-US')} at the front desk on your first visit.`,
-      ...(usedDays ? [`Your ${usedDays} free days from referrals were added.`] : []),
-      `Your membership renews on ${user.membership.renewsAt.toDateString()}.`,
+      `You asked for the ${plan.name} membership (${billing}).`,
+      pay,
+      state === 'active' ? 'Your current membership stays until then.' : 'Your membership starts when we record your payment.',
     ];
-    await sendEmail({ to: user.email, subject: `Welcome to GymVerse ${plan.name}`, kind: 'membership', html: layout('Membership confirmed', lines) });
-    await notify(user._id, `You joined ${plan.name}`, lines[1], '/dashboard/membership');
-    const populated = await User.findById(user._id).populate('membership.plan');
-    res.json({ success: true, data: populated.membership });
+    await sendEmail({ to: user.email, subject: `Your GymVerse ${plan.name} request`, kind: 'membership', html: layout('One step left', lines) });
+    await notify(user._id, `Pay to start ${plan.name}`, pay, '/dashboard/membership');
+    if (!isDemo(user)) await notifyAdmins('Membership payment to collect', `${user.name}: ${plan.name} (${billing})`, '/admin/members');
+    res.json({ success: true, data: await load(user._id) });
   }),
 );
 
+/** Takes back a request that is not paid yet, or else cancels the running membership. */
 router.post(
   '/cancel',
   protect,
   handle(async (req, res) => {
-    if (req.user.membership?.status !== 'active') throw badRequest('You do not have an active membership.');
-    req.user.membership.status = 'cancelled';
+    if (req.user.membership?.next?.plan) req.user.membership.next = undefined;
+    else end(req.user);
     await req.user.save();
-    const populated = await User.findById(req.user._id).populate('membership.plan');
-    res.json({ success: true, data: populated.membership });
+    res.json({ success: true, data: await load(req.user._id) });
   }),
 );
 
@@ -127,7 +128,7 @@ router.get(
   allow('admin'),
   handle(async (req, res) => {
     const plans = await MembershipPlan.find().sort({ order: 1, monthlyPrice: 1 }).lean();
-    const counts = await User.aggregate([{ $match: { 'membership.status': 'active' } }, { $group: { _id: '$membership.plan', n: { $sum: 1 } } }]);
+    const counts = await User.aggregate([{ $match: running() }, { $group: { _id: '$membership.plan', n: { $sum: 1 } } }]);
     const byPlan = Object.fromEntries(counts.map((c) => [String(c._id), c.n]));
     res.json({ success: true, data: plans.map((p) => ({ ...p, activeMembers: byPlan[String(p._id)] || 0 })) });
   }),
@@ -167,7 +168,7 @@ router.delete(
     if (!isId(req.params.id)) throw notFound('Membership plan');
     const plan = await MembershipPlan.findById(req.params.id);
     if (!plan) throw notFound('Membership plan');
-    if (await User.exists({ 'membership.plan': plan._id })) {
+    if (await User.exists({ $or: [{ 'membership.plan': plan._id }, { 'membership.next.plan': plan._id }] })) {
       plan.active = false;
       await plan.save();
       return res.json({ success: true, data: plan, message: 'Members use this plan, so it was hidden instead of deleted.' });

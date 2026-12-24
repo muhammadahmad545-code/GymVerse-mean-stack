@@ -36,12 +36,32 @@ export interface UserRef {
   email?: string;
 }
 
+export type Billing = 'monthly' | 'yearly';
+/** 'pending' is waiting to be paid at the front desk; 'expired' is paid time that has run out. */
+export type MembershipState = 'none' | 'pending' | 'active' | 'expired' | 'cancelled';
+
 export interface Membership {
   plan: string | MembershipPlan | null;
-  billing: 'monthly' | 'yearly';
-  status: 'none' | 'active' | 'cancelled';
+  billing: Billing;
+  status: 'none' | 'pending' | 'active' | 'cancelled';
+  /** Sent by the membership endpoints: `status`, with ended memberships picked out. */
+  state?: MembershipState;
+  /** Another plan asked for while this one is still running. */
+  next?: { plan: string | MembershipPlan; billing: Billing };
   startedAt?: string;
   renewsAt?: string;
+}
+
+export interface Payment {
+  _id: string;
+  planName: string;
+  billing: Billing;
+  amount: number;
+  currency: string;
+  method: 'cash' | 'card' | 'bank' | 'other';
+  from: string;
+  until: string;
+  createdAt: string;
 }
 
 export interface User {

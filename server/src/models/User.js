@@ -21,9 +21,18 @@ const userSchema = new mongoose.Schema(
     membership: {
       plan: { type: mongoose.Schema.Types.ObjectId, ref: 'MembershipPlan' },
       billing: { type: String, enum: ['monthly', 'yearly'] },
-      status: { type: String, enum: ['none', 'active', 'cancelled'], default: 'none' },
+      // 'pending' is waiting to be paid at the front desk. A passed `renewsAt` means it has ended.
+      status: { type: String, enum: ['none', 'pending', 'active', 'cancelled'], default: 'none' },
       startedAt: Date,
       renewsAt: Date,
+      // Another plan the member asked for while this one is still running.
+      next: {
+        plan: { type: mongoose.Schema.Types.ObjectId, ref: 'MembershipPlan' },
+        billing: { type: String, enum: ['monthly', 'yearly'] },
+      },
+      // Which end date each reminder email was already sent for.
+      remindedFor: Date,
+      endedNoticeFor: Date,
     },
     favoritePrograms: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Program' }],
     favoriteTrainers: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Trainer' }],

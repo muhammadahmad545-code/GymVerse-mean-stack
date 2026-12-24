@@ -19,7 +19,7 @@ interface AdminUser {
   role: Role;
   status: 'active' | 'suspended';
   avatar?: string | null;
-  membership?: { plan?: { _id: string; name: string } | null; status: string; billing?: string };
+  membership?: { plan?: { _id: string; name: string } | null; status: string; billing?: string; renewsAt?: string };
   emailVerified?: boolean;
   createdAt: string;
 }
@@ -100,8 +100,13 @@ interface AdminUser {
                   <td><span [class]="u.role === 'admin' ? 'badge-brand' : u.role === 'trainer' ? 'badge-green' : 'badge'">{{ u.role | label }}</span></td>
                   <td><span [class]="badge(u.status)">{{ u.status | label }}</span></td>
                   <td class="whitespace-nowrap">
-                    @if (u.membership?.status === 'active' && u.membership?.plan) {
+                    @if (u.membership?.plan && (u.membership?.status === 'active' || u.membership?.status === 'pending')) {
                       {{ u.membership!.plan!.name }} <span class="text-xs text-ink-500">({{ u.membership!.billing }})</span>
+                      @if (u.membership!.status === 'pending') {
+                        <span class="badge-amber ml-1">To pay</span>
+                      } @else if (ended(u)) {
+                        <span class="badge-red ml-1">Ended</span>
+                      }
                     } @else {
                       <span class="text-ink-500">None</span>
                     }
@@ -193,6 +198,11 @@ export class AdminUsersPage implements OnDestroy {
     if (this.timer) clearTimeout(this.timer);
   }
 
+  ended(u: AdminUser): boolean {
+    const until = u.membership?.renewsAt;
+    return !!until && new Date(until).getTime() <= Date.now();
+  }
+
   lockReason(u: AdminUser): string {
     if (u._id === this.auth.user()?.id) return 'This is you. Your own account cannot be changed here.';
     if (DEMO_EMAILS.includes(u.email)) return 'Shared demo account: it cannot be changed.';
@@ -248,7 +258,7 @@ export class AdminUsersPage implements OnDestroy {
     const trainerNote = u.role === 'trainer' ? ' Because they are a trainer, their trainer profile, programs, exercise and diet plans, the reviews on them and their messages are deleted as well.' : '';
     if (
       !await this.dialog.ask(
-        `Delete ${u.name} (${u.email}) for good?\n\nThis removes their account, enrollments, reviews, notifications, referrals, uploaded images, gallery photos, blog posts, comments and likes.${trainerNote}\n\nThis cannot be undone.`,
+        `Delete ${u.name} (${u.email}) for good?\n\nThis removes their account, enrollments, reviews, notifications, referrals, uploaded images, gallery photos, blog posts, comments and likes. Their payment records stay in your books.${trainerNote}\n\nThis cannot be undone.`,
       )
     )
       return;

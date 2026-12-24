@@ -15,11 +15,13 @@ export interface AdminCountsData {
   pendingPhotos: number;
   subscribers: number;
   activeMemberships: number;
+  waitingPayments: number;
 }
 
 export interface AdminOverviewData {
   counts: AdminCountsData;
   monthlyIncome: number;
+  receivedThisMonth: number;
   currency: string;
   membershipsByPlan: Record<string, number>;
   signupsByMonth: { month: string; count: number }[];

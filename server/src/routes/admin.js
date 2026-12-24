@@ -13,9 +13,11 @@ const Review = require('../models/Review');
 const Message = require('../models/Message');
 const Post = require('../models/Post');
 const MembershipPlan = require('../models/MembershipPlan');
+const Payment = require('../models/Payment');
+const { running } = require('../services/membership');
 const { ExercisePlan, DietPlan } = require('../models/Plan');
 const { Email, GalleryPhoto, Subscriber, Notification, Referral, Image } = require('../models/misc');
-const { protect, allow, isDemo, maskEmail } = require('../middlewares/auth');
+const { protect, allow, isDemo, hideContact } = require('../middlewares/auth');
 const { validate } = require('../middlewares/validate');
 const { sendEmail, layout } = require('../services/email');
 const { notify } = require('../services/notify');
@@ -43,16 +45,10 @@ async function signupsByMonth() {
   return months;
 }
 
-/** The shared demo admin sees real people's names but not how to contact them. */
-function hideContact(req, person) {
-  if (!isDemo(req.user) || isDemo(person)) return person;
-  return { ...person, email: maskEmail(person.email), ...(person.phone ? { phone: '•••' } : {}) };
-}
-
 router.get(
   '/overview',
   handle(async (req, res) => {
-    const [members, trainers, admins, pendingTrainers, programs, publishedPrograms, enrollments, newMessages, pendingPosts, pendingPhotos, subscribers, plans, activeByPlan, recentUsers] =
+    const [members, trainers, admins, pendingTrainers, programs, publishedPrograms, enrollments, newMessages, pendingPosts, pendingPhotos, subscribers, plans, activeByPlan, recentUsers, waitingPayments, received] =
       await Promise.all([
         User.countDocuments({ role: 'member' }),
         User.countDocuments({ role: 'trainer' }),
@@ -66,11 +62,13 @@ router.get(
         GalleryPhoto.countDocuments({ status: 'pending' }),
         Subscriber.countDocuments({ status: 'subscribed' }),
         MembershipPlan.find().lean(),
-        User.aggregate([{ $match: { 'membership.status': 'active' } }, { $group: { _id: { plan: '$membership.plan', billing: '$membership.billing' }, n: { $sum: 1 } } }]),
+        User.aggregate([{ $match: running() }, { $group: { _id: { plan: '$membership.plan', billing: '$membership.billing' }, n: { $sum: 1 } } }]),
         User.find().sort({ createdAt: -1 }).limit(6).select('name email role createdAt').lean(),
+        User.countDocuments({ $or: [{ 'membership.status': 'pending' }, { 'membership.next.plan': { $ne: null } }] }),
+        Payment.receivedThisMonth(),
       ]);
 
-    // Expected income per month from active memberships (yearly plans counted as 1/12).
+    // Expected income per month from memberships that are running now (yearly plans counted as 1/12).
     const planById = Object.fromEntries(plans.map((p) => [String(p._id), p]));
     let monthlyIncome = 0;
     let activeMemberships = 0;
@@ -86,7 +84,8 @@ router.get(
     res.json({
       success: true,
       data: {
-        counts: { members, trainers, admins, pendingTrainers, programs, publishedPrograms, enrollments, newMessages, pendingPosts, pendingPhotos, subscribers, activeMemberships },
+        counts: { members, trainers, admins, pendingTrainers, programs, publishedPrograms, enrollments, newMessages, pendingPosts, pendingPhotos, subscribers, activeMemberships, waitingPayments },
+        receivedThisMonth: received,
         monthlyIncome: Math.round(monthlyIncome),
         currency: plans[0]?.currency || 'PKR',
         membershipsByPlan,

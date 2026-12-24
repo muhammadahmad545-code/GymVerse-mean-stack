@@ -59,7 +59,7 @@ The numbers, programs and names come from the seed data in `server/scripts/seed-
 
 Charcoal black with one volt-lime accent, very tall condensed headlines and large photographs. Red is kept for errors. Plate colours still mean something, each one stands for a kind of training: red for strength, blue for endurance, yellow for weight loss, green for mobility.
 
-The home page opens on a lifter with a 3D dumbbell that follows the mouse (Three.js, wider screens only), a barbell that loads as you scroll, and a strip of program posters that moves sideways. Everything holds still for people who ask their device for less motion, and each 3D piece has a fallback for devices without hardware graphics.
+The home page opens on a lifter with a 3D dumbbell that follows the mouse (Three.js, wider screens only), a barbell whose plates spin as you scroll, and a strip of program posters that moves sideways. Everything holds still for people who ask their device for less motion, and each 3D piece has a fallback for devices without hardware graphics.
 
 Press Ctrl+K (⌘K on a Mac), or the magnifying glass, to search programs, trainers, articles and pages from anywhere. On phones the list filters slide up from the bottom. Colours, type, motion timings and the shared pieces are written down in [`docs/design-system.md`](docs/design-system.md).
 
@@ -69,7 +69,7 @@ The gym hall, dumbbell rack, barbell and kettlebell pictures are this project's 
 
 | Part | Built with |
 |---|---|
-| Website | Angular 20 (standalone components, signals), Tailwind CSS, Angular CDK (menu, focus), ngx-sonner (notices), NumberFlow (rolling numbers), Three.js, GSAP, Chart.js |
+| Website | Angular 20 (standalone components, signals), Tailwind CSS, Angular CDK (menu, focus), ngx-sonner (notices), NumberFlow (rolling numbers), Three.js, Chart.js |
 | API | Node.js 20, Express 4, Mongoose 9, express-validator, JWT, bcrypt, multer, Nodemailer |
 | Database | MongoDB (images are stored in MongoDB too, so no file storage service is needed) |
 | Tests | Jest + Supertest on an in-memory MongoDB for the API, Playwright for the website in a real browser; GitHub Actions runs both on every push |

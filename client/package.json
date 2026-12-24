@@ -31,7 +31,6 @@
     "@angular/platform-browser": "^20.3.36",
     "@angular/router": "^20.3.36",
     "chart.js": "^4.5.0",
-    "gsap": "^3.15.1",
     "ngx-sonner": "^3.1.0",
     "number-flow": "^0.6.2",
     "rxjs": "~7.8.0",

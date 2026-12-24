@@ -25,7 +25,6 @@ import {
   SRGBColorSpace,
   Scene,
   ShaderMaterial,
-  ShadowMaterial,
   Texture,
   Vector2,
   Vector3,
@@ -34,7 +33,7 @@ import {
 
 /**
  * A competition barbell, modelled in code at real size (metres): 2.2 m bar, 450 mm bumper plates.
- * Everything that scrolling changes lives in `state`; the scene only draws what `state` says.
+ * The bar holds still, locked out under one lamp; only the plates turn.
  */
 export interface BarState {
   /** Camera: an orbit around a point on the bar. Angles in degrees. */
@@ -46,22 +45,14 @@ export interface BarState {
   /** Moves the whole picture on screen, as a share of its width and height. */
   sx: number;
   sy: number;
-  /** 0 = off to the side, 1 = on the bar. */
-  blue: number;
-  yellow: number;
-  collar: number;
-  /** 0 = on the floor, 1 = locked out. */
-  lift: number;
-  /** 0 = daylight studio, 1 = lights down. */
-  dark: number;
 }
 
 const FOV = 30;
 const SHAFT_END = 0.655;
 const FLANGE = 0.03;
 const PLATE_R = 0.225;
-/** How far away a plate waits before it slides on. */
-const AWAY = 1.5;
+/** How far above the ground the bar is held. */
+const RAISED = 0.95;
 
 interface PlateSpec {
   key: 'red' | 'blue' | 'yellow';
@@ -77,12 +68,7 @@ const PLATES: PlateSpec[] = [
 ];
 
 interface Loaded {
-  spec: PlateSpec;
-  side: 1 | -1;
-  rest: number;
-  holder: Group;
   spinner: Group;
-  shadow: Mesh<PlaneGeometry, MeshBasicMaterial>;
   angle: number;
   speed: number;
 }
@@ -96,14 +82,14 @@ export interface Box {
 }
 
 /** Points round the outside of the loaded bar: the two sleeve ends and the rims of the plates. */
-function barOutline(raised: number): Vector3[] {
+function barOutline(): Vector3[] {
   const points: Vector3[] = [];
   for (const side of [-1, 1]) {
-    points.push(new Vector3(side * 1.1, PLATE_R + raised, 0));
+    points.push(new Vector3(side * 1.1, PLATE_R + RAISED, 0));
     for (const x of [0.69, 0.86]) {
       for (let turn = 0; turn < 12; turn++) {
         const a = (turn / 12) * Math.PI * 2;
-        points.push(new Vector3(side * x, PLATE_R + raised + PLATE_R * Math.sin(a), PLATE_R * Math.cos(a)));
+        points.push(new Vector3(side * x, PLATE_R + RAISED + PLATE_R * Math.sin(a), PLATE_R * Math.cos(a)));
       }
     }
   }
@@ -116,18 +102,14 @@ export class BarbellScene {
   private readonly camera = new PerspectiveCamera(FOV, 1, 0.05, 30);
   private readonly bar = new Group();
   private readonly plates: Loaded[] = [];
-  private readonly collars: { mesh: Group; side: 1 | -1; rest: number }[] = [];
-  private readonly key: DirectionalLight;
-  private readonly floor: ShadowMaterial;
   private readonly dust: Points<BufferGeometry, ShaderMaterial>;
   private readonly trash: { dispose(): void }[] = [];
 
   private grain?: CanvasTexture;
   private readonly labels = new Map<string, CanvasTexture>();
-  private pointer = { x: 0, y: 0, tx: 0, ty: 0 };
+  private pointerX = 0;
   private frame = 0;
   private last = 0;
-  private drawn = '';
   private slow = 0;
   private frames = 0;
   private ratio: number;
@@ -148,25 +130,21 @@ export class BarbellScene {
     this.renderer.shadowMap.type = PCFShadowMap;
 
     this.scene.environment = this.studio();
+    this.scene.environmentIntensity = 0.55;
 
-    this.key = new DirectionalLight('#fffaf2', 2.1);
-    this.key.position.set(0.6, 3, 1.1);
-    this.key.castShadow = true;
-    this.key.shadow.mapSize.set(2048, 1024);
-    this.key.shadow.radius = 7;
-    this.key.shadow.bias = -0.0004;
-    this.key.shadow.normalBias = 0.004;
-    Object.assign(this.key.shadow.camera, { left: -1.5, right: 1.5, top: 0.9, bottom: -0.9, near: 0.5, far: 6 });
-    this.scene.add(this.key);
-
-    this.floor = this.keep(new ShadowMaterial({ opacity: 0.2, color: '#1b1f22' }));
-    const ground = new Mesh(this.keep(new PlaneGeometry(14, 14)), this.floor);
-    ground.rotation.x = -Math.PI / 2;
-    ground.receiveShadow = true;
-    this.scene.add(ground);
+    const key = new DirectionalLight('#fffaf2', 3.7);
+    key.position.set(0.6, 3, 1.1);
+    key.castShadow = true;
+    key.shadow.mapSize.set(2048, 1024);
+    key.shadow.radius = 7;
+    key.shadow.bias = -0.0004;
+    key.shadow.normalBias = 0.004;
+    Object.assign(key.shadow.camera, { left: -1.5, right: 1.5, top: 0.9, bottom: -0.9, near: 0.5, far: 6 });
+    this.scene.add(key);
 
     this.buildBar();
     for (const side of [1, -1] as const) this.loadSide(side);
+    this.bar.position.y = PLATE_R + RAISED;
     this.scene.add(this.bar);
     this.dust = this.makeDust();
     this.scene.add(this.dust);
@@ -187,15 +165,12 @@ export class BarbellScene {
     this.renderer.setPixelRatio(this.ratio);
     this.renderer.setSize(this.width, this.height, false);
     this.camera.aspect = this.width / this.height;
-    this.drawn = '';
   }
 
-  /** Pointer position, -1 to 1 on both axes. Moving across the bar brushes the plates and spins them. */
-  point(x: number, y: number): void {
-    const dx = x - this.pointer.tx;
-    this.pointer.tx = x;
-    this.pointer.ty = y;
-    this.push(dx * 3.2);
+  /** Pointer position across the screen, -1 to 1. Moving across the bar brushes the plates and spins them. */
+  point(x: number): void {
+    this.push((x - this.pointerX) * 3.2);
+    this.pointerX = x;
   }
 
   /** Gives every plate a turn; the outer ones move a little more, as they do on a real sleeve. */
@@ -227,8 +202,8 @@ export class BarbellScene {
    */
   frameIn(shot: BarState, box: Box, width: number, height: number): Pick<BarState, 'dist' | 'sx' | 'sy'> {
     const camera = new PerspectiveCamera(FOV, width / height, 0.05, 30);
-    const outline = barOutline(shot.lift * 0.95);
-    const y = shot.ty + shot.lift * 0.95;
+    const outline = barOutline();
+    const y = shot.ty + RAISED;
     const rad = Math.PI / 180;
     let dist = shot.dist;
     let left = 0, right = 0, top = 0, bottom = 0;
@@ -256,32 +231,13 @@ export class BarbellScene {
   draw(now = 0): void {
     const s = this.state;
     const rad = Math.PI / 180;
-    const az = (s.az + this.pointer.x * 5) * rad;
-    const el = (s.el - this.pointer.y * 2.5) * rad;
-    const y = s.ty + s.lift * 0.95;
+    const az = s.az * rad, el = s.el * rad;
+    const y = s.ty + RAISED;
     this.camera.position.set(s.tx + s.dist * Math.cos(az) * Math.cos(el), y + s.dist * Math.sin(el), s.dist * Math.sin(az) * Math.cos(el));
     this.camera.lookAt(s.tx, y, 0);
     this.camera.setViewOffset(this.width, this.height, -s.sx * this.width, -s.sy * this.height, this.width, this.height);
 
-    this.bar.position.y = PLATE_R + s.lift * 0.95;
-    for (const p of this.plates) {
-      const on = p.spec.key === 'red' ? 1 : s[p.spec.key];
-      p.holder.visible = p.shadow.visible = on > 0.001;
-      p.holder.position.x = p.side * (p.rest + (1 - on) * AWAY);
-      p.shadow.position.x = p.holder.position.x;
-      // A plate sliding on also rolls: distance divided by radius.
-      p.spinner.rotation.x = p.angle + ((1 - on) * AWAY * 0.6) / PLATE_R;
-      p.shadow.material.opacity = 0.5 * Math.max(0, 1 - s.lift * 3);
-    }
-    for (const c of this.collars) {
-      c.mesh.visible = s.collar > 0.001;
-      c.mesh.position.x = c.side * (c.rest + (1 - s.collar) * 0.9);
-    }
-    this.scene.environmentIntensity = 1 - s.dark * 0.45;
-    this.key.intensity = 2.1 + s.dark * 1.6;
-    this.floor.opacity = 0.2 * (1 - s.dark) * (1 - s.lift);
-    this.dust.visible = s.dark > 0.02;
-    this.dust.material.uniforms['uOpacity'].value = s.dark;
+    for (const p of this.plates) p.spinner.rotation.x = p.angle;
     this.dust.material.uniforms['uTime'].value = now / 1000;
     this.dust.material.uniforms['uSize'].value = this.height * this.ratio * 0.011;
     this.renderer.render(this.scene, this.camera);
@@ -295,9 +251,6 @@ export class BarbellScene {
     const real = now - this.last;
     this.last = now;
 
-    const k = 1 - Math.exp(-dt * 5);
-    this.pointer.x += (this.pointer.tx - this.pointer.x) * k;
-    this.pointer.y += (this.pointer.ty - this.pointer.y) * k;
     for (const p of this.plates) {
       // Friction plus a weak pull back to upright, so the lettering always settles readable.
       const home = Math.round(p.angle / (Math.PI * 2)) * Math.PI * 2;
@@ -307,15 +260,6 @@ export class BarbellScene {
       if (Math.abs(p.speed) < 0.002 && Math.abs(home - p.angle) < 0.002) p.angle = p.speed = 0;
     }
 
-    // Skip drawing while nothing moves, to save battery.
-    const s = this.state;
-    const look = [s.az, s.el, s.dist, s.tx, s.ty, s.sx, s.sy, s.blue, s.yellow, s.collar, s.lift, s.dark, this.pointer.x, this.pointer.y];
-    const key = [...look, ...this.plates.map((p) => p.angle)].map((n) => n.toFixed(4)).join();
-    if (key === this.drawn && s.dark < 0.02) {
-      this.frames = this.slow = 0;
-      return;
-    }
-    this.drawn = key;
     this.draw(now);
 
     // On a slow device, draw fewer pixels rather than fewer frames.
@@ -453,15 +397,6 @@ export class BarbellScene {
     grain.wrapS = grain.wrapT = RepeatWrapping;
     grain.repeat.set(9, 3);
     const steel = this.keep(new MeshStandardMaterial({ color: '#c4c9cb', metalness: 1, roughness: 0.3, side: DoubleSide }));
-    const blob = this.paint(128, (c) => {
-      const g = c.createRadialGradient(64, 64, 0, 64, 64, 64);
-      g.addColorStop(0, 'rgba(15,18,20,1)');
-      g.addColorStop(0.5, 'rgba(15,18,20,.45)');
-      g.addColorStop(1, 'rgba(15,18,20,0)');
-      c.fillStyle = g;
-      c.fillRect(0, 0, 128, 128);
-    });
-
     let edge = SHAFT_END + FLANGE;
     for (const spec of PLATES) {
       const h = spec.width / 2;
@@ -499,17 +434,9 @@ export class BarbellScene {
         spinner.add(label);
       }
 
-      const holder = new Group();
-      holder.add(spinner);
-      this.bar.add(holder);
-
-      const shadow = new Mesh(this.keep(new PlaneGeometry(1, 1)), this.keep(new MeshBasicMaterial({ map: blob, transparent: true, depthWrite: false })));
-      shadow.rotation.x = -Math.PI / 2;
-      shadow.scale.set(spec.width * 2.1, 0.3, 1);
-      shadow.position.y = 0.002;
-      this.scene.add(shadow);
-
-      this.plates.push({ spec, side, rest: edge + h, holder, spinner, shadow, angle: 0, speed: 0 });
+      spinner.position.x = side * (edge + h);
+      this.bar.add(spinner);
+      this.plates.push({ spinner, angle: 0, speed: 0 });
       edge += spec.width + 0.0015;
     }
 
@@ -524,8 +451,8 @@ export class BarbellScene {
     lever.rotation.x = -0.5;
     collar.add(lever);
     collar.traverse((o) => (o.castShadow = true));
+    collar.position.x = side * (edge + 0.021);
     this.bar.add(collar);
-    this.collars.push({ mesh: collar, side, rest: edge + 0.021 });
   }
 
   /** Paints the brand and weight around the plate, like the raised lettering on a real one. */
@@ -578,7 +505,7 @@ export class BarbellScene {
       new ShaderMaterial({
         transparent: true,
         depthWrite: false,
-        uniforms: { uTime: { value: 0 }, uOpacity: { value: 0 }, uSize: { value: 8 } },
+        uniforms: { uTime: { value: 0 }, uSize: { value: 8 } },
         vertexShader: `
           attribute float seed; uniform float uTime; uniform float uSize; varying float vA;
           void main() {
@@ -592,10 +519,10 @@ export class BarbellScene {
             vA = (0.05 + (1.0 - seed) * 0.16) * smoothstep(0.0, 0.4, p.y) * (1.0 - smoothstep(2.0, 2.6, p.y));
           }`,
         fragmentShader: `
-          uniform float uOpacity; varying float vA;
+          varying float vA;
           void main() {
             float d = length(gl_PointCoord - 0.5);
-            gl_FragColor = vec4(vec3(0.96, 0.95, 0.92), smoothstep(0.5, 0.0, d) * vA * uOpacity);
+            gl_FragColor = vec4(vec3(0.96, 0.95, 0.92), smoothstep(0.5, 0.0, d) * vA);
           }`,
       }),
     );

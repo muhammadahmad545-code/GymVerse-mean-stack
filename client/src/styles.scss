@@ -338,58 +338,22 @@
 .menu-in { animation: menu-in 0.2s ease-out both; }
 .menu-item { animation: menu-item 0.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
 
-/* ---------- Home: the barbell story ---------- */
+/* ---------- Home: joining, then the barbell ---------- */
 .lift {
-  --stage: calc(100svh - 4rem);
-  background: radial-gradient(ellipse 70% 60% at 68% 45%, #2f3437, transparent 75%) 0 0 / 100% var(--stage) no-repeat, #0b0c0d;
+  background: radial-gradient(ellipse 70% 30rem at 68% 10rem, #2f3437, transparent 75%) no-repeat, #0b0c0d;
 }
-.lift-track { display: none; }
-.lift-panel {
+.lift-finale {
   position: relative;
   isolation: isolate;
-}
-.lift-panel:first-of-type,
-.lift > .lift-panel:nth-child(2) { height: max(var(--stage), 36rem); }
-.lift-poster { height: max(var(--stage), 36rem); }
-.lift-copy { padding-block: 3.5rem; }
-.lift-finale {
-  background: #121415 url('./assets/images/rubber.svg') 0 0 / 360px;
+  overflow: clip;
   padding-bottom: 5rem;
+  background: linear-gradient(#0b0c0d, transparent 8rem, transparent calc(100% - 8rem), #090a09), url('./assets/images/rubber.svg') 0 0 / 360px, #121415;
 }
-@media (min-width: 900px) {
-  .lift:not(.is-live) { display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, minmax(0, 28rem)) minmax(0, 1fr); }
-  .lift:not(.is-live) > .lift-panel:nth-child(2), .lift:not(.is-live) > .lift-finale { grid-column: 1 / -1; }
-  .lift:not(.is-live) > h2 + .lift-panel { grid-column-start: 2; }
-  .lift:not(.is-live) h3 { font-size: 2.25rem; min-height: 2.1em; }
-}
-.lift.is-live {
-  background: #0b0c0d;
-}
-.lift.is-live .lift-track { display: block; position: absolute; inset: 0; }
-.lift.is-live .lift-stage {
-  position: sticky;
-  top: 4rem;
-  height: var(--stage);
-  overflow: hidden;
-  background: radial-gradient(ellipse 70% 60% at 68% 45%, #363c40, #0b0c0d 75%);
-}
-/* Lights down: one lamp over the platform. */
-.lift-night { background: radial-gradient(ellipse 60% 75% at 50% 62%, #3d4447, #1c1f20 58%, #121415); }
-/* The dark layer sits behind the bar, so the steel stays lit when the room goes dark. */
-.lift.is-live .lift-stage canvas { z-index: 1; }
-/* Every part is a bit taller than the screen, and its words hold still while it passes. */
-.lift.is-live .lift-panel { height: calc(var(--stage) * 1.08); overflow: clip; }
-.lift.is-live .lift-hero, .lift.is-live .lift-copy { position: sticky; top: 4rem; height: var(--stage); }
-.lift.is-live .lift-finale { background: none; padding-bottom: 0; height: var(--stage); }
-.lift.is-live .lift-copy {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  gap: 1.5rem;
-  padding-block: 0 6vh;
-}
-@media (min-aspect-ratio: 1/1) and (min-width: 768px) {
-  .lift.is-live .lift-copy { justify-content: center; padding-block: 0; }
+/* One lamp over the platform. */
+.lift-finale.is-live {
+  height: max(calc(100svh - 4rem), 36rem);
+  padding-bottom: 0;
+  background: linear-gradient(#0b0c0d, transparent 30%, transparent 70%, #090a09), radial-gradient(ellipse 60% 75% at 50% 62%, #3d4447, #1c1f20 58%, #121415);
 }
 
 /* Headline lines rise from behind their own baseline. */

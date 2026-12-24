@@ -6,43 +6,6 @@ export function reducedMotion(): boolean {
   return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-/**
- * Pulls a button a few pixels toward the mouse when it comes near, and lets it spring back.
- * For the one main button of a page. Mouse only, and off when reduced motion is on.
- */
-@Directive({ selector: '[appMagnetic]' })
-export class Magnetic implements OnInit {
-  private readonly el = inject(ElementRef<HTMLElement>).nativeElement as HTMLElement;
-  private readonly zone = inject(NgZone);
-  private readonly destroy = inject(DestroyRef);
-
-  ngOnInit(): void {
-    if (!isPlatformBrowser(this.platform) || reducedMotion() || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-    const reach = 90;
-    let frame = 0;
-    const move = (e: PointerEvent) => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        const r = this.el.getBoundingClientRect();
-        const [ox, oy] = (this.el.style.translate || '0 0').split(' ').map((v) => parseFloat(v) || 0);
-        const dx = e.clientX - (r.left - ox + r.width / 2);
-        const dy = e.clientY - (r.top - oy + r.height / 2);
-        const near = Math.abs(dx) < r.width / 2 + reach && Math.abs(dy) < r.height / 2 + reach;
-        this.el.style.translate = near ? `${(dx * 0.16).toFixed(1)}px ${(dy * 0.22).toFixed(1)}px` : '';
-      });
-    };
-    this.el.style.transition = 'translate 0.45s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s';
-    this.zone.runOutsideAngular(() => addEventListener('pointermove', move, { passive: true }));
-    this.destroy.onDestroy(() => {
-      cancelAnimationFrame(frame);
-      removeEventListener('pointermove', move);
-    });
-  }
-
-  private readonly platform = inject(PLATFORM_ID);
-}
-
-
 let observer: IntersectionObserver | null = null;
 function revealObserver(): IntersectionObserver {
   if (!observer) {

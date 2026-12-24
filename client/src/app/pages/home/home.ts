@@ -73,7 +73,6 @@ import { Quotes } from './quotes';
 
     <!-- The hall: where it is, and whether it is open right now -->
     <section class="hall flex flex-col justify-end text-white" appReveal aria-labelledby="hall-title">
-      <img src="assets/images/gym-hall-off.webp" alt="" loading="lazy" />
       <app-shot name="hall" at="50% 30%" sizes="max(100vw, 164vh)" />
       <span class="hall-glow" aria-hidden="true"></span>
       <app-sparks class="-z-[1]" kind="chalk" [amount]="5" />

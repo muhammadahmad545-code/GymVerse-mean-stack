@@ -28,6 +28,7 @@ import {
   ShadowMaterial,
   Texture,
   Vector2,
+  Vector3,
   WebGLRenderer,
 } from 'three';
 
@@ -84,6 +85,29 @@ interface Loaded {
   shadow: Mesh<PlaneGeometry, MeshBasicMaterial>;
   angle: number;
   speed: number;
+}
+
+/** A part of the stage, in pixels. */
+export interface Box {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
+/** Points round the outside of the loaded bar: the two sleeve ends and the rims of the plates. */
+function barOutline(raised: number): Vector3[] {
+  const points: Vector3[] = [];
+  for (const side of [-1, 1]) {
+    points.push(new Vector3(side * 1.1, PLATE_R + raised, 0));
+    for (const x of [0.69, 0.86]) {
+      for (let turn = 0; turn < 12; turn++) {
+        const a = (turn / 12) * Math.PI * 2;
+        points.push(new Vector3(side * x, PLATE_R + raised + PLATE_R * Math.sin(a), PLATE_R * Math.cos(a)));
+      }
+    }
+  }
+  return points;
 }
 
 export class BarbellScene {
@@ -195,6 +219,37 @@ export class BarbellScene {
     this.trash.forEach((t) => t.dispose());
     this.renderer.dispose();
     this.renderer.forceContextLoss();
+  }
+
+  /**
+   * The camera distance and screen shift that keep the whole bar inside `box`, given in pixels of a stage
+   * `width` by `height`. It never moves closer than the shot asks for.
+   */
+  frameIn(shot: BarState, box: Box, width: number, height: number): Pick<BarState, 'dist' | 'sx' | 'sy'> {
+    const camera = new PerspectiveCamera(FOV, width / height, 0.05, 30);
+    const outline = barOutline(shot.lift * 0.95);
+    const y = shot.ty + shot.lift * 0.95;
+    const rad = Math.PI / 180;
+    let dist = shot.dist;
+    let left = 0, right = 0, top = 0, bottom = 0;
+    for (let pass = 0; pass < 4; pass++) {
+      const az = shot.az * rad, el = shot.el * rad;
+      camera.position.set(shot.tx + dist * Math.cos(az) * Math.cos(el), y + dist * Math.sin(el), dist * Math.sin(az) * Math.cos(el));
+      camera.lookAt(shot.tx, y, 0);
+      camera.updateMatrixWorld();
+      const seen = outline.map((point) => point.clone().project(camera));
+      const xs = seen.map((v) => ((v.x + 1) / 2) * width), ys = seen.map((v) => ((1 - v.y) / 2) * height);
+      [left, right, top, bottom] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+      const over = Math.max((right - left) / (box.right - box.left), (bottom - top) / (box.bottom - box.top));
+      if (over <= 1.005) break;
+      dist *= over;
+    }
+    const within = (wanted: number, low: number, high: number) => Math.min(Math.max(wanted, low), Math.max(low, high));
+    return {
+      dist,
+      sx: within(shot.sx * width, box.left - left, box.right - right) / width,
+      sy: within(shot.sy * height, box.top - top, box.bottom - bottom) / height,
+    };
   }
 
   /** Draws one frame straight away. */

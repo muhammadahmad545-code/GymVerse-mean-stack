@@ -5,7 +5,6 @@ import { Gym } from '../../core/gym';
 import { PublicStats } from '../../core/models';
 import { Dumbbell } from '../../shared/dumbbell';
 import { Icon } from '../../shared/icon';
-import { Magnetic } from '../../shared/motion';
 import { Spotlight } from '../../shared/fx';
 import { Flow } from '../../shared/flow';
 import { OpenNow } from '../../shared/open-now';
@@ -14,7 +13,7 @@ import { Shot, Sparks } from '../../shared/scenery';
 /** The first screen: a lifter at the bar, the headline set huge over them, and a dumbbell turning in the air. */
 @Component({
   selector: 'app-flex-hero',
-  imports: [RouterLink, Icon, Magnetic, Spotlight, Flow, OpenNow, Shot, Sparks, Dumbbell],
+  imports: [RouterLink, Icon, Spotlight, Flow, OpenNow, Shot, Sparks, Dumbbell],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section appSpotlight class="hero under-nav">
@@ -37,9 +36,9 @@ import { Shot, Sparks } from '../../shared/scenery';
           <p class="max-w-xs text-base text-ink-200 sm:text-lg">Programs written by our trainers, every session ticked off, and a coach you can message.</p>
           <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
             @if (auth.signedIn()) {
-              <a appMagnetic [routerLink]="auth.home()" class="btn-go">Go to my dashboard <span><app-icon name="arrow-right" [size]="20" /></span></a>
+              <a [routerLink]="auth.home()" class="btn-go">Go to my dashboard <span><app-icon name="arrow-right" [size]="20" /></span></a>
             } @else {
-              <a appMagnetic routerLink="/auth/register" class="btn-go">Start training <span><app-icon name="arrow-right" [size]="20" /></span></a>
+              <a routerLink="/auth/register" class="btn-go">Start training <span><app-icon name="arrow-right" [size]="20" /></span></a>
             }
             <a routerLink="/programs" class="link-line">See programs</a>
           </div>

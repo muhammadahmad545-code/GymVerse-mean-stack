@@ -62,7 +62,7 @@ const SORTS = [
           <app-error [message]="list.error()!" (retry)="list.load()" />
         } @else if (list.data(); as res) {
           <h2 class="sr-only">Trainers</h2>
-          <div class="stagger-4 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4" [class.opacity-60]="list.loading()">
+          <div class="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4" [class.opacity-60]="list.loading()">
             @for (t of res.items; track t._id; let i = $index) {
               <app-trainer-card [trainer]="t" [appReveal]="(i % 3) * 90" />
             }

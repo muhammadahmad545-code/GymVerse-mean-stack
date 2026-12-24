@@ -10,7 +10,7 @@ const { sendReminders } = require('./services/membership');
 /** Settings that fail quietly on a live server, so say so once at startup. */
 function warnAboutSettings() {
   if (!env.isProd) return;
-  if (!process.env.CLIENT_URL) console.warn('CLIENT_URL is not set: links in emails and browser access will point at http://localhost:4200.');
+  if (!process.env.CLIENT_URL && !process.env.RENDER_EXTERNAL_URL) console.warn('CLIENT_URL is not set: links in emails and browser access will point at http://localhost:4200.');
   if (!process.env.TRUST_PROXY) console.warn('TRUST_PROXY is not set: behind a proxy, every visitor shares one rate limit. Set it to 1 on most hosts.');
   if (!emailEnabled()) console.warn('SMTP is not set: emails are only stored, so people cannot confirm their email or reset a password.');
 }

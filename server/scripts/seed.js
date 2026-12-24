@@ -226,8 +226,9 @@ module.exports = { seed, DEMO_PASSWORD };
 if (require.main === module) {
   (async () => {
     const reset = process.argv.includes('--reset');
-    if (reset && !/^mongodb:\/\/(127\.0\.0\.1|localhost)[:/]/.test(env.mongoUri) && !process.argv.includes('--yes')) {
-      throw new Error('--reset would delete everything in a database that is not on this computer. Add --yes if you really mean it.');
+    // Sample people and public demo passwords must never land in a real gym's database by accident.
+    if (!/^mongodb:\/\/(127\.0\.0\.1|localhost)[:/]/.test(env.mongoUri) && !process.argv.includes('--yes')) {
+      throw new Error(`This database is not on this computer. ${reset ? '--reset would delete everything in it' : 'Seeding adds sample people and demo logins to it'}. Add --yes if you really mean it.`);
     }
     await mongoose.connect(env.mongoUri);
     if (reset) {

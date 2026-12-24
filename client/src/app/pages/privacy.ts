@@ -22,7 +22,7 @@ import { PageHead } from '../shared/ui';
         }
         <p class="border-t border-ink-200 pt-8 text-ink-700">
           Questions, or want your account deleted? <a routerLink="/contact" class="font-semibold text-ink-900 underline underline-offset-4">Write to the gym</a>
-          or ask at the front desk in {{ gym.area() }}.
+          or ask at the front desk{{ gym.area() ? ' in ' + gym.area() : '' }}.
         </p>
       </div>
     </div>

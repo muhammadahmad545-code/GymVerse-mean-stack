@@ -19,7 +19,7 @@ import { Loader, UI } from '../../shared/ui';
       <div class="page banner-body">
         <h1 class="display max-w-6xl text-[clamp(3.6rem,9vw,8.5rem)] text-white">{{ gym.tagline() }}</h1>
         <p class="mt-6 max-w-2xl text-lg text-ink-200">
-          {{ gym.name }} is a gym in {{ gym.area() }} with a website that does real work: it connects members with the trainers on our floor,
+          {{ gym.name }} is a gym {{ gym.area() ? 'in ' + gym.area() + ' ' : '' }}with a website that does real work: it connects members with the trainers on our floor,
           keeps every program and plan in one place, and lets you see your progress session by session.
         </p>
       </div>
@@ -110,25 +110,27 @@ import { Loader, UI } from '../../shared/ui';
     </section>
 
     <!-- Visit -->
-    <section class="page grid gap-6 py-16 sm:py-20 md:grid-cols-2">
-      <div class="card-pad">
-        <h2 class="flex items-center gap-2 text-lg font-semibold"><app-icon name="clock" class="text-brand-600" /> Opening hours</h2>
-        <dl class="mt-4 space-y-2 text-sm">
-          @for (h of gym.hours(); track h.days) {
-            <div class="flex justify-between gap-4 border-b border-ink-100 pb-2 last:border-0"><dt class="text-ink-600">{{ h.days }}</dt><dd class="font-medium">{{ h.time }}</dd></div>
-          }
-        </dl>
-      </div>
-      <div class="card-pad flex flex-col">
-        <h2 class="flex items-center gap-2 text-lg font-semibold"><app-icon name="map-pin" class="text-brand-600" /> Find us</h2>
-        <p class="mt-4 text-ink-700">{{ gym.area() }}</p>
-        <p class="text-sm text-ink-500">{{ gym.city() }}</p>
-        <div class="mt-auto flex flex-wrap gap-2 pt-6">
-          <a routerLink="/contact" class="btn-primary">Map and contact form</a>
-          <a routerLink="/memberships" class="btn-outline">See memberships</a>
+    @if (gym.known()) {
+      <section class="page grid gap-6 py-16 sm:py-20 md:grid-cols-2">
+        <div class="card-pad">
+          <h2 class="flex items-center gap-2 text-lg font-semibold"><app-icon name="clock" class="text-brand-600" /> Opening hours</h2>
+          <dl class="mt-4 space-y-2 text-sm">
+            @for (h of gym.hours(); track h.days) {
+              <div class="flex justify-between gap-4 border-b border-ink-100 pb-2 last:border-0"><dt class="text-ink-600">{{ h.days }}</dt><dd class="font-medium">{{ h.time }}</dd></div>
+            }
+          </dl>
         </div>
-      </div>
-    </section>
+        <div class="card-pad flex flex-col">
+          <h2 class="flex items-center gap-2 text-lg font-semibold"><app-icon name="map-pin" class="text-brand-600" /> Find us</h2>
+          <p class="mt-4 text-ink-700">{{ gym.area() }}</p>
+          <p class="text-sm text-ink-500">{{ gym.city() }}</p>
+          <div class="mt-auto flex flex-wrap gap-2 pt-6">
+            <a routerLink="/contact" class="btn-primary">Map and contact form</a>
+            <a routerLink="/memberships" class="btn-outline">See memberships</a>
+          </div>
+        </div>
+      </section>
+    }
   `,
 })
 export class AboutPage implements OnInit {
@@ -164,7 +166,7 @@ export class AboutPage implements OnInit {
     { icon: 'check-circle', title: 'Follow programs', text: 'Enroll in a program, tick off each session and watch your progress bar fill up.' },
     { icon: 'bookmark', title: 'Save workout and diet plans', text: 'Keep the exercise and meal plans you like, and print them for the gym floor or the kitchen.' },
     { icon: 'message', title: 'Message your trainer', text: 'Ask a coach a question directly; replies land in your dashboard.' },
-    { icon: 'gift', title: 'Invite friends', text: 'Share your invite link. When a friend joins, you both get free membership days.' },
+    { icon: 'gift', title: 'Invite friends', text: 'Share your invite link. When a friend joins and pays, you both get free membership days.' },
   ];
 
   readonly trainerFeatures = [

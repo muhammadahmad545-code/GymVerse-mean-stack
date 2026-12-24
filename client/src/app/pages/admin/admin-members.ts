@@ -509,7 +509,12 @@ export class AdminMembersPage implements OnDestroy {
       return;
     }
     const plan = this.plans.data()?.find((p) => p._id === this.payment.plan);
-    const question = `Record ${this.currency()} ${amount.toLocaleString('en-US')} from ${who.name} for ${plan?.name} (${this.payment.billing})?`;
+    // A different plan starts today, so say what that does to the time already paid for.
+    const m = who.membership;
+    const current = m.plan && typeof m.plan === 'object' ? m.plan : null;
+    const replaces = m.state === 'active' && m.renewsAt && current && (current._id !== this.payment.plan || m.billing !== this.payment.billing);
+    const warning = replaces ? ` Their ${current.name} (${m.billing}) runs until ${new Date(m.renewsAt!).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}; the new plan replaces it from today.` : '';
+    const question = `Record ${this.currency()} ${amount.toLocaleString('en-US')} from ${who.name} for ${plan?.name} (${this.payment.billing})?${warning}`;
     if (!await this.dialog.ask(question, 'Record payment')) return;
     this.saving.set(true);
     this.api.post<Member>(`/admin/billing/members/${who._id}/payments`, { ...this.payment, until: until || undefined }).subscribe({

@@ -153,6 +153,9 @@ router.delete(
     const trainer = await Trainer.findOne({ user: user._id });
     if (trainer) {
       const programIds = (await Program.find({ trainer: trainer._id }).select('_id').lean()).map((p) => p._id);
+      if (await Payment.exists({ program: { $in: programIds }, kind: 'program', voidedAt: null })) {
+        throw badRequest('Members have paid for this trainer\'s programs. Suspend the trainer instead: members keep access.');
+      }
       await Promise.all([
         Enrollment.deleteMany({ program: { $in: programIds } }),
         ProgramRequest.deleteMany({ program: { $in: programIds } }),

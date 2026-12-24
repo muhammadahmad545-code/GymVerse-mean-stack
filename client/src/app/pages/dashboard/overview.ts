@@ -176,7 +176,7 @@ export function planOf(m: Membership | null | undefined): MembershipPlan | null 
                 @if (m.rewardDays) {
                   <strong>{{ m.rewardDays }} free days</strong> waiting from referrals. They are added when your next payment is recorded.
                 } @else {
-                  Invite a friend and you both get 14 free days.
+                  Invite a friend: once they pay, you both get 14 free days.
                 }
                 <a routerLink="/dashboard/referrals" class="font-semibold underline">Invite friends</a>
               </p>

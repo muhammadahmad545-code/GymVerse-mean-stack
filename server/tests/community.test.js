@@ -125,7 +125,8 @@ describe('newsletter and referrals', () => {
     const email = await Email.findOne({ to: 'bilal@test.dev', kind: 'verify' });
     await api().post(`/api/auth/verify-email/${email.html.match(/verify-email\/([a-f0-9]{64})/)[1]}`);
     const mine = await api().get('/api/referrals/mine').set(auth);
-    expect(mine.body.data).toMatchObject({ code: user.referralCode, rewardDays: 14, totalEarned: 14 });
+    // Listed straight away; the days come when the friend first pays.
+    expect(mine.body.data).toMatchObject({ code: user.referralCode, rewardDays: 0, totalEarned: 0 });
     expect(mine.body.data.friends[0].name).toBe('Bilal Ahmed');
     expect(mine.body.data.link).toContain(`ref=${user.referralCode}`);
     expect((await api().get(`/api/referrals/check/${user.referralCode}`)).body.data).toEqual({ valid: true, firstName: 'User' });

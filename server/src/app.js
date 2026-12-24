@@ -11,6 +11,7 @@ const mongoose = require('mongoose');
 const env = require('./config/env');
 const { notFoundRoute, errorHandler } = require('./middlewares/errors');
 const { emailEnabled } = require('./services/email');
+const { serveSite } = require('./web');
 
 /** Reset and confirm links are keys to an account, so they never go into the request log. */
 const logSafeUrl = (url = '') => url.replace(/(\/(?:reset-password|verify-email)\/)[^/?#\s]+/gi, '$1[hidden]');
@@ -89,6 +90,7 @@ app.use('/api/stats', require('./routes/stats'));
 app.use('/api/settings', require('./routes/settings'));
 
 app.use('/api', notFoundRoute);
+if (env.isProd) serveSite(app);
 app.use(errorHandler);
 
 module.exports = app;

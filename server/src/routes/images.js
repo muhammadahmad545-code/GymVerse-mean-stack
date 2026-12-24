@@ -3,7 +3,12 @@
  * time because its id never points to different bytes.
  */
 const express = require('express');
-const { Image } = require('../models/misc');
+const { Image, GalleryPhoto } = require('../models/misc');
+const User = require('../models/User');
+const Trainer = require('../models/Trainer');
+const Program = require('../models/Program');
+const Post = require('../models/Post');
+const { emailEnabled } = require('../services/email');
 const { protect } = require('../middlewares/auth');
 const { singleImage } = require('../middlewares/upload');
 const { handle, notFound, forbidden, badRequest, isId } = require('../utils/http');
@@ -26,12 +31,35 @@ const uploadLimiter = rateLimit({
   message: { success: false, message: 'You have uploaded a lot of images. Please try again in an hour.' },
 });
 
+/**
+ * A member only ever needs their own photo, so their older uploads that nothing shows are removed.
+ * This keeps one account from filling the database.
+ */
+async function removeUnused(userId) {
+  const ids = (await Image.find({ owner: userId }).select('_id').lean()).map((i) => i._id);
+  if (!ids.length) return;
+  const used = await Promise.all([
+    User.distinct('avatar', { avatar: { $in: ids } }),
+    Trainer.distinct('photo', { photo: { $in: ids } }),
+    Program.distinct('cover', { cover: { $in: ids } }),
+    Post.distinct('cover', { cover: { $in: ids } }),
+    GalleryPhoto.distinct('image', { image: { $in: ids } }),
+  ]);
+  const keep = new Set(used.flat().map(String));
+  await Image.deleteMany({ _id: { $in: ids.filter((id) => !keep.has(String(id))) } });
+}
+
 router.post(
   '/',
   protect,
   uploadLimiter,
   singleImage,
   handle(async (req, res) => {
+    if (req.user.role === 'member') {
+      // Where email works, pictures need a real inbox behind the account.
+      if (emailEnabled() && !req.user.emailVerified) throw badRequest('Confirm your email first, then add a photo.');
+      await removeUnused(req.user._id);
+    }
     if (req.user.role !== 'admin' && (await Image.countDocuments({ owner: req.user._id })) >= MAX_IMAGES_PER_ACCOUNT) {
       throw badRequest('This account has reached its picture limit. Please contact the gym.');
     }

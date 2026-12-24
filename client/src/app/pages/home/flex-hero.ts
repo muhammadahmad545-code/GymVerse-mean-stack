@@ -48,11 +48,12 @@ import { Shot, Sparks } from '../../shared/scenery';
       @if (stats(); as s) {
         @if (s.programs || s.trainers) {
         <dl class="hero-stats">
-          <div><dt>Members</dt><dd><app-flow [value]="s.members" [from]="0" /></dd></div>
-          <div><dt>Coaches</dt><dd><app-flow [value]="s.trainers" [from]="0" /></dd></div>
-          <div><dt>Programs</dt><dd><app-flow [value]="s.programs" [from]="0" /></dd></div>
+          <!-- A new gym has nothing to count yet, so a zero is left out rather than shown off. -->
+          @if (s.members) { <div><dt>{{ s.members === 1 ? 'Member' : 'Members' }}</dt><dd><app-flow [value]="s.members" [from]="0" /></dd></div> }
+          @if (s.trainers) { <div><dt>{{ s.trainers === 1 ? 'Coach' : 'Coaches' }}</dt><dd><app-flow [value]="s.trainers" [from]="0" /></dd></div> }
+          @if (s.programs) { <div><dt>{{ s.programs === 1 ? 'Program' : 'Programs' }}</dt><dd><app-flow [value]="s.programs" [from]="0" /></dd></div> }
           @if (s.reviews) {
-            <div><dt>{{ s.reviews }} reviews</dt><dd><app-flow [value]="s.averageRating" [from]="0" [decimals]="1" /><app-icon name="star" [size]="18" [filled]="true" class="ml-1.5 text-brand-500" /></dd></div>
+            <div><dt>{{ s.reviews }} {{ s.reviews === 1 ? 'review' : 'reviews' }}</dt><dd><app-flow [value]="s.averageRating" [from]="0" [decimals]="1" /><app-icon name="star" [size]="18" [filled]="true" class="ml-1.5 text-brand-500" /></dd></div>
           }
         </dl>
         }

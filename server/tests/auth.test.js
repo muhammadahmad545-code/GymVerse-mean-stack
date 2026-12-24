@@ -1,6 +1,7 @@
 const User = require('../src/models/User');
 const { Email, Referral } = require('../src/models/misc');
-const { api, makeUser, makeTrainer } = require('./helpers');
+const MembershipPlan = require('../src/models/MembershipPlan');
+const { api, makeUser, makeTrainer, makeAdmin } = require('./helpers');
 
 describe('accounts', () => {
   test('signs up a member, stores a hashed password and sends a confirmation email', async () => {
@@ -33,7 +34,7 @@ describe('accounts', () => {
     expect(dup.body.errors.email).toMatch(/already exists/);
   });
 
-  test('a referral gives both people free days once the new friend confirms their email', async () => {
+  test('a referral gives the friend days on confirming, and the inviter days once the friend pays', async () => {
     const { user: friend } = await makeUser();
     const res = await api().post('/api/auth/register').send({ name: 'New Friend', email: 'friend@test.dev', password: 'Password1', referralCode: friend.referralCode.toLowerCase() });
     expect(res.status).toBe(201);
@@ -45,10 +46,20 @@ describe('accounts', () => {
     const email = await Email.findOne({ to: 'friend@test.dev', kind: 'verify' });
     const token = email.html.match(/verify-email\/([a-f0-9]{64})/)[1];
     expect((await api().post(`/api/auth/verify-email/${token}`)).status).toBe(200);
-    expect((await User.findOne({ email: 'friend@test.dev' })).rewardDays).toBe(14);
-    expect((await User.findById(friend._id)).rewardDays).toBe(14);
+    const joined = await User.findOne({ email: 'friend@test.dev' });
+    expect(joined.rewardDays).toBe(14);
+    // A confirmed but unpaid account earns the inviter nothing, so made-up addresses are worthless.
+    expect((await User.findById(friend._id)).rewardDays).toBe(0);
     // Confirming twice does not pay twice.
     expect((await api().post(`/api/auth/verify-email/${token}`)).status).toBe(400);
+    expect((await User.findById(joined._id)).rewardDays).toBe(14);
+
+    const { auth } = await makeAdmin();
+    const plan = await MembershipPlan.create({ name: 'Standard', monthlyPrice: 5000, yearlyPrice: 50000 });
+    const pay = () => api().post(`/api/admin/billing/members/${joined._id}/payments`).set(auth).send({ plan: plan._id, billing: 'monthly', amount: 5000, method: 'cash' });
+    expect((await pay()).status).toBe(201);
+    expect((await User.findById(friend._id)).rewardDays).toBe(14);
+    expect((await pay()).status).toBe(201);
     expect((await User.findById(friend._id)).rewardDays).toBe(14);
 
     const bad = await api().post('/api/auth/register').send({ name: 'Other', email: 'other@test.dev', password: 'Password1', referralCode: 'NOPE1234' });

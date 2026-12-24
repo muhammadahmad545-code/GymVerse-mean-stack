@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { BarController, BarElement, CategoryScale, Chart, LinearScale, Tooltip } from 'chart.js';
 import { tap } from 'rxjs';
 import { Api } from '../../core/api';
+import { Gym } from '../../core/gym';
 import { Icon } from '../../shared/icon';
 import { AgoPipe, Avatar, ErrorBox, LabelPipe, Loader } from '../../shared/ui';
 import { AdminCounts, AdminHead, AdminOverviewData, badgeClass } from './admin-shared';
@@ -141,6 +142,7 @@ Chart.register(BarController, BarElement, CategoryScale, LinearScale, Tooltip);
 })
 export class AdminOverview implements OnInit, OnDestroy {
   private api = inject(Api);
+  private gym = inject(Gym);
   private counts = inject(AdminCounts);
   readonly data = new Loader(() => this.api.get<AdminOverviewData>('/admin/overview').pipe(tap((d) => this.counts.counts.set(d.counts))));
   private canvas = viewChild<ElementRef<HTMLCanvasElement>>('chart');
@@ -167,6 +169,8 @@ export class AdminOverview implements OnInit, OnDestroy {
     const c = this.data.data()?.counts;
     if (!c) return [];
     const items = [
+      // Visitors see no address or hours until these are saved once.
+      { count: this.gym.known() ? 0 : 1, text: 'Add your address and opening hours', link: '/admin/settings', icon: 'map-pin' },
       { count: c.waitingPayments, text: c.waitingPayments === 1 ? 'payment waiting at the desk' : 'payments waiting at the desk', link: '/admin/members', icon: 'credit-card' },
       { count: c.pendingTrainers, text: c.pendingTrainers === 1 ? 'trainer application to review' : 'trainer applications to review', link: '/admin/trainers', icon: 'shield' },
       { count: c.pendingPosts, text: c.pendingPosts === 1 ? 'blog post waiting for review' : 'blog posts waiting for review', link: '/admin/posts', icon: 'newspaper' },

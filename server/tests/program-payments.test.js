@@ -146,3 +146,32 @@ describe('a program with a price', () => {
     expect(body.data.programs[0].sessions).toBeUndefined();
   });
 });
+
+describe('a program someone paid for', () => {
+  async function bought() {
+    const id = await publish();
+    const member = await makeUser();
+    await enroll(member, id);
+    await record((await requests())[0]._id);
+    return { id, member };
+  }
+
+  test('stays open to them after it is taken down, and cannot be deleted', async () => {
+    const { id, member } = await bought();
+    for (const status of ['draft', 'hidden']) {
+      await Program.updateOne({ _id: id }, { status });
+      expect((await open(id, member)).sessions[0].focus).toBe('Three sets of eight');
+      expect((await api().get(`/api/programs/${id}`)).status).toBe(404);
+      const stranger = await makeUser();
+      expect((await api().get(`/api/programs/${id}`).set(stranger.auth)).status).toBe(404);
+    }
+    await Program.updateOne({ _id: id }, { status: 'published' });
+    const refused = await api().delete(`/api/programs/${id}`).set(trainer.auth);
+    expect(refused.status).toBe(400);
+    expect((await api().delete(`/api/admin/users/${trainer.user._id}`).set(admin.auth)).status).toBe(400);
+    expect(await Enrollment.countDocuments()).toBe(1);
+    // Once the money is taken back, the program can go.
+    await voidIt((await Payment.findOne())._id);
+    expect((await api().delete(`/api/programs/${id}`).set(trainer.auth)).status).toBe(200);
+  });
+});

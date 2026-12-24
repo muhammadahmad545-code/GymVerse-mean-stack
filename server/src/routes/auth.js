@@ -10,6 +10,7 @@ const User = require('../models/User');
 const Program = require('../models/Program');
 const Trainer = require('../models/Trainer');
 const { Referral } = require('../models/misc');
+const { welcomeFriend } = require('../services/referrals');
 const { protect, signToken, notDemo } = require('../middlewares/auth');
 const { validate } = require('../middlewares/validate');
 const { sendEmail, layout } = require('../services/email');
@@ -19,22 +20,26 @@ const { handle, badRequest, unauthorized, forbidden, notFound, isId, ownImage } 
 const bcrypt = require('bcryptjs');
 // A real bcrypt hash of a random string, used when an email has no account.
 const DUMMY_HASH = '$2a$12$oTmHW0cq5oJcN8/IAIe5ZuY6dzHSeg6b1XubS6iPNrnzse5y.a0zy';
-const MAX_REFERRAL_REWARDS = 20;
 // An admin's review notes about a trainer are private.
 const PUBLIC_TRAINER = '-reviewNote -reviewedBy';
 
 const router = express.Router();
-const REFERRAL_REWARD_DAYS = 14;
 const clientUrl = () => env.clientUrls[0];
 
-// Slows down password guessing and email spam: 20 tries per 15 minutes per address.
-const authLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  limit: env.isTest ? 1000 : 20,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: { success: false, message: 'Too many attempts. Please wait a few minutes and try again.' },
-});
+// Slows down password guessing and email spam. Members on the gym's Wi-Fi all share one address, so
+// signing in successfully does not count, and new accounts have their own allowance.
+const limiter = (limit, extra = {}) =>
+  rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: env.isTest ? 1000 : limit,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { success: false, message: 'Too many attempts. Please wait a few minutes and try again.' },
+    ...extra,
+  });
+const authLimiter = limiter(20);
+const registerLimiter = limiter(40);
+const loginLimiter = limiter(20, { skipSuccessfulRequests: true });
 
 const password = (field = 'password') =>
   body(field)
@@ -58,23 +63,11 @@ async function sendVerifyEmail(user) {
   });
 }
 
-/** Gives both people their free days once a referred friend confirms their email. Capped per referrer. */
-async function rewardReferral(user) {
-  const referral = await Referral.findOneAndUpdate({ referred: user._id, rewardDays: 0 }, { rewardDays: REFERRAL_REWARD_DAYS }, { returnDocument: 'after' });
-  if (!referral) return;
-  const earned = await Referral.countDocuments({ referrer: referral.referrer, rewardDays: { $gt: 0 } });
-  await User.updateOne({ _id: user._id }, { $inc: { rewardDays: REFERRAL_REWARD_DAYS } });
-  if (earned <= MAX_REFERRAL_REWARDS) {
-    await User.updateOne({ _id: referral.referrer }, { $inc: { rewardDays: REFERRAL_REWARD_DAYS } });
-    await notify(referral.referrer, `${user.name} joined with your code`, `You both earned ${REFERRAL_REWARD_DAYS} free membership days.`, '/dashboard/referrals');
-  }
-}
-
 const session = (user) => ({ token: signToken(user), user: user.toPublic() });
 
 router.post(
   '/register',
-  authLimiter,
+  registerLimiter,
   body('name').isString().trim().isLength({ min: 2, max: 60 }).withMessage('Enter your name (2 to 60 characters).'),
   body('email').isString().withMessage('Enter a valid email address.').isEmail().withMessage('Enter a valid email address.').normalizeEmail({ gmail_remove_dots: false }),
   password(),
@@ -94,7 +87,7 @@ router.post(
     // Everyone starts as a member. Trainers apply from their dashboard and an admin approves them.
     const user = await User.create({ name, email, password: req.body.password, goal, referredBy: referrer?._id });
 
-    // The free days are given once the friend confirms their email, so fake sign-ups earn nothing.
+    // Free days follow later (see services/referrals.js), so fake sign-ups earn nothing.
     if (referrer) await Referral.create({ referrer: referrer._id, referred: user._id, rewardDays: 0 });
 
     await sendVerifyEmail(user);
@@ -104,7 +97,7 @@ router.post(
 
 router.post(
   '/login',
-  authLimiter,
+  loginLimiter,
   body('email').isString().withMessage('Enter a valid email address.').isEmail().withMessage('Enter a valid email address.').normalizeEmail({ gmail_remove_dots: false }),
   body('password').isString().notEmpty().withMessage('Enter your password.'),
   validate,
@@ -132,7 +125,7 @@ router.post(
 /** One-click login to a shared demo account, so visitors can try every role. */
 router.post(
   '/demo',
-  authLimiter,
+  loginLimiter,
   body('role').isIn(['member', 'trainer', 'admin']).withMessage('Choose member, trainer or admin.'),
   validate,
   handle(async (req, res) => {
@@ -229,11 +222,14 @@ router.post(
     }).select('+resetPasswordToken +resetPasswordExpires');
     if (!user) throw badRequest('This reset link has expired or was already used. Ask for a new one.');
     user.password = req.body.password;
+    // Only someone who reads this inbox can follow the link, so the address is confirmed too.
+    user.emailVerified = true;
     user.resetPasswordToken = undefined;
     user.resetPasswordExpires = undefined;
     user.failedLogins = 0;
     user.lockedUntil = undefined;
     await user.save();
+    await welcomeFriend(user);
     res.json({ success: true, data: session(user) });
   }),
 );
@@ -252,7 +248,7 @@ router.post(
     user.emailVerifyToken = undefined;
     user.emailVerifyExpires = undefined;
     await user.save({ validateModifiedOnly: true });
-    await rewardReferral(user);
+    await welcomeFriend(user);
     res.json({ success: true, message: 'Your email is confirmed.' });
   }),
 );

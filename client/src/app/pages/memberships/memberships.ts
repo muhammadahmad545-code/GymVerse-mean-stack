@@ -190,7 +190,7 @@ export class MembershipsPage implements OnInit {
     },
     {
       q: 'What are referral days?',
-      a: 'Every member has an invite link in their dashboard. When a friend signs up with it, you both get 14 free days, which are added the next time your payment is recorded.',
+      a: 'Every member has an invite link in their dashboard. When a friend signs up with it and pays for the first time, you both get 14 free days. They are added the next time your payment is recorded.',
     },
   ];
 

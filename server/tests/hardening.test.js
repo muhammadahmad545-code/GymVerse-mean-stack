@@ -130,7 +130,8 @@ describe('uploads and errors', () => {
 
   test('a user can only store so many pictures', async () => {
     const { Image } = require('../src/models/misc');
-    const { user, auth } = await makeUser();
+    // Members only ever keep the pictures in use; trainers, who keep many, have a limit.
+    const { user, auth } = await makeTrainer();
     await Image.insertMany(Array.from({ length: 200 }, () => ({ owner: user._id, contentType: 'image/png', size: 1, data: Buffer.from([1]) })));
     const res = await api().post('/api/images').set(auth).attach('image', PNG, 'dot.png');
     expect(res.status).toBe(400);

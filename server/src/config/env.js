@@ -35,7 +35,8 @@ const env = {
   demoWrites: isTest || process.env.DEMO_WRITES === 'on',
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
   // Comma-separated list of sites allowed to call the API from a browser.
-  clientUrls: (process.env.CLIENT_URL || 'http://localhost:4200')
+  // Render tells a service its own address, so it works there even before CLIENT_URL is set.
+  clientUrls: (process.env.CLIENT_URL || process.env.RENDER_EXTERNAL_URL || 'http://localhost:4200')
     .split(',')
     .map((s) => s.trim().replace(/\/$/, ''))
     .filter(Boolean),

@@ -86,23 +86,25 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       </div>
 
       <aside class="space-y-6">
-        <div class="card-pad">
-          <h2 class="flex items-center gap-2 font-semibold"><app-icon name="clock" [size]="18" class="text-brand-600" /> Opening hours</h2>
-          <p class="mt-3 font-semibold"><app-open-now /></p>
-          <dl class="mt-4 space-y-2 text-sm">
-            @for (h of gym.hours(); track h.days) {
-              <div class="flex justify-between gap-4"><dt class="text-ink-600">{{ h.days }}</dt><dd class="text-right font-medium">{{ h.time }}</dd></div>
-            }
-          </dl>
-        </div>
-        <div class="card overflow-hidden">
-          <div class="p-5 sm:p-6">
-            <h2 class="flex items-center gap-2 font-semibold"><app-icon name="map-pin" [size]="18" class="text-brand-600" /> Where we are</h2>
-            <p class="mt-2 text-sm text-ink-600">{{ gym.area() }}</p>
+        @if (gym.known()) {
+          <div class="card-pad">
+            <h2 class="flex items-center gap-2 font-semibold"><app-icon name="clock" [size]="18" class="text-brand-600" /> Opening hours</h2>
+            <p class="mt-3 font-semibold"><app-open-now /></p>
+            <dl class="mt-4 space-y-2 text-sm">
+              @for (h of gym.hours(); track h.days) {
+                <div class="flex justify-between gap-4"><dt class="text-ink-600">{{ h.days }}</dt><dd class="text-right font-medium">{{ h.time }}</dd></div>
+              }
+            </dl>
           </div>
-          <iframe [src]="mapUrl()" [title]="'Map of ' + gym.area()" class="dark-map h-64 w-full border-0 border-t border-ink-200" loading="lazy" referrerpolicy="no-referrer"></iframe>
-          <p class="px-5 py-2 text-xs text-ink-500">Map data from OpenStreetMap contributors</p>
-        </div>
+          <div class="card overflow-hidden">
+            <div class="p-5 sm:p-6">
+              <h2 class="flex items-center gap-2 font-semibold"><app-icon name="map-pin" [size]="18" class="text-brand-600" /> Where we are</h2>
+              <p class="mt-2 text-sm text-ink-600">{{ gym.area() }}</p>
+            </div>
+            <iframe [src]="mapUrl()" [title]="'Map of ' + gym.area()" class="dark-map h-64 w-full border-0 border-t border-ink-200" loading="lazy" referrerpolicy="no-referrer"></iframe>
+            <p class="px-5 py-2 text-xs text-ink-500">Map data from OpenStreetMap contributors</p>
+          </div>
+        }
       </aside>
     </div>
   `,

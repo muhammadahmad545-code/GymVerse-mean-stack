@@ -1,5 +1,5 @@
 import { Words } from '../../shared/fx';
-import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Trainer } from '../../core/models';
 import { trainerShot } from '../../shared/art';
@@ -30,7 +30,7 @@ import { ImgPipe, LabelPipe, Stars } from '../../shared/ui';
       </div>
       <div class="coaches-list">
         <p class="kicker">The floor team</p>
-        <h2 id="coaches-title" class="display mt-4 text-5xl text-white sm:text-7xl"><app-words text="Our top-rated coaches" /></h2>
+        <h2 id="coaches-title" class="display mt-4 text-5xl text-white sm:text-7xl"><app-words [text]="rated() ? 'Our top-rated coaches' : 'Meet our coaches'" /></h2>
         <p class="mt-5 max-w-md text-lg text-ink-300">Every coach is approved by the gym. Pick one, follow their programs and send them a message.</p>
         <a routerLink="/trainers" class="btn-light mt-7">Meet all trainers <app-icon name="arrow-right" [size]="16" /></a>
         <ul class="mt-10">
@@ -62,6 +62,8 @@ import { ImgPipe, LabelPipe, Stars } from '../../shared/ui';
 })
 export class CoachShowcase {
   readonly trainers = input.required<Trainer[]>();
+  /** Nobody is called top-rated before anyone has rated them. */
+  readonly rated = computed(() => this.trainers().some((t) => t.rating?.count));
   readonly shot = trainerShot;
   /** The coach whose picture is showing; -1 is the gym's own coaching picture. */
   readonly active = signal(-1);

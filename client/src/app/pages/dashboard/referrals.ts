@@ -31,7 +31,7 @@ interface MyReferrals {
         <section class="card relative overflow-hidden bg-ink-900 p-6 text-white sm:p-8 lg:col-span-2">
           <p class="text-sm font-semibold text-ink-300">Invite friends</p>
           <h2 class="display mt-2 text-2xl text-white sm:text-3xl">Give 14 days, get 14 days</h2>
-          <p class="mt-2 max-w-xl text-ink-300">Share your code. When a friend signs up with it, you both earn 14 free membership days.</p>
+          <p class="mt-2 max-w-xl text-ink-300">Share your code. When a friend signs up with it and pays for the first time, you both get 14 free membership days.</p>
 
           <div class="mt-6">
             <p class="text-xs font-semibold text-ink-300">Your code</p>
@@ -85,7 +85,11 @@ interface MyReferrals {
                   <p class="text-sm font-medium">{{ f.name }}</p>
                   <p class="text-xs text-ink-500">Joined {{ f.joinedAt | date: 'd MMM y' }}</p>
                 </div>
-                <span class="badge-green">+{{ f.rewardDays }} days</span>
+                @if (f.rewardDays) {
+                  <span class="badge-green">+{{ f.rewardDays }} days</span>
+                } @else {
+                  <span class="badge-amber">Not paid yet</span>
+                }
               </li>
             } @empty {
               <li class="py-6 text-center text-sm text-ink-500">No one has joined with your code yet. Share your link to get started.</li>
@@ -98,10 +102,10 @@ interface MyReferrals {
           <ol class="mt-3 space-y-3 text-sm text-ink-700">
             <li class="flex gap-3"><span class="badge-brand h-6 w-6 shrink-0 justify-center p-0">1</span> Send your link or code to a friend.</li>
             <li class="flex gap-3"><span class="badge-brand h-6 w-6 shrink-0 justify-center p-0">2</span> They enter the code when they create their GymVerse account.</li>
-            <li class="flex gap-3"><span class="badge-brand h-6 w-6 shrink-0 justify-center p-0">3</span> You both get 14 free membership days straight away.</li>
+            <li class="flex gap-3"><span class="badge-brand h-6 w-6 shrink-0 justify-center p-0">3</span> Once they pay at the front desk, you both get 14 free membership days.</li>
             <li class="flex gap-3"><span class="badge-brand h-6 w-6 shrink-0 justify-center p-0">4</span> The days are added to the end of your membership period the next time you join or renew a plan, and then they are used up.</li>
           </ol>
-          <p class="mt-4 text-xs text-ink-500">There is no limit: every friend who signs up with your code adds another 14 days.</p>
+          <p class="mt-4 text-xs text-ink-500">Up to 20 friends can each earn you 14 days.</p>
         </section>
       </div>
     }

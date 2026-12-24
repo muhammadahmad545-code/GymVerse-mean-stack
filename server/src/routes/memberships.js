@@ -168,10 +168,11 @@ router.delete(
     if (!isId(req.params.id)) throw notFound('Membership plan');
     const plan = await MembershipPlan.findById(req.params.id);
     if (!plan) throw notFound('Membership plan');
-    if (await User.exists({ $or: [{ 'membership.plan': plan._id }, { 'membership.next.plan': plan._id }] })) {
+    // A plan with payments stays too: voiding one can put a member back on it.
+    if ((await User.exists({ $or: [{ 'membership.plan': plan._id }, { 'membership.next.plan': plan._id }] })) || (await Payment.exists({ plan: plan._id }))) {
       plan.active = false;
       await plan.save();
-      return res.json({ success: true, data: plan, message: 'Members use this plan, so it was hidden instead of deleted.' });
+      return res.json({ success: true, data: plan, message: 'Members have used this plan, so it was hidden instead of deleted.' });
     }
     await plan.deleteOne();
     res.json({ success: true });

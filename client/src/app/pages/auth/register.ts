@@ -102,7 +102,7 @@ interface CodeCheck {
             <p id="referral-state" class="mt-1 text-xs" aria-live="polite">
               @switch (code().state) {
                 @case ('checking') { <span class="text-ink-500">Checking the code...</span> }
-                @case ('valid') { <span class="inline-flex items-center gap-1 text-emerald-700"><app-icon name="gift" [size]="14" /> Invited by {{ code().firstName }}. You both get 14 free membership days.</span> }
+                @case ('valid') { <span class="inline-flex items-center gap-1 text-emerald-700"><app-icon name="gift" [size]="14" /> Invited by {{ code().firstName }}. You both get 14 free membership days once you pay.</span> }
                 @case ('invalid') { <span class="text-red-600">That code was not found. Check it, or leave the box empty.</span> }
                 @default { <span class="text-ink-500">Got a code from a friend? You both get 14 free membership days.</span> }
               }

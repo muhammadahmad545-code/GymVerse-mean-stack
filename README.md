@@ -39,7 +39,7 @@ The numbers, programs and names come from the seed data in `server/scripts/seed-
 - Enroll in programs, tick off each session, and see progress and the next session on their dashboard. A program with a price stays locked until the member pays at the front desk (they pay once; its session notes stay hidden until then).
 - Save workout and diet plans, favourite programs and trainers, and review programs they followed.
 - Message trainers and read their replies; get in-app notifications.
-- Invite friends with a referral code: both people get 14 free membership days.
+- Invite friends with a referral code: the friend gets 14 free membership days on confirming their email, and the inviter gets 14 when the friend first pays.
 - Like and comment on blog posts.
 
 **Trainers**
@@ -71,7 +71,7 @@ The gym hall, dumbbell rack, barbell and kettlebell pictures are this project's 
 | Part | Built with |
 |---|---|
 | Website | Angular 20 (standalone components, signals), Tailwind CSS, Angular CDK (menu, focus), ngx-sonner (notices), NumberFlow (rolling numbers), Three.js, Chart.js |
-| API | Node.js 20, Express 4, Mongoose 9, express-validator, JWT, bcrypt, multer, Nodemailer |
+| API | Node.js (24 on the live site), Express 4, Mongoose 9, express-validator, JWT, bcrypt, multer, Nodemailer |
 | Database | MongoDB (images are stored in MongoDB too, so no file storage service is needed) |
 | Tests | Jest + Supertest on an in-memory MongoDB for the API, Playwright for the website in a real browser; GitHub Actions runs both on every push |
 
@@ -79,7 +79,7 @@ Security work in the API: hashed passwords, a 15-minute pause message after 5 wr
 
 ## Run it on your computer
 
-You need Node.js 20.19 or newer. You do not need MongoDB or any account: the API can run with a temporary in-memory database filled with starting content.
+You need Node.js 20.19 or newer (the live site uses 24). You do not need MongoDB or any account: the API can run with a temporary in-memory database filled with starting content.
 
 ```bash
 cd server
@@ -97,15 +97,35 @@ npm start
 
 Open http://localhost:4200. The login page has one-click demo accounts for a member, a trainer and an admin (password `GymVerse123`).
 
-To keep your data between runs, install MongoDB (or create a free MongoDB Atlas cluster), copy `server/.env.example` to `server/.env`, set `MONGODB_URI`, then run `npm run seed` once and `npm run dev`.
+To keep your data between runs, install MongoDB (or create a free MongoDB Atlas cluster), copy `server/.env.example` to `server/.env`, set `MONGODB_URI`, then run `npm run seed` once and `npm run dev`. (For a database that is not on your computer, `seed` asks for `--yes`; never use it on the live one.)
 
-## Before going live
+## Going live (free)
 
-- Set `NODE_ENV=production`, a long random `JWT_SECRET`, `CLIENT_URL` (your website's address) and `TRUST_PROXY=1` on most hosts. The server warns at startup when something is missing.
-- Add the SMTP settings (below), or nobody can confirm their email or reset a password.
-- The shared demo admin only looks around on a live site. To run the gym, register your own account on the site, then make it an admin: `npm run make-admin -- you@example.com` (in `server`, with `MONGODB_URI` pointing at the live database).
-- Set `DEMO_LOGIN=off` if you do not want the public demo accounts at all.
-- Only the three demo accounts have the public password. The other sample people in the seed data get random passwords; delete them when you add real members.
+One [Render](https://render.com) web service serves the website and the API from the same address; `render.yaml` describes it. The database is a free [MongoDB Atlas](https://www.mongodb.com/atlas) cluster and email goes through [Brevo](https://www.brevo.com) (300 a day free).
+
+1. **Atlas:** create a free cluster, a database user with a long password, and allow access from anywhere (`0.0.0.0/0`, Render's addresses change). Copy the `mongodb+srv://` address and put `/gymverse` after the host name.
+2. **Brevo:** create an account, verify the sender address and make an SMTP key.
+3. **Render:** New, Blueprint, pick this repository. Type the database address, the Brevo login, the SMTP key and the sender (`GymVerse <you@yourgym.com>`) when asked. `JWT_SECRET` is made for you.
+4. **Your admin account:** register on the live site, then on your computer run `MONGODB_URI="<live address>" npm run make-admin -- you@example.com` in `server`. Sign out and in.
+5. **Fill in the gym:** Site settings (address, hours, map), then Membership plans. Visitors see no address or hours until Site settings is saved once.
+
+Do **not** run `npm run seed` on the live database: it adds sample people and demo logins.
+
+Free plans have limits worth knowing:
+- The server sleeps after 15 minutes without visitors, and the next visitor waits about a minute.
+- The database holds 0.5 GB and keeps **no backups**. Run `npm run backup` (below) every week.
+- If `CLIENT_URL` is not set, email links use the Render address. Set it when you add your own domain.
+
+On the first day, check the two things that cannot be tried before the site is online: register with a real address and see that the email arrives (check spam too), and open the site on an iPhone and an Android phone.
+
+### Backups
+
+```bash
+cd server
+MONGODB_URI="<live address>" npm run backup
+```
+
+Copies everything to `~/gymverse-backups` on your computer (members' details and payments, so keep it private). `MONGODB_URI="<empty database>" npm run restore -- <folder>` puts a copy back.
 
 ## Tests
 
@@ -149,7 +169,7 @@ client/
 
 ## Status
 
-Not online yet. It will be hosted on free plans only (MongoDB Atlas M0 for the database and free tiers for the API and website).
+Not online yet. It will be hosted on free plans only.
 
 The background photo `hero.webp` (and its smaller copy `hero-1000.webp`) in `client/src/assets/images` came with the first version of the project; replace it with one of the gym's own photos before going live.
 

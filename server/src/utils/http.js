@@ -76,7 +76,20 @@ async function ownImage(value, { req }) {
   return true;
 }
 
+/** The last moment of a calendar day ("2026-03-31") in a time zone. */
+function endOfDay(day, timeZone) {
+  const wanted = Date.parse(`${day}T23:59:59.999Z`);
+  // How far ahead of UTC that zone's clock is at a given moment.
+  const ahead = (at) => {
+    const parts = new Intl.DateTimeFormat('en-US', { timeZone, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' }).formatToParts(new Date(at));
+    const get = (type) => Number(parts.find((p) => p.type === type).value);
+    return Date.UTC(get('year'), get('month') - 1, get('day'), get('hour'), get('minute'), get('second')) - Math.floor(at / 1000) * 1000;
+  };
+  return new Date(wanted - ahead(wanted - ahead(wanted)));
+}
+
 module.exports = {
+  endOfDay,
   ownImage,
   ApiError,
   badRequest,

@@ -90,7 +90,7 @@ import { Quotes } from './quotes';
               <dd class="font-semibold text-white">{{ h.time }}</dd>
             }
           </dl>
-          <a routerLink="/contact" class="btn-go justify-self-start">Find us on the map <span><app-icon name="map-pin" [size]="20" /></span></a>
+          <a routerLink="/contact" class="btn-go justify-self-start">{{ gym.known() ? 'Find us on the map' : 'Contact us' }} <span><app-icon name="map-pin" [size]="20" /></span></a>
         </div>
       </div>
     </section>

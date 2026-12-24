@@ -50,9 +50,14 @@ export class Gym {
   readonly name = 'GymVerse';
   readonly settings = signal<SiteSettings>(FALLBACK);
   readonly tagline = computed(() => this.settings().tagline);
-  readonly city = computed(() => this.settings().city);
-  readonly area = computed(() => this.settings().area);
-  readonly hours = computed(() => this.settings().hours);
+  /**
+   * Whether the address and hours are real: someone at the gym saved them, or this is the demo site.
+   * Until then a live site shows none, so visitors are never sent to a made-up address.
+   */
+  readonly known = computed(() => this.demoLogin() || !!this.settings().updatedAt);
+  readonly city = computed(() => (this.known() ? this.settings().city : ''));
+  readonly area = computed(() => (this.known() ? this.settings().area : ''));
+  readonly hours = computed(() => (this.known() ? this.settings().hours : []));
   readonly mapUrl = computed(() => mapEmbedUrl(this.settings().map));
   readonly hasGallery = computed(() => this.settings().hasGallery !== false);
   readonly demoLogin = computed(() => this.settings().demoLogin === true);

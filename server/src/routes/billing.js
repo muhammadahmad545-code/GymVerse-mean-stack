@@ -10,12 +10,13 @@ const User = require('../models/User');
 const Payment = require('../models/Payment');
 const MembershipPlan = require('../models/MembershipPlan');
 const ProgramRequest = require('../models/ProgramRequest');
+const Setting = require('../models/Setting');
 const { protect, allow, isDemo, hideContact } = require('../middlewares/auth');
 const { validate } = require('../middlewares/validate');
 const { sendEmail, layout } = require('../services/email');
 const { DAY, running, view, recordPayment, voidPayment, end } = require('../services/membership');
 const { gymCurrency, openRequests, recordProgramPayment, voidProgramPayment } = require('../services/programs');
-const { handle, paging, pageMeta, searchRegex, notFound, badRequest, isId } = require('../utils/http');
+const { handle, paging, pageMeta, searchRegex, notFound, badRequest, isId, endOfDay } = require('../utils/http');
 
 const router = express.Router();
 router.use(protect, allow('admin'));
@@ -120,7 +121,7 @@ router.post(
   body('amount').isInt({ min: 0, max: 10000000 }).toInt().withMessage('Enter the amount in whole numbers.'),
   body('method').isIn(Payment.METHODS).withMessage('Choose how they paid.'),
   body('note').optional({ values: 'falsy' }).isString().trim().isLength({ max: 200 }),
-  body('until').optional({ values: 'falsy' }).isISO8601().withMessage('Enter a date.').toDate(),
+  body('until').optional({ values: 'falsy' }).isDate({ format: 'YYYY-MM-DD', strictMode: true }).withMessage('Enter a date.'),
   validate,
   handle(async (req, res) => {
     const user = await loadMember(req.params.id);
@@ -128,8 +129,8 @@ router.post(
     if (!plan) throw notFound('Membership plan');
     let { until } = req.valid;
     if (until) {
-      // The member keeps the whole of the chosen day.
-      until = new Date(until.getTime() + DAY - 1);
+      // The member keeps the whole of the chosen day, as the gym's own calendar has it.
+      until = endOfDay(until, (await Setting.site()).timezone);
       if (until <= new Date() || until > new Date(Date.now() + 800 * DAY)) {
         throw badRequest('Please check the highlighted fields.', { until: 'Choose a date in the next two years.' });
       }

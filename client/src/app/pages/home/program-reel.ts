@@ -1,5 +1,5 @@
 import { Spotlight, Words } from '../../shared/fx';
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, NgZone, effect, inject, input, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, NgZone, effect, inject, input, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Program } from '../../core/models';
 import { programShot } from '../../shared/art';
@@ -21,8 +21,8 @@ import { ImgPipe, LabelPipe, MoneyPipe } from '../../shared/ui';
     <section #root class="reel" aria-labelledby="programs-title">
       <div #pin class="reel-pin">
         <header class="reel-intro">
-          <p class="kicker">Most followed</p>
-          <h2 id="programs-title" class="display mt-4 text-5xl sm:text-7xl xl:text-8xl"><app-words text="The programs members follow most" /></h2>
+          <p class="kicker">{{ followed() ? 'Most followed' : 'Coach-written' }}</p>
+          <h2 id="programs-title" class="display mt-4 text-5xl sm:text-7xl xl:text-8xl"><app-words [text]="followed() ? 'The programs members follow most' : 'Programs from our coaches'" /></h2>
           <a routerLink="/programs" class="btn-outline mt-8">All programs <app-icon name="arrow-right" [size]="16" /></a>
         </header>
         <div class="reel-window">
@@ -59,6 +59,7 @@ import { ImgPipe, LabelPipe, MoneyPipe } from '../../shared/ui';
 })
 export class ProgramReel {
   readonly programs = input.required<Program[]>();
+  readonly followed = computed(() => this.programs().some((p) => p.enrolledCount));
   readonly shot = programShot;
   readonly color = plateColor;
 

@@ -10,6 +10,7 @@ const Payment = require('../models/Payment');
 const MembershipPlan = require('../models/MembershipPlan');
 const { sendEmail, layout } = require('./email');
 const { notify, notifyAdmins } = require('./notify');
+const { rewardReferrer } = require('./referrals');
 const { isDemo } = require('../middlewares/auth');
 const { notFound, badRequest } = require('../utils/http');
 
@@ -78,6 +79,7 @@ async function recordProgramPayment({ requestId, amount, method, note, admin }) 
     recordedBy: admin?._id,
   });
   await enroll(user, program, request);
+  if (amount > 0) await rewardReferrer(user);
   const lines = [`We received ${money(amount, currency)} for the "${program.title}" program.`, 'It is open for you now. Tick off each session as you finish it.'];
   await sendEmail({ to: user.email, subject: 'Your GymVerse payment', kind: 'membership', html: layout('Payment received', lines) });
   await notify(user._id, 'Payment received', `"${program.title}" is open for you.`, `/programs/${program._id}`);

@@ -88,7 +88,10 @@ const Referral = mongoose.model(
     {
       referrer: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
       referred: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, unique: true },
+      // Days the inviter earned from this friend (0 until the friend first pays).
       rewardDays: { type: Number, required: true },
+      // Whether the friend has had their own free days.
+      welcomed: { type: Boolean, default: false },
     },
     { timestamps: true },
   ),

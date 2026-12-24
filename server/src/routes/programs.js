@@ -10,6 +10,7 @@ const Program = require('../models/Program');
 const Trainer = require('../models/Trainer');
 const Enrollment = require('../models/Enrollment');
 const ProgramRequest = require('../models/ProgramRequest');
+const Payment = require('../models/Payment');
 const User = require('../models/User');
 const { protect, optionalAuth, allow, keepPublic } = require('../middlewares/auth');
 const { validate } = require('../middlewares/validate');
@@ -166,11 +167,14 @@ router.get(
       const trainer = await Trainer.findOne({ user: req.user._id }).select('_id').lean();
       isOwner = Boolean(trainer && String(trainer._id) === String(program.trainer._id));
     }
-    if (program.status !== 'published' && !isOwner && req.user?.role !== 'admin') throw notFound('Program');
     const enrollment = req.user ? await Enrollment.findOne({ user: req.user._id, program: program._id }).lean() : null;
-    // Without paying, a priced program shows its outline but not what to do in each session.
     const priced = program.price > 0;
-    const paid = Boolean(priced && req.user && (await paidFor(req.user._id, program._id)));
+    const paid = Boolean(req.user && (await paidFor(req.user._id, program._id)));
+    // A program that was taken down stays open to whoever paid for it, and an unpublished one to
+    // whoever had already started it.
+    const stillTheirs = paid || (program.status === 'draft' && Boolean(enrollment));
+    if (program.status !== 'published' && !isOwner && req.user?.role !== 'admin' && !stillTheirs) throw notFound('Program');
+    // Without paying, a priced program shows its outline but not what to do in each session.
     const locked = priced && !enrollment && !paid && !isOwner && req.user?.role !== 'admin';
     const requested = Boolean(priced && !enrollment && !paid && req.user && (await ProgramRequest.exists({ user: req.user._id, program: program._id })));
     const sessions = locked ? program.sessions.map(({ focus, ...session }) => session) : program.sessions;
@@ -236,6 +240,9 @@ router.delete(
   handle(async (req, res) => {
     const program = await loadOwned(req);
     keepPublic(req, program);
+    if (await Payment.exists({ program: program._id, kind: 'program', voidedAt: null })) {
+      throw badRequest('Members have paid for this program, so it cannot be deleted. Unpublish it instead: they keep access.');
+    }
     await Promise.all([
       Enrollment.deleteMany({ program: program._id }),
       ProgramRequest.deleteMany({ program: program._id }),

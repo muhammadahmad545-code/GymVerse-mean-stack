@@ -4,6 +4,8 @@
  */
 const User = require('../models/User');
 const Payment = require('../models/Payment');
+const Setting = require('../models/Setting');
+const { rewardReferrer } = require('./referrals');
 const env = require('../config/env');
 const { sendEmail, layout } = require('./email');
 const { notify } = require('./notify');
@@ -33,7 +35,11 @@ function view(user) {
 }
 
 const money = (amount, currency) => `${currency} ${amount.toLocaleString('en-US')}`;
-const day = (date) => date.toDateString();
+/** A date the way people at the gym read it: in the gym's own time zone, not the server's. */
+async function dayWriter() {
+  const { timezone } = await Setting.site();
+  return (date) => date.toLocaleDateString('en-GB', { timeZone: timezone, day: 'numeric', month: 'long', year: 'numeric' });
+}
 
 /**
  * Records money taken for a plan. Paying again for the running plan adds time on the end; any other
@@ -71,6 +77,8 @@ async function recordPayment({ user, plan, billing, amount, method, note, until,
     before,
     recordedBy: admin?._id,
   });
+  if (amount > 0) await rewardReferrer(user);
+  const day = await dayWriter();
   const lines = [
     `We received ${money(amount, plan.currency)} for your ${plan.name} membership (${billing}).`,
     ...(freeDays ? [`Your ${freeDays} free days from referrals were added.`] : []),
@@ -115,6 +123,7 @@ async function sendReminders(now = new Date()) {
     { field: 'endedNoticeFor', range: { $lte: now, $gt: new Date(now.getTime() - 14 * DAY) }, title: 'Your membership has ended', line: (d) => `Your GymVerse membership ended on ${day(d)}. Pay at the front desk to renew it.` },
   ];
   let sent = 0;
+  const day = await dayWriter();
   for (const job of jobs) {
     const due = await User.find({ 'membership.status': 'active', 'membership.renewsAt': job.range, email: { $nin: env.demoEmails } })
       .select('email membership')

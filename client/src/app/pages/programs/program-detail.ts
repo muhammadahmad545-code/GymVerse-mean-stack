@@ -46,7 +46,7 @@ import { Dialog } from '../../shared/dialog';
             <span class="badge font-semibold" [class]="tone()">{{ p.category | label }}</span>
             <span class="badge bg-paper/15 text-white">{{ p.level | label }}</span>
             @if (p.status !== 'published') {
-              <span class="badge-amber">{{ p.status | label }}</span>
+              <span class="badge-amber">{{ p.isOwner || auth.user()?.role === 'admin' ? (p.status | label) : 'No longer offered' }}</span>
             }
           </div>
           <h1 class="display mt-4 max-w-4xl animate-fade-up text-5xl text-white sm:text-7xl lg:text-8xl">{{ p.title }}</h1>
@@ -181,13 +181,16 @@ import { Dialog } from '../../shared/dialog';
             </div>
           </section>
 
-          <app-reviews
-            [base]="'/programs/' + p._id"
-            [rating]="p.rating"
-            [blockedText]="reviewBlock()"
-            emptyText="Members who follow this program can leave a review."
-            (rated)="setRating($event)"
-          />
+          <!-- Reviews are closed once a program is taken down; those who paid still see the rest. -->
+          @if (p.status === 'published') {
+            <app-reviews
+              [base]="'/programs/' + p._id"
+              [rating]="p.rating"
+              [blockedText]="reviewBlock()"
+              emptyText="Members who follow this program can leave a review."
+              (rated)="setRating($event)"
+            />
+          }
         </div>
 
         <!-- Side column -->

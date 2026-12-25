@@ -44,7 +44,8 @@ app.use(
   '/api',
   rateLimit({
     windowMs: 15 * 60 * 1000,
-    limit: env.isTest ? 100000 : 600,
+    // Everyone on the gym's Wi-Fi shares one address, so this must fit a busy gym, not one person.
+    limit: env.isTest ? 100000 : 3000,
     // Pictures never change and are cached, so viewing a photo gallery does not use up the limit.
     skip: (req) => req.method === 'GET' && req.path.startsWith('/images/'),
     standardHeaders: true,

@@ -5,10 +5,11 @@ import { Auth } from '../../core/auth';
 import { Toasts } from '../../core/toast';
 import { Icon } from '../../shared/icon';
 import { Avatar, LabelPipe, Spinner } from '../../shared/ui';
+import { ScrollRow } from '../../shared/scroll-row';
 
 @Component({
   selector: 'app-dashboard-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, Icon, Avatar, Spinner, LabelPipe],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Icon, Avatar, Spinner, LabelPipe, ScrollRow],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (auth.user(); as u) {
@@ -45,9 +46,9 @@ import { Avatar, LabelPipe, Spinner } from '../../shared/ui';
               </div>
             }
           </div>
-          <nav class="mt-6 flex gap-1 overflow-x-auto" aria-label="Dashboard sections">
+          <nav appScrollRow class="mt-6 flex gap-1 overflow-x-auto" aria-label="Dashboard sections">
             @for (l of links; track l.path) {
-              <a [routerLink]="l.path" routerLinkActive="!border-brand-500 !text-white" [routerLinkActiveOptions]="{ exact: l.exact }" class="inline-flex items-center gap-1.5 whitespace-nowrap border-b-2 border-transparent px-3 py-2.5 text-sm font-medium text-ink-400 transition hover:text-white">
+              <a [routerLink]="l.path" ariaCurrentWhenActive="page" routerLinkActive="!border-brand-500 !text-white" [routerLinkActiveOptions]="{ exact: l.exact }" class="inline-flex items-center gap-1.5 whitespace-nowrap border-b-2 border-transparent px-3 py-2.5 text-sm font-medium text-ink-400 transition hover:text-white">
                 <app-icon [name]="l.icon" [size]="16" /> {{ l.label }}
               </a>
             }

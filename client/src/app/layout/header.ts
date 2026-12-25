@@ -38,7 +38,7 @@ import { Avatar } from '../shared/ui';
             <a routerLink="/notifications" class="relative rounded-full p-2 text-ink-700 hover:bg-ink-200/70 hover:text-ink-900" [attr.aria-label]="'Notifications' + (count.unread() ? ', ' + count.unread() + ' unread' : '')">
               <app-icon name="bell" />
               @if (count.unread()) {
-                <span class="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand-500 px-1 text-[10px] font-bold text-coal">{{ count.unread() > 9 ? '9+' : count.unread() }}</span>
+                <span class="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand-500 px-1 text-[11px] font-bold text-coal">{{ count.unread() > 9 ? '9+' : count.unread() }}</span>
               }
             </a>
             @defer (on immediate) {

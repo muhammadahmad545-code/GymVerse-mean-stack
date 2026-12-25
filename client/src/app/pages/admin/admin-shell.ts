@@ -4,6 +4,7 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } fro
 import { filter } from 'rxjs';
 import { Auth } from '../../core/auth';
 import { Icon } from '../../shared/icon';
+import { ScrollRow } from '../../shared/scroll-row';
 import { AdminCounts, AdminCountsData } from './admin-shared';
 
 interface NavLink {
@@ -17,7 +18,7 @@ interface NavLink {
 
 @Component({
   selector: 'app-admin-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, Icon],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Icon, ScrollRow],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="lg:flex lg:min-h-[calc(100vh-4rem)]">
@@ -27,10 +28,11 @@ interface NavLink {
             <p class="font-semibold text-white">Admin</p>
             <p class="mt-1 truncate text-sm text-ink-400">{{ auth.user()?.name }}</p>
           </div>
-          <nav aria-label="Admin sections" class="flex gap-1 overflow-x-auto px-3 py-2 lg:flex-col lg:overflow-visible lg:px-3 lg:py-4">
+          <nav appScrollRow aria-label="Admin sections" class="flex gap-1 overflow-x-auto px-3 py-2 lg:flex-col lg:overflow-visible lg:px-3 lg:py-4">
             @for (link of links; track link.path) {
               <a
                 [routerLink]="link.path"
+                ariaCurrentWhenActive="page"
                 routerLinkActive="!bg-brand-500 !text-coal"
                 [routerLinkActiveOptions]="{ exact: !!link.exact }"
                 class="flex shrink-0 items-center gap-3 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition hover:bg-paper/5 hover:text-white"

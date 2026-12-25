@@ -204,7 +204,8 @@
   }
 
   .table-wrap {
-    @apply overflow-x-auto rounded-xl border border-ink-200 bg-white;
+    /* relative: hidden labels inside the table must not widen the page */
+    @apply relative overflow-x-auto rounded-xl border border-ink-200 bg-white;
   }
   .table {
     @apply min-w-full divide-y divide-ink-200 text-sm;
@@ -693,6 +694,8 @@ main { overflow-x: clip; }
 .price.is-star .price-go:focus-visible { --tw-ring-color: #0a0b09; }
 .price.is-star app-loaded-bar svg rect { stroke: #0a0b09; }
 @media (min-width: 768px) { .price { padding: 2.25rem; } }
+/* Phones: "/ month" sits under every price, not only under the long ones. */
+@media (max-width: 639px) { .price-sum { flex-direction: column; align-items: flex-start; } }
 @media (min-width: 1024px) {
   .pricing { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr); align-items: center; }
   .price.is-star { padding-block: 4rem; }
@@ -867,3 +870,8 @@ details[open]::details-content { block-size: auto; }
   .nav .btn-primary { padding-inline: 0.7rem; font-size: 0.72rem; letter-spacing: 0; }
   .filter-bar.card-pad { padding: 0.75rem; }
 }
+
+/* ---------- A row of tabs with more past the edge fades there ---------- */
+.more-right { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2.75rem), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 2.75rem), transparent); }
+.more-left { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 2.75rem), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 2.75rem), transparent); }
+.more-left.more-right { -webkit-mask-image: linear-gradient(to right, transparent, #000 2.75rem, #000 calc(100% - 2.75rem), transparent); mask-image: linear-gradient(to right, transparent, #000 2.75rem, #000 calc(100% - 2.75rem), transparent); }

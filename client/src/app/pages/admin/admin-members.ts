@@ -9,6 +9,7 @@ import { Dialog } from '../../shared/dialog';
 import { Slide } from '../../shared/fx';
 import { Icon } from '../../shared/icon';
 import { Empty, ErrorBox, Loader, MoneyPipe, Pager, Spinner } from '../../shared/ui';
+import { ScrollRow } from '../../shared/scroll-row';
 import { AdminCounts, AdminHead } from './admin-shared';
 
 interface Member {
@@ -60,7 +61,7 @@ const tomorrow = () => new Date(Date.now() + 86_400_000).toISOString().slice(0, 
 /** The front desk: who has paid, who still has to, walk-ins, and every payment written down. */
 @Component({
   selector: 'app-admin-members',
-  imports: [Slide, FormsModule, DatePipe, RouterLink, Icon, MoneyPipe, Empty, ErrorBox, Pager, Spinner, AdminHead],
+  imports: [Slide, FormsModule, DatePipe, RouterLink, Icon, MoneyPipe, Empty, ErrorBox, Pager, Spinner, AdminHead, ScrollRow],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-admin-head title="Members and payments" text="Who has paid, who still has to, and when each membership ends. Record money here after you take it at the desk.">
@@ -193,7 +194,7 @@ const tomorrow = () => new Date(Date.now() + 86_400_000).toISOString().slice(0, 
       </form>
     }
 
-    <nav appSlide class="tabs mb-5 overflow-x-auto" aria-label="Members">
+    <nav appSlide appScrollRow class="tabs mb-5" aria-label="Members">
       @for (t of tabs; track t.value) {
         <a class="tab whitespace-nowrap" [class.active]="tab() === t.value" [routerLink]="[]" [queryParams]="{ view: t.value, page: null }" [attr.aria-current]="tab() === t.value ? 'page' : null">
           {{ t.text }}

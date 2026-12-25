@@ -140,7 +140,7 @@ interface AdminUser {
                       </button>
                     </div>
                     @if (locked) {
-                      <p class="mt-1 text-right text-[11px] text-ink-500">{{ locked }}</p>
+                      <p class="ml-auto mt-1 max-w-[14rem] text-right text-[11px] text-ink-500">{{ locked }}</p>
                     }
                   </td>
                 </tr>

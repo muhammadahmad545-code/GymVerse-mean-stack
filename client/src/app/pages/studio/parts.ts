@@ -61,7 +61,7 @@ export class StatusBadge {
         @for (v of values(); track $index) {
           <li class="badge py-1 pl-3 pr-1 text-sm">
             {{ v }}
-            <button type="button" class="rounded-full p-0.5 hover:bg-ink-200" [attr.aria-label]="'Remove ' + v" (click)="remove($index)">
+            <button type="button" class="grid h-6 w-6 place-items-center rounded-full hover:bg-ink-200" [attr.aria-label]="'Remove ' + v" (click)="remove($index)">
               <app-icon name="x" [size]="14" />
             </button>
           </li>

@@ -2,10 +2,11 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Auth } from '../../core/auth';
 import { Icon } from '../../shared/icon';
+import { ScrollRow } from '../../shared/scroll-row';
 
 @Component({
   selector: 'app-studio-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, Icon],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Icon, ScrollRow],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header class="bg-rubber">
@@ -23,10 +24,11 @@ import { Icon } from '../../shared/icon';
             }
           </div>
         </div>
-        <nav class="mt-6 flex gap-1 overflow-x-auto" aria-label="Studio sections">
+        <nav appScrollRow class="mt-6 flex gap-1 overflow-x-auto" aria-label="Studio sections">
           @for (l of links; track l.path) {
             <a
               [routerLink]="l.path"
+              ariaCurrentWhenActive="page"
               routerLinkActive="!border-brand-500 !text-white"
               [routerLinkActiveOptions]="{ exact: l.exact }"
               class="inline-flex items-center gap-1.5 whitespace-nowrap border-b-2 border-transparent px-3 py-2.5 text-sm font-medium text-ink-400 hover:text-white"

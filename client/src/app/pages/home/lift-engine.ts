@@ -34,7 +34,7 @@ export async function startLift({ stage, canvas, words }: LiftParts): Promise<()
     const at = words.getBoundingClientRect();
     const top = at.top - stage.getBoundingClientRect().top, bottom = top + at.height;
     // The bar goes under the words where they sit high, and over them where they sit low (phones).
-    const box: Box = top + bottom < height ? { left: 16, top: bottom + 16, right: width - 16, bottom: height - 8 } : { left: -width * 0.2, top: 8, right: width * 1.2, bottom: top - 12 };
+    const box: Box = top + bottom < height ? { left: 16, top: bottom + 16, right: width - 16, bottom: height - 8 } : { left: 16, top: 8, right: width - 16, bottom: top - 12 };
     Object.assign(state, shot, scene.frameIn(shot, box, width, height));
     scene.resize(width, height);
     scene.draw();

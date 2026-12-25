@@ -417,9 +417,9 @@
 }
 .platform-bar { position: relative; display: block; width: min(100% - 2rem, 78rem); height: auto; margin-inline: auto; filter: drop-shadow(0 14px 7px rgb(15 17 18 / 0.28)); }
 @media (max-width: 767px) {
-  /* Phones: one end of the bar, large enough to read the plates. */
-  .platform-bar { width: 200%; margin-left: -107%; }
-  .platform > span { inset-inline: -30% 34%; }
+  /* Phones: the whole bar, edge to edge, on a wider strip of boards. */
+  .platform-bar { width: calc(100% - 1rem); }
+  .platform > span { inset-inline: 8%; }
 }
 .plate-on { animation: plate-on 0.55s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
 @keyframes plate-on { from { opacity: 0; transform: translateX(var(--from)); } }

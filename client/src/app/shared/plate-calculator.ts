@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Icon } from './icon';
 import { Flow } from './flow';
@@ -15,7 +15,9 @@ const DISCS = [
   { kg: 1.25, w: 8, h: 66, face: '#99a1a3', edge: '#7c8488', ink: '' },
 ];
 const MID = 98;
+/** From the middle of the bar to where the plates start. Phones get a shorter shaft, so the whole bar fits with plates you can read. */
 const SHOULDER = 298;
+const PHONE_SHOULDER = 110;
 
 /** The fewest plates for one side, heaviest first, the way they go on the bar. */
 export function platesPerSide(total: number, bar: number): number[] {
@@ -66,21 +68,20 @@ const step = (kg: number) => Math.round(kg / 2.5) * 2.5;
     <!-- The bar, front view, on a lifting platform -->
     <div class="platform-stage mt-10 sm:mt-14">
       <div class="platform" aria-hidden="true"><span></span></div>
-      <svg viewBox="0 0 1000 200" class="platform-bar" role="img" [attr.aria-label]="label()">
-        <rect x="193" y="92" width="614" height="12" fill="#a5acaf" />
-        <rect x="193" y="93.5" width="614" height="3.5" fill="#eceeee" />
-        @for (k of [0, 1]; track k) {
-          <rect [attr.x]="k ? 702 : 18" y="87" width="280" height="22" rx="2" fill="none" />
-          <rect [attr.x]="k ? SH(1) : 18" y="87.5" width="180" height="21" rx="2" fill="#b9bfc2" />
-          <rect [attr.x]="k ? SH(1) : 18" y="90.5" width="180" height="5" fill="#f3f4f2" />
-          <rect [attr.x]="k ? 791 : 196" y="82" width="13" height="32" rx="2" fill="#7c8488" />
+      <svg [attr.viewBox]="(SHOULDER - shoulder()) + ' 0 ' + (2 * shoulder() + 404) + ' 200'" class="platform-bar" role="img" [attr.aria-label]="label()">
+        <rect [attr.x]="491 - shoulder()" y="92" [attr.width]="2 * shoulder() + 18" height="12" fill="#a5acaf" />
+        <rect [attr.x]="491 - shoulder()" y="93.5" [attr.width]="2 * shoulder() + 18" height="3.5" fill="#eceeee" />
+        @for (side of [-1, 1]; track side) {
+          <rect [attr.x]="side > 0 ? 504 + shoulder() : 316 - shoulder()" y="87.5" width="180" height="21" rx="2" fill="#b9bfc2" />
+          <rect [attr.x]="side > 0 ? 504 + shoulder() : 316 - shoulder()" y="90.5" width="180" height="5" fill="#f3f4f2" />
+          <rect [attr.x]="side > 0 ? 493 + shoulder() : 494 - shoulder()" y="82" width="13" height="32" rx="2" fill="#7c8488" />
         }
         @for (d of drawn(); track d.key) {
           <g class="plate-on" [style.--from]="d.side * 160 + 'px'">
             <rect [attr.x]="d.x" [attr.y]="MID - d.h / 2" [attr.width]="d.w" [attr.height]="d.h" rx="4" [attr.fill]="d.face" [attr.stroke]="d.edge" stroke-width="1" />
             <rect [attr.x]="d.side > 0 ? d.x + d.w - 4 : d.x" [attr.y]="MID - d.h / 2 + 2" width="4" [attr.height]="d.h - 4" rx="2" [attr.fill]="d.edge" />
             @if (d.ink) {
-              <text [attr.x]="d.x + d.w / 2" y="44" text-anchor="middle" class="plate-text" font-size="13" [attr.fill]="d.ink" [attr.visibility]="d.h > 150 ? null : 'hidden'">{{ d.kg }}</text>
+              <text [attr.x]="d.x + d.w / 2" y="44" text-anchor="middle" class="plate-text" [attr.font-size]="shoulder() < SHOULDER ? 15 : 13" [attr.fill]="d.ink" [attr.visibility]="d.h > 150 ? null : 'hidden'">{{ d.kg }}</text>
             }
           </g>
         }
@@ -111,6 +112,9 @@ const step = (kg: number) => Math.round(kg / 2.5) * 2.5;
 })
 export class PlateCalculator {
   readonly MID = MID;
+  readonly SHOULDER = SHOULDER;
+  private readonly phone = matchMedia('(max-width: 767px)');
+  readonly shoulder = signal(this.phone.matches ? PHONE_SHOULDER : SHOULDER);
   readonly bar = signal(20);
   /** The weight you want to lift, and the one drawn on the bar (a warm-up set can be shown instead). */
   readonly goal = signal(100);
@@ -130,14 +134,14 @@ export class PlateCalculator {
       seen.set(kg, n);
       const at = out;
       out += d.w + 1;
-      return ([1, -1] as const).map((side) => ({ ...d, side, key: `${side}:${kg}:${n}`, x: 500 + side * (SHOULDER + 7 + at) - (side < 0 ? d.w : 0) }));
+      return ([1, -1] as const).map((side) => ({ ...d, side, key: `${side}:${kg}:${n}`, x: 500 + side * (this.shoulder() + 7 + at) - (side < 0 ? d.w : 0) }));
     });
   });
   readonly collars = computed(() => {
     const w = this.perSide().reduce((a, kg) => a + DISCS.find((x) => x.kg === kg)!.w + 1, 0);
     return [
-      { side: 1, x: 500 + SHOULDER + 7 + w },
-      { side: -1, x: 500 - SHOULDER - 7 - w - 14 },
+      { side: 1, x: 500 + this.shoulder() + 7 + w },
+      { side: -1, x: 500 - this.shoulder() - 7 - w - 14 },
     ];
   });
 
@@ -152,8 +156,10 @@ export class PlateCalculator {
     ].filter((s, i, all) => i === all.length - 1 || (s.kg < this.goal() && all.findIndex((x) => x.kg === s.kg) === i));
   });
 
-  SH(side: number): number {
-    return 500 + side * (SHOULDER + 4);
+  constructor() {
+    const fit = () => this.shoulder.set(this.phone.matches ? PHONE_SHOULDER : SHOULDER);
+    this.phone.addEventListener('change', fit);
+    inject(DestroyRef).onDestroy(() => this.phone.removeEventListener('change', fit));
   }
 
   set(kg: number | string): void {

@@ -73,14 +73,14 @@ interface AdminUser {
       <p class="mb-2 text-xs text-ink-500" aria-live="polite">{{ list.meta.total }} {{ list.meta.total === 1 ? 'person' : 'people' }} found</p>
       @if (list.items.length) {
         <div class="table-wrap" [class.opacity-60]="users.loading()">
-          <table class="table">
+          <table class="table [&_td]:px-3 [&_th]:px-3">
             <thead>
               <tr>
                 <th scope="col">Person</th>
                 <th scope="col">Role</th>
                 <th scope="col">Status</th>
                 <th scope="col">Membership</th>
-                <th scope="col">Joined</th>
+                <th scope="col" class="lg:max-[1439px]:hidden">Joined</th>
                 <th scope="col" class="text-right">Actions</th>
               </tr>
             </thead>
@@ -111,7 +111,7 @@ interface AdminUser {
                       <span class="text-ink-500">None</span>
                     }
                   </td>
-                  <td class="whitespace-nowrap">{{ u.createdAt | date: 'd MMM y' }}</td>
+                  <td class="whitespace-nowrap lg:max-[1439px]:hidden">{{ u.createdAt | date: 'd MMM y' }}</td>
                   <td>
                     <div class="flex justify-end gap-1.5 whitespace-nowrap" [attr.title]="locked || null">
                       @if (busy() === u._id) {

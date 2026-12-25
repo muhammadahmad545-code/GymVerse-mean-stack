@@ -138,7 +138,7 @@ import { Quotes } from './quotes';
     <!-- For coaches -->
     <section class="bg-white" aria-labelledby="coach-title">
       <div class="widen relative isolate flex min-h-[85vh] items-end overflow-hidden bg-ink-950 text-white">
-        <picture><source type="image/webp" srcset="assets/images/hero-1000.webp 1000w, assets/images/hero.webp 1920w" sizes="100vw" /><img src="assets/images/hero.webp" alt="" class="drift absolute inset-x-0 -top-[10%] -z-10 h-[120%] w-full object-cover object-[60%_center]" loading="lazy" /></picture>
+        <picture><source type="image/webp" srcset="assets/images/coach-boxing-1000.webp 1000w, assets/images/coach-boxing.webp 1920w" sizes="100vw" /><img src="assets/images/coach-boxing.webp" alt="" class="drift absolute inset-x-0 -top-[10%] -z-10 h-[120%] w-full object-cover object-center sm:object-[60%_center]" loading="lazy" /></picture>
         <div class="absolute inset-0 -z-10 bg-gradient-to-t from-ink-950/90 via-ink-950/30 to-transparent"></div>
         <div class="page flex flex-wrap items-end justify-between gap-8 pb-14 sm:pb-20">
           <div class="max-w-2xl">
